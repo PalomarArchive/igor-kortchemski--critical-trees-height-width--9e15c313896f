@@ -1,0 +1,34 @@
+Cauchy.ellStar_div_tailFirstMoment_tendsto_one : ∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ → Tendsto (fun (x : ℝ) => Cauchy.ellStar μ x / Cauchy.tailFirstMoment μ x) atTop (𝓝 1)
+Cauchy.ellStar_le_tailFirstMoment_area : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → ∀ {x : ℝ}, 1 ≤ x → Cauchy.ellStar μ x ≤ (∫ (t : ℝ) in 0..x, Cauchy.tailFirstMoment μ t) / x
+Cauchy.scaled_tailFirstMoment_le_ellStar : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → ∀ {x A : ℝ}, 1 ≤ x → 1 < A → (1 - 1 / A) * Cauchy.tailFirstMoment μ (A * x) ≤ Cauchy.ellStar μ x
+Cauchy.integral_tailFirstMoment_eq : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    ∀ (x : ℝ), 0 ≤ x → ∫ (t : ℝ) in 0..x, Cauchy.tailFirstMoment μ t = ∫ (k : ℕ), ↑k * min x ↑k ∂μ.toMeasure
+Cauchy.integrable_atomResidual : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → ∀ {s : ℝ}, 0 ≤ s → s ≤ 1 → Integrable (fun (j : ℕ) => Cauchy.atomResidual j s) μ.toMeasure
+Cauchy.ell_eq_integral_atomResidual : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → ∀ {s : ℝ}, 0 ≤ s → s ≤ 1 → Cauchy.ell μ s = ∫ (j : ℕ), Cauchy.atomResidual j s ∂μ.toMeasure
+@Probability.antitone_slowlyVarying_integral_tendsto_one : ∀ {f : ℝ → ℝ},
+  Antitone f →
+    (∀ (x : ℝ), 0 < f x) →
+      StableTrees.SlowlyVarying f → Tendsto (fun (x : ℝ) => (∫ (t : ℝ) in 0..x, f t) / (x * f x)) atTop (𝓝 1)
+Cauchy.ellStar_slowlyVarying : ∀ (μ : PMF ℕ), Cauchy.IsLocalCauchy μ → StableTrees.SlowlyVarying (Cauchy.ellStar μ)
+def CriticalTrees.Cauchy.ellStar : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (x : ℝ) => Cauchy.ell μ (1 / x)
+def CriticalTrees.Cauchy.tailFirstMoment : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (x : ℝ) => ∫ (k : ℕ), if x ≤ ↑k then ↑k else 0 ∂μ.toMeasure
+def CriticalTrees.Cauchy.IsLocalCauchy : PMF ℕ → Prop :=
+fun (μ : PMF ℕ) =>
+  Law.IsCritical μ ∧
+    ∃ (L : ℝ → ℝ),
+      Measurable L ∧
+        (∀ᶠ (x : ℝ) in atTop, 0 < L x) ∧ StableTrees.SlowlyVarying L ∧ ∀ (n : ℕ), 1 ≤ n → (μ n).toReal = L ↑n / ↑n ^ 2
+Cauchy.measurable_ellStar : ∀ (μ : PMF ℕ), Measurable (Cauchy.ellStar μ)
+Cauchy.ellStar_pos : ∀ (μ : PMF ℕ), Law.IsCritical μ → μ 1 ≠ 1 → ∀ {x : ℝ}, 1 ≤ x → 0 < Cauchy.ellStar μ x
+Cauchy.continuousOn_ellStar : ∀ (μ : PMF ℕ), Law.IsCritical μ → ContinuousOn (Cauchy.ellStar μ) (Set.Ici 1)
+Cauchy.intervalIntegrable_scaleIntegrand : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    μ 1 ≠ 1 → ∀ {y : ℝ}, 1 ≤ y → IntervalIntegrable (fun (x : ℝ) => 1 / (x * Cauchy.ellStar μ x)) volume 1 y

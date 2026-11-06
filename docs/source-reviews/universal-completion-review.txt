@@ -1,0 +1,159 @@
+# Verdicts
+
+I used Read, Grep and Glob only. I did not compile, run Lean, or open unrelated files, and I did not recompute any hashes. Every Lean-check claim below rests on the captured outputs you named.
+
+- **Verdict 1, completion of `thm:height_critical0` (both halves):** PASS, scoped to that one named theorem.
+- **Verdict 2, early statement fidelity for O03 (`lem:large_degree_is_large`):** PASS for the two corrected statements O03a and O03b, with the bridges listed in 2.4 still to be proved. Both targets are unproved, and the original unguarded quotient is not certified.
+
+---
+
+## Verdict 1: completion of `thm:height_critical0`
+
+### 1.1 Source meaning (`cauchy_revision.tex` 264–276, 1221–1243)
+
+For every critical μ, along n with P(|T|=n)>0:
+- Height(T_n)/ln n → ∞ in probability, meaning for every real M, P(H/ln n ≤ M) → 0.
+- Width(T_n)/n → 0 in probability.
+
+The height proof:
+1. Generate T_n from the degree vector D (i.i.d. μ conditioned to sum to n−1) and a uniform word in S_D.
+2. Fix β, then take K=K(β) from `lem:nomasshighdegrees`, then δ.
+3. Condition on high-degree mass ≤ βn. Each of the first δn positions is "good" (degree ≤ K and not a repeat) with conditional probability ≥ 1−p.
+4. Couple to coins to get a long run of good positions, which gives height ≥ M ln n.
+
+### 1.2 Exact exports
+
+**`Universal.critical_height_width`** (`Main.lean:21`):
+- Its only hypothesis is `Law.IsCritical μ` (Σ k·μ k = 1 in ENNReal), with no other assumptions.
+- Height half: `∀ M : ℝ, Tendsto (P_n{height/log n ≤ M}).toReal (admissibleAtTop μ) (𝓝 0)`.
+- Width half: `∀ ε>0, Tendsto (P_n{ε ≤ width/n}).toReal …`.
+- Both use the actual `Law.sizeLaw`, `PlaneTree.height` (maximum address length, so edges) and `PlaneTree.width`. This matches the source, including the "all real M" divergence.
+- `universal-types-output.txt` lines 48–56 match the Lean text.
+
+**`tendsto_height_div_log_probability_zero`** (`Height.lean:100`):
+- It reduces to the positive-M case with M' = max M 1.
+- For n ≥ 2, log n > 0 and `div_le_iff₀` gives the event inclusion.
+- The case n = 1 is eventually excluded, and M ≤ 0 is covered.
+
+**`tendsto_short_height_probability_zero`** (`Height.lean:76`), with the order β, then K, then rate:
+- β comes from `exists_uniformWord_short_height_rate M hM` and depends on M only.
+- K comes from `exists_labeled_high_degree_mass_tendsto_zero μ hm hβ.1`.
+- `hrates K` then gives a rate tending to 0, and the bound holds eventually, uniformly over all valid d.
+- A squeeze between 0 and bad + max(rate, 0) gives the limit.
+
+**Mixture lemma `short_height_le_high_degree_bad_add`** (`Height.lean:21`):
+- The height event is transferred through the labelled tree law by `labeledTreeLaw_height_event`.
+- For each degree vector d that is good (mass ≤ βn) and has positive mass, `cond_labeledTreeLaw_degreeEvent` shows the conditional law is `uniformOfFinset (degreeFinset d)`.
+- `map_uniformWord_decode_general` pushes the uniform word law to that fibre, so the conditional height probability equals the `uniformWordLaw d` estimate.
+- Positivity is explicit (`hpos`), and `ValidDegree d` is derived from a witness tree, not assumed.
+- This is the source's "work conditionally given D" step, made actual.
+
+**`FiniteConditionalBound`** (`measure_le_bad_add_of_conditional_bound`):
+- The sample space Ω is finite and the observation type β is arbitrary.
+- It uses a finite fibre decomposition over `range f`, with `sum_meas_smul_cond_fiber`.
+- Good fibres are bounded by c·mass. Bad fibres are bounded by their mass. The good masses sum to at most 1.
+- Only positive-mass fibres are conditioned on, and zero-mass fibres contribute 0.
+- The proof is valid and has no hidden assumptions.
+
+**`HeightDegreeMass`:**
+- `labeledTreeLaw_high_degree_bad` transfers the exceptional event exactly, in ENNReal. It combines `labeledTreeLaw_degree_multiset_law` and `degree_multiset_law` with `high_degree_ofFn_sum_cast`.
+- The strict `β n < Σ_{D>K} D` bad event is the exact complement of the good condition `≤ βn` in `hword`.
+- The source's ε is not needed, because the direct limit along the filter replaces it.
+
+**`WidthRatio`:**
+- It converts the previously passed `tendsto_width_probability_zero` to the ratio form.
+- For n ≥ 1 it uses `le_div_iff₀`. Only the ratio is new.
+
+**Admissible filter, including the unary law:**
+- `admissibleAtTop = atTop ⊓ principal{sizeMass>0}` matches the source's convention at line 276.
+- `admissibleAtTop_neBot_of_critical` shows the filter is non-trivial for non-unary critical μ.
+- `admissibleAtTop_eq_bot_of_unary` shows the unary critical law gives the bottom filter, so the claim is vacuous there. That is consistent with the source, where no finite T_n exists. Please keep a one-line note of this in the report.
+
+### 1.3 Reuse of earlier reviews
+
+I rechecked that each reused review's exports are the ones used here:
+- `bijection-height-review.txt`: `exists_uniformWord_short_height_rate`, `map_uniformWord_decode_general`, H1 and the uniform rate.
+- `inverse-coupling-review.txt`: the joint iid coupling and the early H1–H3 statements. Its statement-only H2/H3 pass is now matched by the completed exports.
+- `labeling-completion-review.txt`: `cond_labeledTreeLaw_degreeEvent`, `isProbabilityMeasure_labeledTreeLaw`.
+- `universal-width-completion-review.txt`: width, `no_mass_high_degrees`, `degree_multiset_law`.
+
+I could not check that the reused source files are unchanged since those reviews, because their recorded SHA256 hashes were not recomputed.
+
+### 1.4 Mechanical evidence
+
+- **Axioms:** `verification/axioms-output.txt` has 212 `#print axioms` lines, matching `Axioms.lean` and ROADMAP's 212 exports. All closures are subsets of {propext, Classical.choice, Quot.sound}. The new exports are at lines 237–254: `measure_le_bad_add_of_conditional_bound`, `labeledTreeLaw_high_degree_bad`, `exists_labeled_high_degree_mass_tendsto_zero`, `short_height_le_high_degree_bad_add`, the three tendsto theorems and `critical_height_width`. There is no `sorryAx`.
+- **Scan:** a grep of `CriticalTrees/` for `sorry`, `axiom`, `native_decide` and `admit` finds only the "admit" docstring at `ExchangeableVectors.lean:32`.
+- **Imports:** `CriticalTrees.lean:30` imports `Universal.Main`. Main imports Height and WidthRatio, and Height imports HeightDegreeMass and FiniteConditionalBound. The chain is in the default closure.
+- **Build:** `build-output.txt` shows "Built CriticalTrees … Build completed successfully (3536 jobs)". That is +5 over the 3531 of the previous checkpoint, consistent with the five new modules.
+- **Limit of the build file:** it shows only the final job line. Warnings emitted when earlier modules were compiled in an earlier run would not appear in it. So "no warnings" for the new files is not shown, which is non-blocking for correctness. The axiom probe imports `CriticalTrees` and elaborates every new declaration, which supports that they compile.
+
+### 1.5 Proof departures and remaining obligations
+
+Departures to record, none of which changes the stated conclusions:
+- Finite disjoint independent blocks with a union bound replace the source's almost-sure `−1/ln(1−p)` longest-run law. That law is still an obligation if it is to be claimed.
+- A finite thinning coupling replaces the sequential coin coupling.
+- The random-degree mixture is a finite fibre decomposition.
+- Hoeffding concentration replaces the binomial frequency estimates in `lem:nomasshighdegrees` (already recorded).
+- The decoder-uniformity transport is proved from both concrete inverses.
+
+Still open and correctly not claimed: whole-paper coverage, optimality (`thm:critical_short_trees0`), the Cauchy results, the retained bypassed or false source displays, the word multinomial count and its example of 60, the source edge-union equality, Comparator and Palomar.
+
+**Finding:** `FORMALIZATION_REPORT.md:51` still says "final completion review pending". Update it only after recording this pass.
+
+---
+
+## Verdict 2: early statement fidelity of O03
+
+### 2.1 Source meaning (1314–1334)
+
+The offspring cutoff is N. X^{<N} is offspring conditioned on being ≤ N, with increment = offspring − 1.
+- {Δ_n ≤ N} means every offspring ≤ N.
+- The exceptional increment X_1 = N is offspring N+1, with weight μ_{N+1}.
+- The residual sum over n−1 variables is −N−1 in increments, which is n−N−2 in offspring.
+- The proof has two steps:
+  - P(Δ≤N) = a^n·q_n/Z, where a = μ(≤N).
+  - P(Δ>N) ≥ n·μ_{N+1}·a^{n−1}·q'/Z, summing disjoint "exactly one exceptional" events by exchangeability.
+- P(Δ≤N) ≤ P(Δ≤N)/P(Δ>N) then gives a bound. That step drops a factor a ≤ 1, so the printed form is valid but not tight.
+
+### 2.2 O03a (division-free ENNReal)
+
+The statement is `sizeLaw{maxDegree≤N} · n · μ(N+1) · Pρ^{n−1}(Σ=n−N−2) ≤ Pρ^n(Σ=n−1)`.
+
+- **Elaboration** (`optimality-ratio-interface-output.txt:1–149`):
+  - The type is ENNReal.
+  - ρ = `PMF.filter μ {k | k ≤ N} hμ`.
+  - Both measures are `Measure.pi` of `ρ.toMeasure` over `Fin (n−1)` and `Fin n`.
+  - The sums are in ℕ.
+  - The residual target is `(n−N−2 : ℕ)`. Truncated subtraction is harmless because `N+1<n` gives n ≥ N+2.
+- **`PMF.filter`** has the source's atoms μ_k/μ(A) on A and 0 off A (`filter_apply`, `support_filter` in Mathlib).
+- **`hμ`** is the support witness that μ^A needs. It is implied by `Admissible` (a finite tree has a leaf, so μ₀>0), so it is not a strengthening. It could later be discharged.
+- **Truth check, by my own derivation.** P(Δ≤N) = a^n·q_n/Z and P(Δ>N) ≥ n·μ_{N+1}·a^{n−1}·q'/Z. P(Δ>N) ≤ 1 needs `isProbabilityMeasure_sizeLaw`, which `Admissible` supplies. So P(Δ≤N)·nμ_{N+1}q' ≤ a·q_n ≤ q_n. The statement is true, including N=0 (left side 0). `Admissible` is used for Z>0 and for the probability-measure property.
+- **Faithfulness.** When denominators are positive it is equivalent to the source bound. When a denominator vanishes it is trivially true, which is correct, since the source quotient is undefined there. No premise has been added beyond `Admissible`, `N+1<n` and the typing witness.
+
+### 2.3 O03b (real quotient)
+
+The statement is `0<μ(N+1) → 0<Pρ^{n−1}(Σ=n−N−2) → P.toReal ≤ Pρ^n(Σ=n−1).toReal / (n·μ(N+1).toReal·Pρ^{n−1}(…).toReal)`.
+
+- It restores the literal real quotient, with positive exceptional-atom and residual-sum denominators.
+- It follows from O03a: every factor is finite (a probability or ≤ 1), the product is positive, and `toReal` is monotone.
+- The factor n is positive by `N+1<n`.
+- **The correction is justified.** For μ₀=μ₁=1/2, N=1, n=3 the conditioned tree is a path, so the left side is 1. The denominator contains μ₂=0, so real division by 0 gives 0 and the unguarded claim is false. That matches `universal-optimality-review.txt` item 7 and `FORMALIZATION_REPORT.md:137`.
+- Both guards are necessary:
+  - The `0 < μ(N+1)` guard is the source's implicit non-degeneracy.
+  - The residual guard cannot be derived from `Admissible`.
+- The report says the source's application has positive atoms and a local-limit-theorem-positive denominator.
+
+### 2.4 Bridges still required (proof obligations, not statement defects)
+
+1. A product-restriction identity: μ^{⊗n}(all ≤ N, Σ=n−1) = μ(≤N)^n·ρ^{⊗n}(Σ=n−1). The same identity is needed with one exceptional coordinate, giving μ(N+1)·μ(≤N)^{n−1}·ρ^{⊗(n−1)}(Σ=n−N−2).
+2. Transfer of `sizeLaw{maxDegree≤N}` and of {Δ>N} to the conditioned iid product, using `Law.degree_multiset_law`. This needs a lemma that `maxDegree ≤ N` is a statement about the degree multiset.
+3. Exchangeability, via permutation invariance of the iid product and of `countBridges`, plus disjointness of the "unique exceptional coordinate" events.
+4. P(Δ>N) ≤ 1 from `isProbabilityMeasure_sizeLaw`.
+5. The final ENNReal-to-real conversion for O03b, with the finiteness and positivity facts above.
+
+### 2.5 Scope of this pass
+
+- This is statement fidelity only. Neither O03a nor O03b is proved, and the output file elaborates the `#check` statements only.
+- The original unguarded real quotient is not certified, since it is false as printed.
+- Whether the guarded variants suffice for `prop:largedegree` depends on the later application, which must supply positive μ(N+1) and a positive residual probability.
+- Substantial O03 proof work may start under this pass. Keep the source-obligation row for the original unguarded form open.

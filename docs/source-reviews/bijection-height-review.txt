@@ -1,0 +1,132 @@
+# Completion review: bijection inverse, coin regrouping, H1, parameters and rate
+
+I did not run Lean, edit anything, spawn processes or open unrelated files. I read the source (lines 1182–1243) first, then the Lean and the evidence files.
+
+## Verdicts (scoped)
+
+| Target | Verdict |
+|---|---|
+| Opposite inverse, `wordTreeEquiv`, uniform transport | PASS |
+| `CoinBlocks` regrouping | PASS |
+| H1 (`uniformWordLaw_height_lt_le_exp`) | PASS |
+| Parameters `GoodCoinParameters` and rate `HeightAsymptotic` | PASS |
+
+Each pass covers the stated statements, with the dependencies listed below. Nothing here is a universal main theorem, optimality, Cauchy, or the almost-sure longest-run claim.
+
+## 1. Tree/FoataFuchs/EncodeBijection.lean
+
+**Source meaning.** The source decoder builds the tree as the union of the paths P_i = (v_{j(i-1)},…,v_{j(i)-1}, m+i). The cuts are the repeats, and the leaves are visited in increasing order. The inverse takes the path from S_{i-1} to the leaf, drops the leaf, and concatenates. So the word is recovered if each slice plus leaf is a downward parent-path starting in the explored set, with an unexplored remainder.
+
+**The Lean encoder matches this.**
+- `encodeSegment` (`Encode.lean:33`) takes the unseen vertices of `rootPath T leaf` and maps `parent`.
+- The explored set is the root plus the root paths of earlier leaves.
+- Because that set is closed under parent, the unseen vertices form a suffix. This is `fresh_suffix_of_downward_path` and `seen_union_rootPath_eq_path`, with hypotheses `hclosed`, `ha`, `hfresh`, `hlast` and `hedges`.
+- The Lean encoder is therefore the source inverse.
+
+**The conditional source-edge premise is discharged for the final inverse.**
+- `encodeList_eq_of_source_edges` (`EncodeSourceAssembly:18`) takes `hedges` as a premise. It does an induction on the cut index `i`, tracking `encoderSeenBefore = sourceSeenBefore` and `encoderWordPrefix = take a`.
+- It uses `pathCuts_adjacent`, `pathCuts_internal_is_repeat` and `no_repeat_between_pathCuts` for anchors and freshness, and `pathCuts_terminal` at the end.
+- `encodes_of_decodes` (`EncodeBijection:20`) supplies `hedges` from `source_slice_edges_decodes` for every `i < |zeroLabels|`. For a pair `(u,v)` in the zipped slice-plus-leaf it gives `v ≠ root ∧ parent v = u`.
+- The pair cases (`word_slice_pair_cases`) are exhaustive:
+  - an internal pair `(w k, w (k+1))` with `k+1 < b`, from `sourcePath_internal_edge_decodes`; the next position is not a repeat, so `stepTarget = w l`;
+  - the terminal pair `(w k, leaf)` with `k+1 = b`, from `sourcePath_terminal_edge_decodes`; the next position is a cut, `repeatsThrough = i` (`repeatsThrough_eq_cut_index`), and the target is `zeroLabels[i]`.
+- The root hypothesis comes from `Decodes.2.1`.
+- The proof is not circular. `encodes_of_decodes` uses only the three `Decodes` clauses, not the construction of `decode`.
+
+**Boundaries.**
+- **`n=1`:** `n = 1` is handled by comparing lengths, since both lists are empty (`length_encodeList`).
+- **`n=0`:** `n=0` is excluded by `size_pos`.
+- **`n ≥ 2`:** `n ≥ 2` has no further special case.
+- **Degree vectors:** the statement is for arbitrary `d` with `ValidDegree`. The `d` is `T.degree` after `cases hdegree`, so all degree vectors are covered.
+- **`i` and `a < b`:** `i` ranges over `Fin |zeroLabels|`, and `a < b` comes from `pathCuts_adjacent`.
+- **Cut-list length:** `pathCuts` has length `|zeroLabels| + 1` by `pathCuts_length_eq_zeroLabels_add_one`.
+
+**Equivalence and transport.**
+- `encode_decode_eq` follows from `encodes_unique` and `encode_decode`.
+- `wordTreeEquiv` has `left_inv := encode_decode_eq` and `right_inv := decode_encode`. The two inverses are the two reviewed directions.
+- `image_univ_decode` shows the image is exactly `Law.degreeFinset d`.
+- `map_uniformWord_decode_general` follows from injectivity of `decode`, `Probability.map_uniformOfFinset_image` and `image_univ_decode`. The result is a uniform measure on the actual labelled fibre `{T | T.degree = d}`.
+- `map_uniformWord_decode` carries an unused `IsCompressed` premise (`_hc`) and just invokes the general version. This is correct, and the general version is the stronger statement.
+
+**Not claimed, and correctly flagged.**
+- The source edge union as a separately stated equality is not proved. Each raw slice pair has actual parent/nonroot equality. That is exactly what `source_slice_edges_decodes` states, and what the proof needs.
+- The statement uses the uncompressed conjugate (leaves in increasing label order) rather than the compressed form. For compressed `d` it is literally the source. The compression bijection is separate and already built.
+
+## 2. Probability/CoinBlocks.lean
+
+- **Definition.** `coinBlocksEquiv m ℓ` is `arrowCongr finProdFinEquiv.symm` composed with `curry`. Block `i`, offset `j` reads index `j + ℓ·i`, which is consecutive row-major blocks.
+- **Statement.** `map_boolBlockLaw_coinBlocks` carries no hypotheses on `m` or `ℓ`, so zero sizes (`m=0`, `ℓ=0`, `m·ℓ=0`) are covered. The proof is by `Measure.ext_of_singleton` and `Measure.pi_singleton`. It matches the product of `coin (b i j)` with the product over `Fin (m*ℓ)` by `finProdFinEquiv.prod_comp`.
+- **Law.** Both laws are `Measure.pi` of `coin.toMeasure`: `boolBlockLaw`, then `boolBlocksLaw` over `Fin m` of `boolBlockLaw coin ℓ`. The regrouping therefore preserves the iid measure.
+
+## 3. FoataFuchs/HeightProbability.lean (H1)
+
+- **Statement.** It has the same hypotheses as the previously passed H1 statement. It uses the actual `uniformWordLaw d` (uniform over `WordSpace d`) and the actual decoder height.
+- **Joint coupling, not an assumed run law.** The proof obtains ν from `exists_goodPosition_coin_coupling`, previously passed:
+  - first marginal `uniformWordLaw d`;
+  - second marginal `boolBlockLaw coin L'` with `L' = m(L+1)`;
+  - a.e. "head ⇒ `GoodPosition d K z.1 j`".
+  - It then pushes ν through `coinBlocksEquiv` using `map_boolBlockLaw_coinBlocks` and `Measure.map_map`, so `hf` is an actual measure marginal.
+  - `hmono` is `measure_mono_ae`. It uses the a.e. head-implies-good property to show a short tree forces all `m` blocks to fail.
+  - `hleft` and `hright` are `Measure.map_apply`, with no abstract law.
+  - The final bound is `allBlocksFail_le_exp`, i.e. `(1−p^{L+1})^m ≤ exp(−m p^{L+1})`.
+- **`L+1` entries to `L` edges.** In `height_le_of_coupled_allHeads`, a block `i` of `L+1` heads sits at positions `i(L+1)…i(L+1)+L`. All are good, hence non-repeat. `firstOccurrence_block_height` (`Height.lean:76`) needs only positions `k+1…k+L` non-repeat and gives `L ≤ height`. The index check `s.val = r + (L+1)i = j` is proved. `hfit : m(L+1) ≤ n−1` gives `k+L < n−1`.
+- **Edge cases.**
+  - `m=0` gives a trivial bound.
+  - `L=0` gives an empty event.
+  - `hfitδ` feeds the coupling's `L' ≤ δn`.
+  - `n=0` is vacuous because `ValidDegree` fails.
+
+## 4. GoodCoinParameters and HeightAsymptotic
+
+**Order of choice.**
+- `exists_good_coin_parameters` picks `β = (1−q)/4` depending only on `q`, before `K`.
+- For each `K` it then picks `δ = min(1/4, (1−q)/(4(K+1)))`. The algebra gives `q ≤ 1 − β/(1−δ) − δK/(1−δ)`.
+- `exists_uniformWord_short_height_rate` has `∃ β ∈ Ioo 0 1, ∀ K, ∃ rate, …`, which matches the source: β first, then `K=K(β)`, then δ.
+- The coin is an actual `PMF Bool` with head probability exactly `q = exp(−1/(4·2M))`, from `exists_coin_of_head_probability`.
+
+**Rate and eventual bound.**
+- `shortHeightRate M δ coin n = exp(−m·p^ℓ)` with `ℓ = ⌈2M ln n⌉` and `m = ⌊δn⌋ / ℓ`.
+- `shortHeightRate_tendsto_zero` follows from `logarithmicBlocks_expected_tendsto_atTop` with `M := 2M` and hypothesis `exp(−1/(4·2M)) ≤ p`. I re-read that lemma: `p^ℓ ≥ e^{−1/(4M')} n^{−1/4}` and `m ≥ (δ/4)√n`, so `m·p^ℓ ≳ n^{1/4} → ∞`. The tendsto to 0 is correct.
+- `eventually_uniformWord_short_height_bound`:
+  - It takes `L = ℓ−1`, so height ≤ M ln n implies height < L.
+  - It uses eventually `M ln n > 1`, so `M ln n < ℓ−1` because `ℓ ≥ 2M ln n`. The real-versus-nat step `hgap` is correct.
+  - `m(L+1) = mℓ ≤ ⌊δn⌋ ≤ δn < n` gives `hfitn : m(ℓ−1+1) ≤ n−1` and `hfitδ`.
+  - It then applies H1.
+  - The event inclusion `{height ≤ M ln n} ⊆ {height < ℓ−1}` is `hsubset`.
+- **Uniformity over all valid degree vectors.** The `∀ᶠ n` quantifies before `∀ d hd`. The threshold depends only on `M, δ, K` and the coin, not on `d`. The only assumption on `d` is the mass bound `Σ d_i·1[d_i>K] ≤ βn`, with `β` fixed before `K`.
+
+**Reused dependencies.** `LogarithmicBlocks` and `BernoulliBlocks` are used as previously checked. I re-read the `LogarithmicBlocks` lemmas on the path and found no problem.
+
+## 5. Evidence
+
+- **Types.** `bijection-height-types-output.txt` matches the Lean text for every target. It covers `encodes_of_decodes`, `encode_decode_eq`, `wordTreeEquiv`, both transports, `source_slice_edges_decodes`, H1, the rate theorem, `exists_good_coin_parameters` and `map_boolBlockLaw_coinBlocks`.
+- **Build.** `verification/build-output.txt` is a three-line tail that ends "Build completed successfully (3531 jobs)", with a `CriticalTrees` jobs line, so no errors. The file is only a tail, so absence of warnings is not shown by it.
+- **Axioms.** `verification/axioms-output.txt` lines 211–235 list all targets and dependencies. Every one depends only on `propext`, `Classical.choice` and `Quot.sound`. There is no `sorryAx` or `ofReduceBool` anywhere in the file. My grep of `Tree/FoataFuchs` and `Probability` for `sorry|admit|native_decide|axiom` found only the pre-existing docstring "admit" at `ExchangeableVectors.lean:32`.
+- **Import closure.** `CriticalTrees.lean:47,51` import `EncodeBijection` and `HeightAsymptotic`. The dependency chain is therefore in the default build.
+
+## 6. Remaining gaps and corrections
+
+None blocks these passes.
+
+1. **Axiom-report completeness.** `encode_decode` has no explicit `#print axioms` line, only `encode_decode_eq`, `encodes_of_decodes` and `wordTreeEquiv`. It is a one-line composition of axiom-clean declarations, so this is cosmetic. Add it to `Axioms.lean`.
+2. **Mechanical evidence timing.** The build output has no timestamps. I could not tie the build and axiom files to the latest source revision beyond their contents listing the new declarations. I also did not recompute hashes.
+3. **Unused hypothesis.** `map_uniformWord_decode` carries `_hc : IsCompressed d`. It is harmless and gives the source specialisation. Consider an explicit docstring note that the general version is the real theorem.
+4. **Stale-file hazard.** `EncodeInverse.lean` and `encodedAttachmentEquiv` still need the existing "not the inverse" disclaimer. `Encode.lean`'s docstring is now accurate.
+5. **Report update.** `FORMALIZATION_REPORT.md` should record the new exports and the job count of 3531, as should the `HANDOVER.md` entries.
+
+**Explicitly outside these passes (still obligations).**
+- the source's almost-sure `−1/ln(1−p)` longest-run claim;
+- the word multinomial count and the example with 60 words;
+- the source's separate bad conditional estimates (high-degree and repeat probabilities, as sources of the lower bound on good probability), which are used via the earlier sampling lemmas rather than re-derived;
+- the source edge union as a stated equality;
+- the random-degree mixture and the admissible-filter assembly;
+- the proposition from AD22, the tree-to-degree chain, and the high-degree concentration step;
+- optimality and Cauchy;
+- Comparator and Palomar.
+
+**Route departures worth recording.**
+- A thinning law on a finite space replaces the source's sequential coupling. Its head probability can be anything up to the source's `1−p`.
+- Disjoint independent blocks and a union bound replace the longest-run almost-sure statement.
+- The inverse is proved through slice-edge facts and a cut-index induction, not by literally iterating `S_i`.
+
+None of these changes the stated conclusions for the targets above.

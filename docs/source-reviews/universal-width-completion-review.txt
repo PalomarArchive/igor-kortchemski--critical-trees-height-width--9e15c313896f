@@ -1,0 +1,232 @@
+INDEPENDENT COMPLETION CORRESPONDENCE REVIEW: U02–U04
+Reviewer: /root/tree_interface_review
+Date: 1 November 2026
+Source: cauchy_revision.tex, arXiv:2311.06163v2, lem:nomasshighdegrees
+1024–1027 and proof1029–1055; prop:width_bound1061–1066 and proof1067–1132;
+cor:width_bound1134–1136 and proof1137–1159; width half of the introduction's
+thm:height_critical0 and maximal-degree prose at1022. Project AGENTS.md and
+lean-statement-audit applied. No builds or library edits by this reviewer.
+
+VERDICT
+PASS for source fidelity and mathematical proof correspondence of the current
+U02, U03 and U04 implementations, including tendsto_maxDegree_probability_zero.
+The exact source-facing early types were previously independently reviewed and
+elaborated by the coordinator. Their quantifiers and assumptions are unchanged.
+The coordinator's current full build and axiom gate have now passed and are
+bound in the addendum below: scoped proof completion also PASSES. This does not certify the height half of
+the universal theorem, every argument in these source regions, or whole-paper
+coverage. No Comparator or Palomar verification is claimed.
+
+REVIEWED FILE IDENTITIES (SHA256)
+  cauchy_revision.tex: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+  Universal/HighDegrees.lean: 9925220ed1ac0bca1233b351e7db4d3e647a8e2fe80dc7793f2d0134086ac22d
+  Universal/BridgeMaximum.lean: c0bec849a545e670adaef861ef5ca486dc40b411307b542bd977dcca0a5d0e2a
+  Universal/Width.lean: 5d5724258bad8ee160bc251334b7bbc1091d55e6ae1c1591ead68cf309cd0cb9
+  Universal/Truncation.lean: d8384da6cbb02fbb1d6a1ae24f58a3c53d64f8fd18f698078c1f7c74c4568056
+  Probability/IIDConcentration.lean: a01480e8cad8cfd285e35cfcdf4222d96ce7e523e3a241705ed93bb1defa8e6d
+  Probability/ExponentialAbsorption.lean: cc210274f85d834ab4c9f38ad027bf676df2e057ea074fdcffa2f337015be83e
+  Probability/ConditioningBounds.lean: 7b151bf696588ff9e096f3551c983342d24884f7f7b4e7b107e5d155ac357077
+  Walk/FinitePrefix.lean: 8d63151442bf3f2040f83686a1964539bf3ba097cde0cffff2fdd4122a9a7f8e
+  Law/SizeSupport.lean: e8a1d7981f414f245efe43aea15500ac9ba4d3b2c10de02cb045f2ee0491fb70
+  Walk/Bounds.lean: b668751bddfa262cc3d707dad396cc24b2fbfae87ceed0d2ee31d8a8d78fabcf
+Unchanged source-facing dependency identities checked for reuse:
+  Law/Exploration.lean: 05b63e85ab8ca2807acf13032e1915902639c15b3294a35f61884331d0765a46
+  Law/DegreeMultiset.lean: 70dbb0f806073edf0a00f70461e55bdbe2fb6f9e2646a7fd4ccecdc8226bf5b2
+  Law/Conditioned.lean: f8a0770192540b4987726291fcd3c782ec68558509ff106c823eddb87f42c941
+  Tree/Geometry.lean: 3ab93836e682805380f25c7862dd3b69b21a94448f131232f906225f97f9464e
+  Tree/BreadthFirst.lean: 3345cbfe2d9d1aaa1dcbb0b56c9a9334790378f99edfae05f9680aeff4d0ca5d
+  Universal/Subexponential.lean: 9be98bb9a67d48502e79a77070d9017f1f93046763c450c59923dd5c585e049d
+  Law/CriticalSupport.lean: 111f6f3194e7a3dab112025ba159f2c012b3c7983d9d02f338d9268f930efc56
+  Law/Admissible.lean: 2764676682daff3dce388af36e648d02bf4fbad1bc944dc450f1553bb04e2373
+All paths above except the manuscript are relative to CriticalTrees/.
+
+SOURCE MEANING AND COMMON ASSUMPTIONS
+U02 asks for a positive cutoff, fixed before n, making the sum of degrees above
+the cutoff at most beta*n with probability strictly greater than1-epsilon,
+eventually along admissible sizes. U03 asks for a single positive exponential
+rate controlling the maximum absolute iid-walk displacement over every time
+0,...,n after conditioning on endpoint-1. U04 asks for width/n tending to0 in
+probability for every critical law. The maximum-degree prose says maxdegree/n
+also tends to0 in probability.
+
+The only original-law mathematical hypothesis in these exports is genuine first
+moment1 (Law.IsCritical), with the respective positive threshold/error bounds.
+No finite variance, stable-domain, aperiodicity, upper-tail MGF, bounded support,
+or desired concentration estimate is smuggled into an assumption bundle.
+The original probability law is the PMF's actual finite iid product, or the
+actual constructed size-conditioned Bienayme law identified by map_sizeLaw.
+Periodic laws are included. The admissible filter is exactly the positive size
+mass subsequence; it is cofinal for nonunary critical laws and explicitly bottom
+for the deterministic unary law. Null-size conditioning is the zero measure,
+not an arbitrarily chosen probability tree. Limit claims on that bottom filter
+are vacuous and are not asserted to create a finite unary conditioned tree.
+
+U02 / HIGH-DEGREE MASS
+1. boundedOffspring K j is j at j<=K and0 above K, under the ORIGINAL offspring
+   measure. It lies in[0,K], is integrable, and its integral is the exact finite
+   first-moment partial sum. Criticality proves these means tend to1, hence
+   supplies a positive K with mean>=1-beta/2. The cutoff is actually independent
+   of the final probability error epsilon, which strengthens the printed type.
+2. A genuine iid Hoeffding lower deviation bounds the event that the bounded
+   aggregate is at most(1-beta)*n. Centering uses the actual bounded integral;
+   the positive sub-Gaussian proxy merely weakens a valid bounded-range bound.
+   The exponential rate is fixed independently of n. The proved non-strict
+   exponential bound also implies the source's strict version for n>=1 after
+   decreasing the positive rate, if that display is needed separately.
+3. Low and high offspring totals partition the actual finite sum. On the bridge
+   this total is n-1; a high-degree total>beta*n therefore forces the low total
+   below(1-beta)*n. The exponentially small numerator is the INTERSECTION with
+   the bridge, not an unsupported upper-tail estimate on unbounded iid counts.
+4. degree_multiset_law transports precisely this symmetric event. Filtering
+   t.degrees and summing its Nat entries counts every vertex occurrence and
+   all degree multiplicities, including repeated equal degrees. Casting the
+   Nat total to Real loses no mass or sign. No ordered iid degree law is used.
+5. The subexponential original bridge denominator is supplied by proved U01;
+   ConditioningBounds applies its exact intersection-ratio identity. The bad
+   probability tends to0 along admissible sizes. On that filter sizeLaw is a
+   probability measure, so complementing the strict bad event yields exactly
+   probability>1-epsilon for high mass<=beta*n. The final no_mass_high_degrees
+   retains beta,epsilon in(0,1), explicit0<K and the source's quantifier order.
+
+U03 / CONDITIONAL BRIDGE MAXIMUM
+1. bridgeMaximumEvent is existence of an m<=n with the absolute REAL CAST OF
+   THE INTEGER prefix sum at least epsilon*n. It includes both initial0 and
+   terminal-1. countBridges is exactly sum of counts+1=n; stepWord subtracts1
+   in Int. It is literally the source walk and endpoint conditioning.
+2. FinitePrefix expresses each actual prefix as the corresponding offspring
+   total minus its cardinality. Prefix and complement cardinalities sum to n;
+   their offspring totals sum to n-1 on the bridge.
+3. On a negative prefix, bounded offspring<=original offspring yields a lower
+   deviation on that prefix. A positive prefix ON THE BRIDGE forces a negative
+   complementary sum, giving the corresponding lower deviation there. Since
+   both cardinalities are<=n and the bounded mean>=1-epsilon/2, each alternative
+   has centered deviation at least(epsilon/2)*n. No conditional independence is
+   assumed. Independence is used only for the original finite iid product.
+4. IIDConcentration proves a uniform estimate for EVERY coordinate subset,
+   including the empty subset, whose positive-threshold event is empty. The
+   bound is exp(-c*n), with c=(epsilon/2)^2/(2*concentrationProxy(0,K))>0.
+   A union over n+1 times and two signs yields2(n+1)exp(-c*n) for the original
+   probability of bridge INTERSECT maximum event. In particular, no false
+   exponentially small unconditional positive heavy-tail maximum is asserted.
+5. ExponentialAbsorption rigorously absorbs the prefactor to exp(-(c/2)*n).
+   U01 gives bridge mass>=exp(-(c/4)*n) at every sufficiently large positive
+   bridge size. The exact conditional ratio is then<=exp(-(c/4)*n). Null bridge
+   sizes are handled by conditional measure0. One fixed N includes all needed
+   thresholds and n>=1; one delta=c/4 is uniform over all subsequent n/times.
+
+U04 / WIDTH AND MAXIMUM DEGREE
+1. Law/SizeSupport proves exact support on t.size=n from the actual atomic size
+   law, including null sizes. Thus comparison only on that fiber is justified;
+   the proof does not silently assume every finite tree has size n.
+2. The actual FIFO queue gives width<=1+max BFS walk. The maximum is attained
+   at some i<size because trees have positive size; preterminal walk values are
+   nonnegative, so converting the Nat maximum back to Int/Real is justified.
+   The genuine BFS prefix identity supplies the corresponding word prefix.
+3. width_event_le_bridge_maximum requires STRICT1<(epsilon/2)*n. Together with
+   width>=epsilon*n and width<=prefix+1, this forces prefix>(epsilon/2)*n.
+   The implementation proves eventual strict slack before the transfer. This
+   resolves the boundary problem highlighted in the early statement review.
+4. sizeLaw_bfs_vervaat is the proved all-event law of the actual BFS code under
+   the actual first-minimum Vervaat transform of the conditioned iid bridge.
+   The transfer does not infer equality of laws from analogous-looking codes.
+5. Walk/Bounds proves the real-threshold range UPPER bound for every rotation:
+   unwrapped prefix=S_(i+k)-S_i; wrapped prefix=-1-S_i+S_(k-(n-i)). Uniform
+   original absolute prefix bound B therefore bounds each transformed prefix
+   by2B. With B=(epsilon/4)*n this excludes the strict event above. All original
+   endpoints are covered, and Real bounds require no discrete rounding bridge.
+6. Applying U03 at epsilon/4 yields exists_exp_width_bound with delta>0 fixed
+   before N and n. This is a stronger quantitative extension of the printed
+   qualitative corollary to every size under the zero-measure convention.
+   Squeezing between0 and exp(-delta*n) proves tendsto_width_probability_zero
+   on the exact admissible filter, equivalently width/n->0 in probability.
+7. maxDegree is the actual maximum offspring degree over all vertices; width
+   is actual maximum generation cardinality. The earlier injection of each
+   vertex's children into its next generation proves maxDegree<=width. Event
+   containment and the width limit prove tendsto_maxDegree_probability_zero.
+   This certifies the cited maximal-degree prose by a different dependence
+   route from the paper's immediate deduction after high-degree mass.
+
+PROOF DEPARTURES AND RETAINED OBLIGATIONS
+- U02 replaces the source's finite collection of binomial frequency estimates
+  and finite-atom union bound by one Hoeffding estimate for the bounded total.
+  The critical truncation, concentration, exact degree-multiset transport and
+  subexponential conditioning strategy are checked; the specific binomial
+  decomposition and its individual frequency estimates remain bypassed.
+- U03 uses bounded offspring j*1_{j<=K}, shifted by-1 when interpreting walk
+  sums. Above K that shifted value is-1; it is not literally the source's
+  X*1_{X<=K}. Direct subset concentration avoids the source bounded/unbounded
+  split, negative truncated-drift argument, uniform positive nonpositive-sum
+  mass c>0, and Markov comparison between block lengths. Those original
+  intermediate arguments are not certified by these alternative proofs.
+- U04 checks the source's BFS/Vervaat transfer strategy with the necessary
+  corrections: the queue contributes+1, and the Vervaat maximum is bounded by
+  the bridge range. The printed finite inequality without+1 and exact range
+  equality are false and remain explicitly rejected/corrected source claims;
+  completing the unchanged width corollary does not prove those displays.
+- U01's original binomial-mixture/near-linear local lower bound/moving-sample
+  LLN remain separate obligations under its existing alternative-proof review.
+- No universal height theorem, labelled-tree/Foata–Fuchs assertion, optimality
+  construction, Cauchy-regime result or whole-paper omission scan is certified
+  by this scoped milestone. Keep all those inventory entries intact.
+
+MECHANICAL EVIDENCE STATUS
+At this report's first write the coordinator reported focused clean builds for
+U03 and U04, with the full integration build and expanded axiom probe running.
+No local build was run by the reviewer. Bind the current completed evidence
+below before changing the named source-result rows from pending to proved.
+
+COMPLETED CURRENT GATE ADDENDUM
+The coordinator reports default `lake build` completed3440jobs with no warnings,
+then `lake env lean verification/Axioms.lean` exited0. This reviewer read and
+parsed the saved current verification/axioms-output.txt:63 selected public
+exports, every axiom set contained in{propext,Classical.choice,Quot.sound}, no
+errors or unapproved axioms. The actual records include
+  CriticalTrees.Probability.iid_subset_lower_tail_uniform
+  CriticalTrees.Universal.exists_high_degree_mass_tendsto_zero
+  CriticalTrees.Universal.no_mass_high_degrees
+  CriticalTrees.Universal.exists_exp_cond_bridge_maximum
+  CriticalTrees.Universal.width_event_le_bridge_maximum
+  CriticalTrees.Universal.exists_exp_width_bound
+  CriticalTrees.Universal.tendsto_width_probability_zero
+  CriticalTrees.Universal.tendsto_maxDegree_probability_zero.
+The three main source files and newly changed range/support/concentration files
+were rehashed after that report; their identities match the reviewed hashes
+above. Integration entrypoint CriticalTrees.lean has SHA256
+  11c6e7d6fd989f2177b640a63129cbfc1788273df9d8644af20a3365d5ecc79d.
+The exact current axiom probe verification/Axioms.lean has SHA256
+  62f37bd37c391d81ef190eca1512f6553576540c8f7e2aa5feb1716b850fa3a3;
+its saved output verification/axioms-output.txt has SHA256
+  71f66bca7a4d4715142508e677ed1d80ecf4ba5cf378a440b286ef24aa1dcd9f.
+Thus the named U02–U04 conclusions and the scoped maximal-degree prose can be
+recorded proved at this milestone. Keep the bypassed source arguments and
+false original finite displays separate, as detailed above. No independent
+kernel replay, Comparator, full Palomar preflight or registry action occurred.
+
+KERNEL-COUNTEREXAMPLE SEMANTIC REVIEW ADDENDUM
+The actual Examples/SourceCorrections.lean was read in full, SHA256
+83e94722466382f0eca737282a812c4731a9312faae2fd0d45f1e6054358ba25.
+source_vervaat_range_equality_fails gives the genuine two-step bridge[0,-1].
+It is itself the unique good excursion rotation, so the actual vervaatWord
+fixes it. Its actual cumulative path is[0,0,-1], including the initial0;
+Vervaat maximum=0 and original maximum-minus-minimum=1. Both extrema folds
+start with0, which is already a genuine path value, so this is exactly the
+source's endpoint-inclusive finite extrema, not a different fold convention.
+The counterexample uses the actual transform and bridgeWords carrier, not an
+invented Vervaat function. The concluding finite decide is kernel-reduced;
+no native evaluation or unapproved axiom is involved. Scoped semantic PASS.
+This proves failure of the printed exact equality, while the reviewed range
+UPPER bound and unchanged width asymptotic conclusion remain valid.
+Current saved86-export axiom output includes this actual theorem with only
+propext,Classical.choice,Quot.sound; bind completed gate evidence separately.
+
+COUNTEREXAMPLE COMPLETED GATE
+Coordinator reports default `lake build` passed3450jobs without warnings and
+current verification/Axioms.lean exited0. This reviewer parsed all86 records,
+including source_vervaat_range_equality_fails, and found only the allowed
+three axioms, no errors. SourceCorrections.lean retained reviewed SHA256
+83e94722466382f0eca737282a812c4731a9312faae2fd0d45f1e6054358ba25.
+Probe SHA2567ff9f30ea177436165a29038204fe1c04f14200177cfa3c41e05618835bc68d0;
+saved output SHA256058e33cc634a218033a5ff28e7ce96c8324974c4326133d1b7807910a81c35f6;
+entrypoint SHA256b6eecb4898f949ecc1b21875ac836cb11a26676aab7236fe8accc65e152d5f9a.
+The finite counterexample's scoped proof-completion gate PASSES. The false
+printed equality remains corrected/rejected; no larger coverage is implied.

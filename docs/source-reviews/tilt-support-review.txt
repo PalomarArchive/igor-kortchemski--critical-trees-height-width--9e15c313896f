@@ -1,0 +1,43 @@
+**Verdict: PASS on all the completed finite-tilt support claims and their correspondence to the source. This is not an O02 completion and I don't certify O02.** I made no edits, builds or agent launches. I found no blocking defects.
+
+## Claim-by-claim
+
+| Claim | Verdict | Where / why |
+|---|---|---|
+| Uniform prescribed-mean existence, `L` before `c, s` | **PASS** | `UnaryTiltExistence.lean:15-50`. In the elaborated type, `∃ L>0` precedes `∀ c ≤ ε, ∀ s∈[0,δ], ∃ θ∈[0,L]`. `L = 1/ν_j+1` depends only on `ν`. The mean at `0` is `≤ -δ` (`UnaryTiltParameters.lean:44-56`, using `c ≤ ε` and `δ ≥ 0`). The mean at `L` is positive (`FiniteExponentialExistence.lean:16-63`). Then IVT applies (`:65-73`, continuity from `HasDerivAt`). |
+| Lower tilt `s/(K+1)²` | **PASS** | `UnaryTiltEstimates.lean:34-46`, via `FiniteExponentialBounds.lean:37-65`. The mean grows by at most `H²θ` with `H = K+1`, and the start is `≤ -δ`. It needs only `θ ≥ 0` and the mean equation. It is looser than the source's `K` bound but true. |
+| Uniform adjacent atoms, `γ ∈ (0,1/2)` before `c, θ` | **PASS** | `UnaryTiltUniform.lean:34-61`, `FiniteExponentialAtoms.lean:13-37`. Both atoms are `≥ min(ν₀,ν_j)·e^{-2(K+1)L}`, using `θ ∈ [0,L]` and total mass `≤ 1`. `γ = min(1/4, B/2) < B` gives strict inequality, and `γ < 1/2`. |
+| Actual raw moments | **PASS** | `UnaryTiltUniform.lean:63-76`. `∫z² < (K+1)²+1` and `∫|z|³ < (K+1)³+1` hold for every `c, θ`. They are raw moments, matching the LLT hypotheses. Integrability comes from `integrable_unaryTiltLaw` (`UnaryTilt.lean:51`). `unaryTiltLaw_variance` (`UnaryTiltEstimates.lean:16`) is the actual integer variance. |
+| Rate minimization and 3-target comparison | **PASS** | `FiniteExponentialRate.lean:18-128`. The minimization uses `e^y ≥ 1+y`, which is correct. The chain is `R_r(θ_r) ≤ R_r(θ_u) = R_u(θ_u)e^{-θ_u(a_r-a_u)} ≤ R_s(θ_s)e^{…}`. The last step uses `θ_s ≥ 0` and `a_s ≤ a_u`, as it should. The rate carries `Z`, not `M`. The common `Σw` cancels because all three targets use the same `c`. The `M ≤ 1` step exists as `finiteExpPartition_le_at_zero_of_mean_nonpos` (`:82`). |
+| Uniform same-law ratio `≤ 1+η`, denominator positive, thresholds before `p,k,l` | **PASS** | `UniformNearMeanRatio.lean:15-77`, `ScaledMassRatio.lean`, `GaussianCenterEstimate.lean`, `UniformNearMean.lean`. `∀ᶠ m` depends only on `α,β,γ,R,η`, and then `∀ p k l`. The threshold `M+N+2` gives `N < m-1` and `M ≤ m-1`. `0 < Q` is the first conjunct. The arithmetic `(g+e)/(g−e) ≤ 1+η ⇔ 2e ≤ η(g−e)` is correct, and `σ` cancels via `u ≤ t`. `C` and `N` in `uniform_local_limit_near_center` are independent of `p, R, n, k`. |
+
+## No smuggled assumptions
+- The new theorems use only source premises: `ν₀>0`, the two sum equations, `δ ≥ 0` (weaker than the source's `δ>0`), and `c ≤ ε`.
+- `∃ j≥2, ν_j>0` is the source's `max_{i>1}ν_i>0`. `ν₁>0` is needed only for the adjacent atoms. Both appear as explicit hypotheses and nothing is hidden.
+- `K ≥ 1` is derived from those witnesses, not assumed.
+- I found no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `opaque` or `variable` in the 12 scoped files.
+- `FORMALIZATION_REPORT.md` lines 1065-1103 correctly state that 9 of 23 plus the degrees remark still holds, that O02 is open, and that the proof departures are alternatives. They do not claim the source's max-support limit, continuity or inverse-rate arguments, or the `c`-monotonicity. They make no publication, Comparator or Palomar claim.
+
+## Proof departure
+- The explicit `L = 1/ν_j+1` with IVT is sound. Each term satisfies `w_i(1 + x_i e^{Lx_i}) ≥ 0` because `x_i ≥ -1`. The `j` term gives `≥ a e^L ≥ a(1+L) = 1+2a > 1 ≥ mass`, so the first moment is positive.
+- Choosing `θ` by IVT needs no uniqueness or monotonicity in `c`. That is enough, because the downstream comparisons are pointwise in `c`.
+- The earlier interface review's "limit needed" remark is not a defect.
+
+## Findings (non-blocking; all remain O02 obligations)
+1. `integerMean p` unfolds syntactically to `∫ z ∂(unaryTiltLaw …).toMeasure`, so the bridge to the prescribed mean should be `unfold`/`rfl`. No dedicated lemma exists yet.
+2. The large-gap use of the near-center bound with two different laws needs `σ ≤ K+1`. That comes from `unaryTiltLaw_variance` and `finiteExpVariance_le_sq`, but it isn't packaged. I did not review `UniformNearMeanTwoLaws.lean`, which exists but is out of scope.
+3. Still open for O02: the change-of-measure assembly, the `rpow` to `ℕ`-power conversion, the constant order (`q`, then `D`, then `η`, then `N`), and the final bounded/large split. This is why I don't certify O02.
+
+## Evidence inspected
+- The 6 new Optimality files and the 6 generic probability files, in full.
+- `UniformLocalLimit.lean:22-36` (statement only), plus the `integerMean`/`integerVariance` definitions.
+- `TiltSupportEvidence.lean` and `tilt-support-types-output.txt`: all 10 elaborated types, which match the source.
+- `local-deviation-early-review.txt` and `unary-tilt-review.txt`.
+- Source `cauchy_revision.tex` lines 1343-1362 and 1480-1548.
+- `build-output.txt` shows "Build completed successfully (3575 jobs)".
+- `axioms-output.txt` shows `propext`, `Classical.choice` and `Quot.sound` for all 10 new exports. I did not count the 290 total.
+
+## Limits
+- I have no shell tool in this session, so I did not compute the SHA256 and can't confirm the source hash.
+- I did not rebuild anything.
+- The "exit0" lines are not in the saved files I grepped, so I only verified the success message.

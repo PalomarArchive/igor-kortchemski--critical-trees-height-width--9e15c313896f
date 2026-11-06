@@ -1,0 +1,28 @@
+Cauchy.local_coefficient_tailFirstMoment : ∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ →
+    (∀ (x : ℝ), 0 < Cauchy.tailFirstMoment μ x) ∧
+      Tendsto (fun (n : ℕ) => Cauchy.localMassCoefficient μ n / Cauchy.tailFirstMoment μ ↑n) atTop (𝓝 0)
+Cauchy.tailFirstMoment_slowlyVarying : ∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ → StableTrees.SlowlyVarying (Cauchy.tailFirstMoment μ)
+Cauchy.tailFirstMoment_tendsto_zero : ∀ (μ : PMF ℕ), Law.IsCritical μ → Tendsto (Cauchy.tailFirstMoment μ) atTop (𝓝 0)
+Cauchy.tailFirstMoment_eq_tsum : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → ∀ (x : ℝ), Cauchy.tailFirstMoment μ x = ∑' (k : ℕ), if x ≤ ↑k then ↑k * (μ k).toReal else 0
+Cauchy.summable_tailFirstMoment_series : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → ∀ (x : ℝ), Summable fun (k : ℕ) => if x ≤ ↑k then ↑k * (μ k).toReal else 0
+Law.integrable_natCast_of_critical : ∀ (μ : PMF ℕ), Law.IsCritical μ → Integrable (fun (k : ℕ) => ↑k) μ.toMeasure
+Cauchy.integrable_scaled_nat_floor_firstMoment_tail : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    ∀ (n : ℕ),
+      1 ≤ n →
+        ∀ (z : ℝ),
+          IntegrableOn (fun (t : ℝ) => ↑⌊t * ↑n⌋₊ / ↑n * (↑n ^ 2 * (μ ⌊t * ↑n⌋₊).toReal / z)) (Set.Ioi 1) volume
+def CriticalTrees.Cauchy.tailFirstMoment : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (x : ℝ) => ∫ (k : ℕ), if x ≤ ↑k then ↑k else 0 ∂μ.toMeasure
+def CriticalTrees.Cauchy.IsLocalCauchy : PMF ℕ → Prop :=
+fun (μ : PMF ℕ) =>
+  Law.IsCritical μ ∧
+    ∃ (L : ℝ → ℝ),
+      Measurable L ∧
+        (∀ᶠ (x : ℝ) in atTop, 0 < L x) ∧ StableTrees.SlowlyVarying L ∧ ∀ (n : ℕ), 1 ≤ n → (μ n).toReal = L ↑n / ↑n ^ 2
+def CriticalTrees.StableTrees.SlowlyVarying : (ℝ → ℝ) → Prop :=
+fun (ℓ : ℝ → ℝ) => ∀ (a : ℝ), 0 < a → Tendsto (fun (x : ℝ) => ℓ (a * x) / ℓ x) atTop (𝓝 1)

@@ -1,0 +1,39 @@
+Cauchy.local_survival_ratio_bound : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    ∀ (L : ℝ → ℝ),
+      StableTrees.SlowlyVarying L →
+        (∀ (n : ℕ), 1 ≤ n → (μ n).toReal = L ↑n / ↑n ^ 2) →
+          ∃ (C : ℝ),
+            0 < C ∧
+              ∀ (n : ℕ),
+                1 ≤ n →
+                  1 / (1 - Cauchy.ell μ (Cauchy.survival μ n)) *
+                      (Cauchy.ell μ (Cauchy.survival μ n) / Cauchy.ell μ (Cauchy.survival μ (n + 1))) ≤
+                    1 + C * Cauchy.ell μ (Cauchy.survival μ n)
+Cauchy.local_inverse_survival_bounds : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    ∀ (L : ℝ → ℝ),
+      StableTrees.SlowlyVarying L →
+        (∀ (n : ℕ), 1 ≤ n → (μ n).toReal = L ↑n / ↑n ^ 2) →
+          ∃ (C : ℝ),
+            0 < C ∧
+              ∀ (n : ℕ),
+                1 ≤ n →
+                  ↑n < Cauchy.survivalScale μ (Cauchy.survival μ n) ∧
+                    Cauchy.survivalScale μ (Cauchy.survival μ n) < ↑n - C * Real.log (Cauchy.inverseSurvivalScale μ ↑n)
+Cauchy.local_inverse_log_div_tendsto_zero : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    ∀ (L : ℝ → ℝ),
+      StableTrees.SlowlyVarying L →
+        (∀ (n : ℕ), 1 ≤ n → (μ n).toReal = L ↑n / ↑n ^ 2) →
+          Tendsto (fun (n : ℕ) => Real.log (Cauchy.inverseSurvivalScale μ ↑n) / ↑n) atTop (𝓝 0)
+Cauchy.survivalScale_survival_div_tendsto_one : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → μ 1 ≠ 1 → Tendsto (fun (n : ℕ) => Cauchy.survivalScale μ (Cauchy.survival μ n) / ↑n) atTop (𝓝 1)
+Cauchy.inverse_log_div_tendsto_zero_real : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → μ 1 ≠ 1 → Tendsto (fun (x : ℝ) => Real.log (Cauchy.inverseSurvivalScale μ x) / x) atTop (𝓝 0)
+def CriticalTrees.Cauchy.ellStar : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (x : ℝ) => Cauchy.ell μ (1 / x)
+def CriticalTrees.Cauchy.scaleIntegral : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (y : ℝ) => ∫ (x : ℝ) in 1..y, 1 / (x * Cauchy.ellStar μ x)
+def CriticalTrees.StableTrees.SlowlyVarying : (ℝ → ℝ) → Prop :=
+fun (ℓ : ℝ → ℝ) => ∀ (a : ℝ), 0 < a → Tendsto (fun (x : ℝ) => ℓ (a * x) / ℓ x) atTop (𝓝 1)

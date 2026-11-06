@@ -1,0 +1,7 @@
+Coordinator-confirmed checks, 3 November 2026, unchanged inputs at review launch:
+lake build: terminal99527 exit0, 4241jobs, verification/build-output.txt.
+lake env lean verification/Axioms.lean: terminal83891 exit0, 431closures,
+verification/axioms-output.txt; all431 parsed by coordinator: only propext,
+Classical.choice, Quot.sound (or empty), no errors/forbiddenaxioms.
+lake env lean verification/TailKaramataEvidence.lean: terminal69220 exit0,
+docs/source-reviews/tail-karamata-completion-types-output.txt.

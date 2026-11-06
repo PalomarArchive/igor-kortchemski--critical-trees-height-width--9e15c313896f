@@ -1,0 +1,47 @@
+∀ (α β γ : ℝ),
+  0 < α →
+    0 < β →
+      0 < γ →
+        γ < 1 / 2 →
+          ∃ C,
+            0 < C ∧
+              ∃ N,
+                ∀ (p : PMF ℤ),
+                  Integrable (fun z => |↑z| ^ 3) p.toMeasure →
+                    γ < (p (-1)).toReal →
+                      γ < (p 0).toReal →
+                        ∫ (z : ℤ), ↑z ^ 2 ∂p.toMeasure < α →
+                          ∫ (z : ℤ), |↑z| ^ 3 ∂p.toMeasure < β →
+                            let mean := ∫ (z : ℤ), ↑z ∂p.toMeasure;
+                            let σ := √(∫ (z : ℤ), (↑z - mean) ^ 2 ∂p.toMeasure);
+                            ∀ (n : ℕ),
+                              N < n →
+                                ∀ (k : ℤ),
+                                  |σ * √↑n * ((Measure.pi fun x => p.toMeasure) {ω | ∑ i, ω i = k}).toReal -
+                                        (√(2 * Real.pi))⁻¹ * Real.exp (-((↑k - ↑n * mean) / (σ * √↑n)) ^ 2 / 2)| ≤
+                                    C / √↑n : Prop
+CriticalTrees.Optimality.maxDegree_restricted_ratio : ∀ (μ : PMF ℕ) (n N : ℕ),
+  CriticalTrees.Law.Admissible μ n →
+    N + 1 < n →
+      ∀ (hμ : ∃ k ∈ {k | k ≤ N}, k ∈ μ.support),
+        have ρ := μ.filter {k | k ≤ N} hμ;
+        (CriticalTrees.Law.sizeLaw μ n) {t | t.maxDegree ≤ N} * ↑n * μ (N + 1) *
+            (Measure.pi fun x => ρ.toMeasure) {ω | ∑ i, ω i = n - N - 2} ≤
+          (Measure.pi fun x => ρ.toMeasure) {ω | ∑ i, ω i = n - 1}
+CriticalTrees.Optimality.maxDegree_restricted_ratio_real : ∀ (μ : PMF ℕ) (n N : ℕ),
+  CriticalTrees.Law.Admissible μ n →
+    N + 1 < n →
+      ∀ (hμ : ∃ k ∈ {k | k ≤ N}, k ∈ μ.support),
+        have ρ := μ.filter {k | k ≤ N} hμ;
+        0 < μ (N + 1) →
+          0 < (Measure.pi fun x => ρ.toMeasure) {ω | ∑ i, ω i = n - N - 2} →
+            ((CriticalTrees.Law.sizeLaw μ n) {t | t.maxDegree ≤ N}).toReal ≤
+              ((Measure.pi fun x => ρ.toMeasure) {ω | ∑ i, ω i = n - 1}).toReal /
+                (↑n * (μ (N + 1)).toReal * ((Measure.pi fun x => ρ.toMeasure) {ω | ∑ i, ω i = n - N - 2}).toReal)
+CriticalTrees.Probability.iid_unique_exception_bound : ∀ (p : PMF ℕ) (m a b : ℕ) (s : Set ℕ),
+  a ∉ s →
+    ↑(m + 1) * p a * (Measure.pi fun x => p.toMeasure) {ω | (∀ (i : Fin m), ω i ∈ s) ∧ ∑ i, ω i = b} ≤
+      (Measure.pi fun x => p.toMeasure) {ω | ∑ i, ω i = a + b}
+CriticalTrees.Law.sizeLaw_maxDegree_le : ∀ (μ : PMF ℕ) (n N : ℕ),
+  (CriticalTrees.Law.sizeLaw μ n) {t | t.maxDegree ≤ N} =
+    (Measure.pi fun x => μ.toMeasure)[{ω | ∀ (i : Fin n), ω i ≤ N} | CriticalTrees.countBridges n]

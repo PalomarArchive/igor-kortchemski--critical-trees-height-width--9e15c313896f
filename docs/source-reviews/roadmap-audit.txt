@@ -1,0 +1,38 @@
+Independent planning/inventory audit
+Reviewer: /root/roadmap_audit
+Date: 1 November 2026
+Source: cauchy_revision.tex, arXiv:2311.06163v2
+SHA-256: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+Reviewed: ROADMAP.md, FORMALIZATION_REPORT.md, the source, and lean-statement-audit/SKILL.md.
+
+VERDICT
+Pass for the bounded purpose of an initial source inventory and execution roadmap after the corrections below were applied. This is not a pass for Lean statement fidelity, proof completion, complete exact-declaration coverage, Comparator, or publication compatibility. No Lean builds or proof edits were performed by this reviewer.
+
+INDEPENDENT CHECKS
+The comment-stripped source has 5 theorems, 5 propositions, 10 lemmas and 3 corollaries (23 named results) plus 2 remarks. The report accounts for every one. The alias prop:functional_conv_W / prop:W is one result; the commented introduction theorem and equation labels inside results are not extra results. The source hash matches the recorded hash.
+
+The grouped inventory retains the major definitions, source constructions, proof displays, all three examples, the stronger almost-sure longest-run assertion, full uniform localLDP, cited background assertions, and the equivalence assertion in future work. Its coverage is deliberately grouped: exact declaration extraction and later full omission scans remain required. Open research questions are not misrepresented as asserted theorems. No major source region was found omitted in the reviewed grouping.
+
+The first F01-F03 contracts are mathematically sound and can be divided into bounded implementation steps. The finite WType carrier, distinct zero-based vertex addresses, root-depth-zero height, generation counts, width and maximum degree agree with the finite source objects once the stated representation bridge is proved. The corrected BFS upper bound includes +1. The finite normalized-law architecture is sound conditional on finite fibers and positive size mass. Inadmissible sizes and the delta_1 case are explicitly distinguished; no unjustified probability law or implicit nondegeneracy premise is introduced. The planned admissible-size filter correctly handles periodic supports and has bottom-filter/vacuous behavior in the empty-size case, which must remain explicit in actual statements.
+
+No explicit work-package dependency cycle remains. F04 is finite conditioning, F05 establishes genuine Bienayme correspondence and requires F03 for BFS. C05 is deterministic marked-jump decomposition; stochastic identification with the unique maximal vertex is reserved for C10 after C03-C04. Berger's b_n ~ n ell_*(b_n) is separately retained rather than inferred from arbitrary slow variation. The Cauchy branch is not a prerequisite of the universal branch. The substantial external gateways are labelled as such, not disguised as routine lower-effort tasks.
+
+INDEPENDENT SOURCE COUNTEREXAMPLES AND REPAIR CHECKS
+1. Singleton: width1 but W0=0, confirming the missing queue +1. Stars give the same discrepancy. Bridge(0,-1) has Vervaat maximum0 but range1, confirming the false equality used in the width proof; an upper inequality suffices.
+2. Uniform X on {-1,0}, with alpha=beta=1 and gamma=1/4, meets the localLLT assumptions. At even n and central lattice point, sqrt(n) times mass tends to sqrt(2/pi), whereas printed phi(0)=1. The corrected sigma factor and normalized Gaussian density in R4 address two independent normalization omissions. No Lean counterexample certificate is claimed.
+3. Third example beta=1/2: printed L(e^u) is asymptotic to u^(-1/2) exp(-sqrt(u)); substitution z=sqrt(u) gives tail integral asymptotic to 2 exp(-sqrt(u)). Then V(e^u) is asymptotic to (sqrt(u)-1) exp(sqrt(u)), hence sqrt(u) exp(sqrt(u)). This refutes the printed equivalent without the unbounded sqrt(u) factor. The discrepancy is substantive, not an intermediate notation issue.
+4. The proposed full localLDP repair is coherent as a plan, not established proof: lattice gap d>=1; G_c at a tilt of nonpositive target mean is <=1; corrected tilt monotonicity provides a uniform exponential rate gap; large d absorbs a bounded prefactor, while bounded d requires uniform relative LLT and variance continuity. Thus the report correctly calls this a proof gap rather than a disproved statement. The separated-gap alternative used for the main construction does not count as full coverage of the printed helper.
+5. Survival inverse plan preserves monotonicity: from m<V_*(Q_m)<m+Cg(m), decreasing inverse F yields F(m+Cg(m))<Q_m<F(m). The endpoint correction in the decreasing-function sum/integral estimate and g(m)=o(m) support the proposed threshold route, subject to later exact analytic proofs.
+
+CHANGES REQUESTED AND VERIFIED
+- F05 explicitly depends on F03 because it includes BFS transport.
+- F04 finite-fiber normalization precedes F05's constructed-law bridge, avoiding a hidden law-construction cycle.
+- C05 deterministic marked-jump facts are separated from the stochastic maximal-vertex identification in C10.
+- Berger's self-consistent centering equivalence is explicit in C01 and the external-input inventory.
+These changes are present in the reviewed files.
+
+DOCUMENT CHECKS
+All local Markdown links in ROADMAP.md and FORMALIZATION_REPORT.md resolve. Display formulas use standalone dollar-dollar delimiters; no forbidden parenthesis/bracket math delimiters were found. The source manuscript remains at the recorded hash. Artifact-policy verification is attributed to the separate library/publication survey; this reviewer did not independently rerun live-policy or Comparator checks.
+
+REMAINING LIMITS
+All proposed main interfaces still need actual elaboration and an independent semantic review before substantial dependent proof work. Source corrections remain recorded proposals, not manuscript edits or author-approved replacements. Candidate reusable BGW code needs exact snapshot/provenance, current compilation and axiom verification before adoption. Stronger bypassed claims, historical mathematical assertions, and each grouped subclaim must remain pending until proved or explicitly resolved. No whole-paper completion or GitHub/Palomar verification is certified by this audit.

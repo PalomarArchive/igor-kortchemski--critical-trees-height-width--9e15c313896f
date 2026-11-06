@@ -1,0 +1,20 @@
+module
+
+import CriticalTrees
+
+#check CriticalTrees.FoataFuchs.wordSpace_nonempty
+#check CriticalTrees.FoataFuchs.wordSpace_supportCount
+#check CriticalTrees.FoataFuchs.repeatCount_eq_of_valid
+#check CriticalTrees.Compression.positiveCount_transportedDegrees
+#check CriticalTrees.FoataFuchs.isCompressed_transport
+#check CriticalTrees.FoataFuchs.validDegree_transport
+#check CriticalTrees.Probability.isProbabilityMeasure_uniformOfFinset
+#check CriticalTrees.Law.map_labeledTreeLaw_height
+#check CriticalTrees.Law.labeledTreeLaw_height_event
+#check CriticalTrees.Law.map_uniform_degree_relabel
+#check CriticalTrees.Law.uniform_degree_height_relabel
+#check CriticalTrees.Law.degreeRelabelCoupling_fst
+#check CriticalTrees.Law.degreeRelabelCoupling_snd
+#check CriticalTrees.Law.degreeRelabelCoupling_height
+#check CriticalTrees.Law.isProbabilityMeasure_degreeRelabelCoupling
+#check CriticalTrees.Law.uniform_degree_height_compression

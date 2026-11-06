@@ -1,0 +1,19 @@
+def CriticalTrees.Cauchy.IsLocalCauchy : PMF ℕ → Prop :=
+fun (μ : PMF ℕ) =>
+  Law.IsCritical μ ∧
+    ∃ (L : ℝ → ℝ),
+      Measurable L ∧
+        (∀ᶠ (x : ℝ) in atTop, 0 < L x) ∧ StableTrees.SlowlyVarying L ∧ ∀ (n : ℕ), 1 ≤ n → (μ n).toReal = L ↑n / ↑n ^ 2
+def CriticalTrees.Cauchy.localMassCoefficient : PMF ℕ → ℕ → ℝ :=
+fun (μ : PMF ℕ) (n : ℕ) => ↑n ^ 2 * (μ n).toReal
+def CriticalTrees.Cauchy.localMassProfile : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (x : ℝ) => Cauchy.localMassCoefficient μ ⌊x⌋₊
+∀ (μ : PMF ℕ), Law.IsCritical μ → StableTrees.SlowlyVarying (Cauchy.localMassProfile μ) → Cauchy.IsLocalCauchy μ : Prop
+∀ (μ : PMF ℕ), Cauchy.IsLocalCauchy μ → μ 1 ≠ 1 : Prop
+∀ (μ : PMF ℕ), Cauchy.IsLocalCauchy μ → Law.admissibleAtTop μ = atTop : Prop
+∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ →
+    Tendsto (fun (n : ℕ) => ↑n * (μ.toMeasure {k : ℕ | n ≤ k}).toReal / Cauchy.localMassCoefficient μ n) atTop
+      (𝓝 1) : Prop
+∀ (μ : PMF ℕ), Law.IsCritical μ → Tendsto (Cauchy.ellStar μ) atTop (𝓝 0) : Prop
+∀ (μ : PMF ℕ), Law.IsCritical μ → μ 1 ≠ 1 → Tendsto (Cauchy.scaleIntegral μ) atTop atTop : Prop

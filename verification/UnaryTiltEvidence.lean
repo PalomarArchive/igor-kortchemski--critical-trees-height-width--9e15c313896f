@@ -1,0 +1,20 @@
+module
+
+import CriticalTrees.Optimality.UnaryTilt
+
+#print CriticalTrees.Optimality.unaryTiltLaw
+#check @CriticalTrees.Optimality.unaryTiltLaw_atom
+#check @CriticalTrees.Optimality.integrable_unaryTiltLaw
+#check @CriticalTrees.Optimality.unaryTiltLaw_mean
+#check @CriticalTrees.Optimality.unaryTiltLaw_abs_moment_le
+#check @CriticalTrees.Optimality.unaryTiltLaw_change_sum
+#check @CriticalTrees.Probability.hasDerivAt_finiteExpMean_actual_variance
+#check @CriticalTrees.Probability.finiteExpVariance_pos_of_two_weights
+#check @CriticalTrees.Probability.strictMono_finiteExpMean
+#print axioms CriticalTrees.Optimality.unaryTiltLaw_atom
+#print axioms CriticalTrees.Optimality.unaryTiltLaw_mean
+#print axioms CriticalTrees.Optimality.unaryTiltLaw_abs_moment_le
+#print axioms CriticalTrees.Optimality.unaryTiltLaw_change_sum
+#print axioms CriticalTrees.Probability.hasDerivAt_finiteExpMean_actual_variance
+#print axioms CriticalTrees.Probability.finiteExpVariance_pos_of_two_weights
+#print axioms CriticalTrees.Probability.strictMono_finiteExpMean

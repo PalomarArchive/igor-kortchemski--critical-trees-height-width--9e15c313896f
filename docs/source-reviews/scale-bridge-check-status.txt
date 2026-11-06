@@ -1,0 +1,7 @@
+Coordinator-confirmed checks, 3 November 2026, unchanged inputs at review launch:
+lake build: terminal72582 exit0, 4219jobs, verification/build-output.txt.
+lake env lean verification/Axioms.lean: terminal73802 exit0, 401closures,
+verification/axioms-output.txt; all401 parsed by coordinator: only propext,
+Classical.choice, Quot.sound (or empty), no errors/forbiddenaxioms.
+lake env lean verification/ScaleBridgeEvidence.lean: terminal60217 exit0,
+docs/source-reviews/scale-bridge-completion-types-output.txt.

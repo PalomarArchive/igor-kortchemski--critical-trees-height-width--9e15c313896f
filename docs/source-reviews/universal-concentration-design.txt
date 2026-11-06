@@ -1,0 +1,239 @@
+SOURCE-FIRST CONCENTRATION DESIGN — U02/U03
+Reviewer/designer: /root/tree_geometry, 1 November 2026.
+Scope: cauchy_revision.tex1024–1132; pinned Mathlib4.35.0 and present project helpers.
+Read-only library/source survey. No Lean builds, library edits or PASS statement-fidelity
+review are claimed. The following types/routes are proposals for independent review.
+
+1. RECOMMENDATION
+
+Use one bounded offspring truncation for both results:
+  Z_K(y) := if y ≤ K then (y : ℝ) else 0,
+  e_K := ∫ y : ℕ, Z_K(y) ∂μ.toMeasure.
+Then 0 ≤ Z_K ≤ K and Z_K ≤ Y pointwise. For μ critical,
+  e_K = (Law.criticalTruncationScale μ K).toReal →1.
+Choose K≥1 with e_K≥1−ε/2. This uses only the finite first moment/criticality,
+not a second moment, a positive MGF of the original offspring variable, or a
+hidden stable-domain hypothesis.
+
+For U03 truncate the original increment by Z_K−1. It is ≤Y−1, bounded in
+[−1,K−1], and has mean at least −ε/2. This differs from the paper's
+X*1_{X≤K} truncation but avoids its uniform negative-drift probability/Markov
+step and handles bounded and unbounded offspring support in one argument.
+A bounded centered Hoeffding estimate supplies the required one-sided negative
+MGF bound directly. No positive exponential moment of Y is assumed.
+
+2. ACTUAL FINITE-IID TARGETS
+
+Use the existing CriticalTrees.Probability.iidLaw μ n, definitionally
+π_n = Measure.pi (fun _ : Fin n => μ.toMeasure). Every variable is a function
+of these actual product coordinates.
+
+Proposed generic core, for a supplied bounded g and mean e:
+  g : ℕ→ℝ; K:ℝ with0<K;
+  ∀y, 0≤g y ∧g y≤K;
+  e = ∫y,g y∂μ.toMeasure;
+  ∀ n≥1, ∀I : Finset(Fin n), I.Nonempty, ∀a≥0,
+    π_n.real {ω | a ≤ Σi∈I (e−g(ωi))}
+      ≤ exp(−a²/(2*(I.card:ℝ)*c_K)),
+  c_K := ((‖K−0‖₊/2)^2 : ℝ≥0).
+No assumption of independent summands is merely asserted: construct it from
+ProbabilityTheory.iIndepFun_pi. The formula also works for an arbitrary finite
+index type; keeping Fin n makes the later cardinal bound immediate.
+Handle I=∅ separately: for the positive thresholds below its bad event is empty.
+
+Proposed uniform critical lower-tail target:
+  ∀ε:ℝ, 0<ε →∃c:ℝ, 0<c ∧
+    ∀n:ℕ, 0<n →∀I:Finset(Fin n),
+      π_n.real {ω | Σi∈I ((ωi:ℝ)−1) ≤−ε*(n:ℝ)}
+        ≤exp(−c*(n:ℝ)).
+The same c depends only on μ and ε; it must not depend on n, I, or a time m.
+An all-subsets statement is convenient and stronger than merely all prefixes:
+the bridge upper tail uses the complement coordinate subset and therefore
+requires no separate suffix-block law/reindexing theorem.
+
+Derivation with e_K≥1−ε/2:
+  original-sum≤−εn ⇒ΣZ_K−|I|≤−εn
+    ⇒Σ(e_K−Z_K)≥εn−ε|I|/2 ≥ εn/2,
+because |I|≤n. Hoeffding at a=εn/2 yields
+  exp(−ε²n²/(8|I|c_K)) ≤exp(−ε²n/(8c_K)).
+Thus choose c=ε²/(8*c_K)>0 (equivalently ε²/(2K²)).
+For n=0 both sides can instead be checked directly, but no n=0 statement is
+needed for eventual results. The I=∅ case must not divide by its zero cardinal.
+
+3. U02 (lem:nomasshighdegrees)
+
+Fix β∈(0,1). Choose K≥1 with e_K≥1−β/2. Under π_n let
+  H_K(ω)=Σi ((ωi:ℝ)*1_{ωi>K}),
+  L_K(ω)=Σi Z_K(ωi),
+  B_n=countBridges n, so on B_n, H_K+L_K=n−1.
+Then
+  B_n∩{H_K>βn} ⊆ {L_K≤(1−β)n}.
+Indeed the sharper bound is L_K<(1−β)n−1. Centering the RHS around ne_K
+puts it inside {Σi(e_K−Z_K(ωi))≥βn/2}. Hence its unconditional mass is at
+most exp(−c_β n), c_β=β²/(8c_K)>0.
+
+IMPORTANT: it is the INTERSECTION B_n∩{H_K>βn} which is exponentially small.
+The unconditional high-degree event itself can have heavy-tail probability.
+Do not feed an unproved unconditional high-degree bound into ConditioningBounds.
+
+Use Probability.cond_toReal_eq_div with numerator π_n(B_n∩bad). U01 supplies
+π_n(B_n)≥exp(−ηn) eventually along Law.admissibleAtTop μ for every η>0.
+Probability.eventually_div_le_exp_half then gives a conditional exponential
+bound, or Probability.tendsto_div_zero_of_exp_subexponential gives convergence
+to0 directly. Transfer the exact multiset event by Law.degree_multiset_law.
+On admissible sizes the conditional law is a probability measure, so the good
+event has mass1−bad. Taking bad<ε gives the source strict >1−ε statement.
+
+K can be chosen using only μ and β, independently of the final error ε and n;
+the source allows this stronger order of dependence. All statements restricting
+to n sufficiently large retain admissibility, including periodic supports.
+For μ=δ1 the admissible filter is bottom, as already proved; do not turn its
+zero conditioned measures into probability measures at all n.
+
+4. U03 (prop:width_bound)
+
+On π_n define S_m as the sum over i:Fin n with i.val<m of (ωi−1),
+for0≤m≤n. Equivalently S_m=(stepWord ω).take m summed in ℤ; prove this
+finite-list/Finset identity once, casting to ℝ for concentration.
+
+For the negative deviation:
+  B_n∩{S_m≤−εn} ⊆ {prefix-coordinate sum≤−εn}.
+For the positive deviation, on B_n the total sum is−1, hence
+  B_n∩{S_m≥εn}
+    ⊆ {complement-coordinate sum≤−εn−1}
+    ⊆ {complement-coordinate sum≤−εn}.
+Both coordinate subsets are covered by the same uniform lower-tail target.
+No conditional Markov kernel, independence between the random event and a
+future block, or uniform lower bound P(truncated S_m≤0)≥c is needed.
+
+Union over m:Fin(n+1) and both signs:
+  π_n.real(B_n∩{∃m≤n, |S_m|≥εn})
+    ≤2*(n+1)*exp(−c*n).
+All n+1 times include m=0 and m=n; these endpoint events need no omission.
+Absorb the polynomial prefactor: for example eventually
+  2(n+1) exp(−c n) ≤exp(−(c/2)n).
+Then U01 with denominator rate c/4 yields conditional bound exp(−(c/4)n).
+This δ=c/4 depends only on μ,ε. Use a single eventual threshold N after taking
+all denominator and scalar-absorption bounds; do not make N depend on time m.
+
+Again the rare event is B_n∩max-event, not the unconditional max-event. An
+unconditional positive-jump maximum need not have exponential decay for a
+critical heavy-tailed offspring law. Existing eventually_cond_toReal_le_exp_half
+requires an unconditional rare event and therefore is not directly applicable
+to this max-event. Use the exact conditional intersection ratio and scalar
+helper, or a new ordinary helper for B∩A⊆C:
+  (cond π B A).toReal ≤(π C).toReal/(π B).toReal.
+The latter follows immediately from cond_toReal_eq_div and measure monotonicity.
+
+5. EXACT PINNED MATHLIB APIS INSPECTED
+
+Probability/Moments/SubGaussian.lean:
+- ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc, lines856–862:
+  AEMeasurable X μ and AE X∈Icc a b imply
+  HasSubgaussianMGF (funω=>Xω−∫X) ((‖b−a‖₊/2)^2) μ.
+- ProbabilityTheory.HasSubgaussianMGF.neg, lines648–650: negate to bound
+  e_K−Z_K. No upper MGF condition on the untruncated Y appears.
+- ProbabilityTheory.HasSubgaussianMGF.of_map, lines652–659:
+  transfers scalar sub-Gaussianity through measurable coordinate evaluation.
+- ProbabilityTheory.HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun,
+  lines777–782: actual finite independent sum tail, parameter Σi∈I c_i.
+- ProbabilityTheory.HasSubgaussianMGF.measure_sum_range_ge_le_of_iIndepFun,
+  lines784–791: optional Nat-index version; the arbitrary finite-set version
+  fits the complement-subset route better.
+
+Probability/Independence/Basic.lean:
+- ProbabilityTheory.iIndepFun_pi, lines895–906: actual transformed coordinates
+  X_i(ω_i) are independent for a finite product of probability measures.
+- ProbabilityTheory.iIndepFun.comp, lines669–672: alternatively transform
+  the coordinate family by scalar measurable functions.
+
+MeasureTheory/Constructions/Pi.lean:
+- MeasureTheory.measurePreserving_eval, lines402–407: evaluation's map is μ_i.
+  Combine its .map_eq with HasSubgaussianMGF.of_map. This avoids proving each
+  product-coordinate expectation from scratch.
+- Measurable evaluation is measurable_pi_apply i.
+
+CAVEAT: MeasurePreserving.integral_comp in Bochner/Basic.lean1115 requires an
+additional MeasurableEmbedding, which coordinate evaluation is not. Do not
+invoke it with only measurePreserving_eval. If needed use integral_map and
+.map_eq, or use the scalar-subGaussian/of_map route above.
+
+Scalar expectation bridge:
+- MeasureTheory.Integrable.of_mem_Icc (Function/L1Space/Integrable.lean155)
+  proves integrability of bounded Z_K using measurable_of_countable.
+- PMF.integral_eq_tsum (ProbabilityMassFunction/Integrals.lean32) then gives
+  Σj (μj).toReal*Z_K(j). All terms outside0..K vanish; use tsum_eq_sum.
+- ENNReal.toReal_sum (Basic/ENNReal/BigOperators.lean117), toReal_mul,
+  and PMF.apply_ne_top identify that finite sum with s_K.toReal.
+- Alternatively integral_toReal (Bochner/Basic.lean746) and
+  lintegral_countable' directly identify an ENNReal-valued bounded truncation.
+- ENNReal.continuousAt_toReal (Topology/Instances/ENNReal/Lemmas.lean108)
+  at1 (one_ne_top) transports Law.tendsto_criticalTruncationScale to e_K→1.
+
+Union/polynomial algebra:
+- MeasureTheory.measureReal_mono (Measure/Real.lean88),
+  measureReal_union_le136, measureReal_iUnion_fintype_le156.
+- Real.tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero
+  (Analysis/SpecialFunctions/Pow/Asymptotics.lean140) absorbs linear factors
+  after composing with Nat→Real atTop; rpow1 is ordinary multiplication.
+
+6. PRESENT PROJECT INPUTS AND LIMITATIONS
+
+Law/CriticalTruncation.lean supplies s_K and its convergence. Its q_K is the
+normalized finite critical domination law for U01, but concentration above is
+under ORIGINAL μ, not q_K. Do not silently change the iid law.
+Law/DegreeMultiset.lean supplies actual multiset-law transfer.
+Probability/ForestMax.lean supplies the shared iidLaw definition but no
+concentration theorem yet.
+Probability/ConditioningBounds.lean supplies exact conditional ratios and
+scalar exponential division along changing sample spaces/admissible filters.
+Walk/Bounds.lean supplies corrected Vervaat range estimates for later U04.
+No existing helper inspected proves the new truncated-mean identity or the
+new uniform coordinate-subset lower-tail theorem. These remain proof work.
+
+7. SMALLEST NEXT PROOF TARGET AND HANDOFF
+
+First ordinary bridge target (no new main theorem):
+  def boundedOffspring (K y : ℕ) : ℝ := if y≤K then(y:ℝ)else0
+  theorem integral_boundedOffspring (μ:PMF ℕ)(K:ℕ) :
+    ∫y:ℕ, boundedOffspring K y ∂μ.toMeasure
+      = (Law.criticalTruncationScale μ K).toReal.
+Prove its bounds/measurability/integrability and limit-to1 corollary. This
+connects the already-proved ENNReal truncation scale to the exact real variable
+needed by the concentration API.
+
+The next bounded proof task is the generic finite-product centered lower-tail
+bound in section2, first with a supplied bounded scalar g (no criticality),
+then specialize g=boundedOffspring and derive the all-subset uniform critical
+lower-tail statement. Root has assigned implementation to /root/forest_helpers
+in Probability/IIDConcentration.lean; this report is read-only/disjoint.
+Main U02/U03 statement-fidelity review must be independent of this proposal.
+
+8. PAPER-CORRESPONDENCE CONSEQUENCES
+
+The route preserves the source's main concentration strategy (finite truncation,
+Chernoff/Hoeffding, subexponential conditioning, union bound) but bypasses its
+finite-atom binomial decomposition for U02 and the strictly negative drift/
+nonpositive-probability/Markov auxiliary route for U03. Record these departures.
+The bypassed source assertions remain in-scope obligations if literal complete
+proof-claim coverage is required; they do not become verified by the new route.
+The source conditional lower bound at an event of zero conditioning mass also
+needs a positivity guard; its unconditional consequence remains meaningful.
+
+IMPLEMENTATION HANDOFF (same date, source/planning record only)
+Universal/Truncation.lean now implements the proposed original-law bounded
+variable, its exact expectation identity and mean convergence, positive cutoff
+choice, and the exact low/high sum split. Root reported its focused build passed.
+Probability/IIDConcentration.lean was implemented by /root/forest_helpers using
+the actual product law and a strictly positive Hoeffding proxy (the usual proxy
+plus1). Its final rate is therefore conservative; positivity and uniformity are
+preserved. Root reported its build passed.
+Universal/HighDegrees.lean now contains the full exact reviewed U02 declaration
+no_mass_high_degrees and the stronger error-independent cutoff limit. It retains
+the bridge intersection before dividing and transfers via degree_multiset_law.
+The latest root gate compiled all its mathematical steps except a final beta
+reduction in a pointwise Tendsto.congr' equality; that syntactic fix is applied
+and final root validation is pending. This implementation note is not an
+independent review or proof-completion certificate. The implementation follows
+the alternative aggregate Hoeffding route described above, retaining the paper's
+bypassed binomial assertions as separate coverage obligations.

@@ -1,0 +1,109 @@
+# Completion review: scale bridges and local survival specializations
+
+I made no edits, builds, agents or models. I could not run the compiler, so I checked the proofs by hand. I relied on the coordinator-confirmed build, axiom and evidence runs for compilation.
+
+## Verdicts
+
+| Item | Verdict |
+|---|---|
+| `nonunary_of_local_mass`: ratio slow variation plus the `n ≥ 1` mass formula gives `μ 1 ≠ 1` | **PASS** |
+| `pgf_eq_ellStar` and `ellStar_reciprocal` | **PASS** |
+| `survivalScale_eq_scaleIntegral` with `Probability.integral_eq_reciprocal_substitution` | **PASS** |
+| `local_survival_ratio_bound` (source lem1, `n ≥ 1`) | **PASS** |
+| `local_inverse_survival_bounds` (corrected lem2, `n ≥ 1`, uniform `C`) | **PASS** |
+| `local_inverse_log_div_tendsto_zero` (lem3) | **PASS** |
+| Ordinary consequences `survivalScale_survival_div_tendsto_one`, `inverse_log_div_tendsto_zero_real`, `tendsto_div_self_zero_of_monotone_nat` | **PASS** |
+| Source `lem1`, corrected `lem2` and `lem3` counted as proved (12 → 15 of 23) | **Justified** |
+
+I found no mathematical or statement-level defect. The coordinator should still read the two points under "Gaps and caveats". The 15/23 count is justified for these three lemmas only.
+
+## Proofs actually read
+
+- **`nonunary_of_local_mass`** (`LocalMass.lean:20–35`). I checked every step.
+  - `hL 1` with `one_mul` gives `L x / L x → 1`. Real division returns 0 at a zero of `L`, so that ratio is 0 there. Hence `L x ≠ 0` eventually, and `tendsto_natCast_atTop_atTop` transfers this to naturals.
+  - I picked `n ≥ 2` with `L n ≠ 0`. If `μ 1 = 1`, `PMF.apply_eq_one_iff` gives support `{1}`, so `μ n = 0`.
+  - Then `L n / n² = (μ n).toReal = 0` and `n² ≠ 0`, so `L n = 0`, a contradiction.
+  - It uses no criticality, positivity, measurability or `a ≠ 1`. The `n ≥ 1` domain on `hmass` is the only sensible reading, and `μ₀` is unconstrained.
+- **`pgf_eq_ellStar`** (`ScaleBridges.lean:17`). `ellStar_reciprocal` rewrites `ellStar μ (1/(1−s))` to `ell μ (1−s)`. Unfolding `ell` and `sub_sub_cancel` give `(pgf μ s − s)/(1−s)`. The identity then holds after clearing `1−s ≠ 0`.
+  - `s < 1` is needed for that cancellation.
+  - `0 ≤ s` is stated but unused, so the hypothesis is harmless. The statement is true for every `PMF`, as the early review said.
+- **`survivalScale_eq_scaleIntegral`** (`ScaleBridges.lean:23`, `ReciprocalIntegral.lean:15`).
+  - `integral_comp_mul_deriv'` with `f = y⁻¹` and `f' = −(y²)⁻¹` is applied on `uIcc 1 (1/s)`.
+  - The image of `uIcc 1 (1/s)` under `y⁻¹` lies in `Ioc 0 1`, where the outer function is continuous (`continuousOn_inverse_residual`, which needs `IsCritical` and `μ 1 ≠ 1`).
+  - Reversing the interval gives `∫_s^1 f = ∫_1^{1/s} f(1/y)/y²`. The endpoint `s = 1` is included.
+  - The integrand identity `1/((1/y)·e)/y² = 1/(y·e)` holds under totalized division, with `e = ell μ (1/y)`, whenever `y ≠ 0`. It does not need `e ≠ 0`.
+  - `ellStar μ y = ell μ (1/y)` by definition, so the right side is `scaleIntegral μ (1/s)`.
+- **`SlowVariationNonzero`.** Both lemmas are correct. The first uses `hL.eventually_ne` against 1 and `zero_div`. The second composes with `tendsto_natCast_atTop_atTop`.
+- **Local wrappers** (`LocalSurvival.lean`). Each is `nonunary_of_local_mass` fed into the already-reviewed general theorem.
+  - Criticality (`Law.IsCritical`), `SlowlyVarying L` and `hmass` are explicit hypotheses. Nothing about non-unarity, scale properties or the estimate is assumed.
+  - **lem1:** `∃ C > 0, ∀ n ≥ 1`, with the printed inequality `(1/(1−ℓ(Q_n)))·(ℓ(Q_n)/ℓ(Q_{n+1})) ≤ 1 + C·ℓ(Q_n)`. It follows from the stronger all-`n` general bound.
+  - **lem2:** `∃ C > 0, ∀ n ≥ 1, n < V⋆(Q_n) < n − C·log F(n)`. The quantifier order is `∃C ∀n≥1`, so `C` is uniform in `n`.
+  - **lem3:** `log F(n)/n → 0`.
+  - Prior proof correspondence is unchanged:
+    - Lem2 retains the endpoint term and absorbs it into `C`. The printed `n = 0` claim stays excluded, so R6 is retained.
+    - Lem3 uses the Cesàro argument.
+    - The printed derivative and exponential route stays unproved.
+- **Consequences:**
+  - **`survivalScale_survival_div_tendsto_one`.** Squeeze between `1` and `1 − C·(log F(n)/n)`. The lower bound is `n < V` over `n`, and the upper bound is `V < n − C·log F` over `n`. Both are valid for `n ≥ 1`.
+  - **`MonotoneSublinear`.** `f x/x ≤ f(⌈x⌉)/x = (f(⌈x⌉)/⌈x⌉)·(⌈x⌉/x)`, with the ratio tending to 1 and `f` nonnegative and monotone on `[0,∞)`. This is correct.
+  - **`inverse_log_div_tendsto_zero_real`.** It applies the sublinearity lemma to `−log F`. `F` is antitone with values in `(0,1]`, so `−log F` is monotone and nonnegative.
+  - None of these three uses a Cauchy or slow-variation premise.
+
+## Domains, normalizations and totalization
+
+- **Source `ℓ`.** `ell μ s = ℓ⋆(1/s)` on `(0,1]`, with `ℓ⋆ := ellStar` defined from the PGF. `ellStar_reciprocal` gives this for all real `s`. On `[1,∞)`, `ℓ⋆` is uniquely fixed by the source's `G = s + (1−s)ℓ⋆(1/(1−s))`. Slow variation of `ℓ⋆` is not part of the definition and is not used by lem1–3.
+- **`V⋆`.** `survivalScale μ s` is exactly `∫_s^1 dx/(x ℓ(x))`. It is defined on `(0,1]` where the source uses `(0,1)`, with `V⋆(1) = 0`. For `n ≥ 1`, `Q_n ∈ (0,1)`, so all uses lie in the source domain.
+- **`n₀`.** Lem1 and lem2 use `n ≥ 1`, as the source does for lem1. The source lem2 literally covers `n = 0`, where it is false (`0 < 0` fails). Lean restricts to `n ≥ 1`.
+- **Totalized division.**
+  - Lem1: the proof shows `1−t > 0` and `ℓ(Q_{n+1}) > 0`, so `x/0 = 0` is never used. The statement is not vacuous.
+  - Lem2 and lem3: `inverseSurvivalScale` lies in `(0,1]`, so `Real.log` is applied to a positive argument.
+  - Bridge 3: the integrand identity needs only `y ≠ 0`.
+  - Lem3 at `n = 0` is irrelevant at `atTop`.
+- **Inverse.** `inverseSurvivalScale` is `invFun` on `Ioc 0 1`. The inverse identities on `[0,∞)` and `(0,1]` were checked in the inverse completion review, so this is the true inverse `V⋆⁻¹`.
+- **Hypothesis fidelity.** The Lean hypotheses are strictly weaker than any source reading of `H_μ`.
+  - A source `L` that is positive, measurable and slowly varying, restricted to `n ≥ 1`, satisfies them.
+  - The floor-sequence reading (line 306) also satisfies them, by the one-way construction `L x := a_{⌊x⌋}` with `a_n = n²μ_n`, so `L n = a_n`.
+  - The source lemmas therefore follow from the Lean theorems. The converse equivalence (real witness ⇒ floor interpolation slowly varying) is not needed for these three counts and is not claimed. No explicit floor-specialization is required.
+
+## Evidence
+
+- **Build:** `verification/build-output.txt` says "Build completed successfully (4219 jobs)". The final lines show `InverseRealLogLimit` and `CriticalTrees` built.
+- **Axioms:** `verification/axioms-output.txt` has 401 "depends on axioms" lines, which matches the expected 401 closures.
+  - The new theorems each list only `propext, Classical.choice, Quot.sound`: `nonunary_of_local_mass`, `pgf_eq_ellStar`, `ellStar_reciprocal`, `survivalScale_eq_scaleIntegral`, the three local wrappers, and the two consequence theorems.
+  - So do the two `Probability` lemmas and `tendsto_div_self_zero_of_monotone_nat`.
+  - A search for `sorryAx`, `ofReduceBool` and `error` returned 4 hits. All 4 are theorem names containing "error".
+- **Hole scan:** `CriticalTrees/` has no `sorry`, `native_decide`, `bv_decide`, `axiom`, `unsafe` or `set_option`. The only hit is the word "permutation" in a comment in `ExchangeableVectors.lean`.
+- **Evidence file:** `scale-bridge-check-status.txt` records `lake env lean verification/ScaleBridgeEvidence.lean` with exit 0. The examples have no holes. The elaborated `#check` types in `scale-bridge-completion-types-output.txt` match the Lean statements. They show `∃ C, 0 < C ∧ ∀ n, 1 ≤ n → …` with the `Law.IsCritical` and `SlowlyVarying` hypotheses explicit.
+- **Root import:** `CriticalTrees.lean` imports `LocalSurvival`, `SurvivalScaleLimit` and `InverseRealLogLimit`.
+
+## Gaps and caveats
+
+1. **No combined `P(H ≥ n)` statement.** The local wrappers are about Lean's `survival μ n`. The link to `P(H ≥ n)` is `survival_eq_tsum_height_of_critical`, which needs `μ 1 ≠ 1` and was reviewed PASS earlier. Composing it with `nonunary_of_local_mass` is immediate but not packaged as one theorem. The count is still justified, because the bridge was reviewed earlier. Please word the docs accordingly: the lemmas are proved for `survival`, and the `Q_n = P(H ≥ n)` identification is a separate reviewed theorem.
+2. **Duplicate `IsCritical`.** `StableTrees.IsCritical` and `Law.IsCritical` are still two constants with identical bodies. The wrappers use `Law.IsCritical`. A future `H_μ` interface must pick one or add a defeq bridge. This does not affect the count.
+3. **`HANDOVER.md`.** You said the `InverseSurvivalEvidence` run is now confirmed there. I did not re-read `HANDOVER.md`, so I did not check it.
+
+## Decision input
+
+Counting source lem1, corrected lem2 and lem3 as proved is supported. That raises the named count from 12 to 15 of 23. Keep these qualifiers in the docs:
+
+- lem2 is the corrected `n ≥ 1` statement, and R6 is retained.
+- They are proved under the weak hypotheses (criticality, ratio slow variation, mass formula for `n ≥ 1`), not the full `H_μ` interface.
+- The printed derivative and exponential route is unproved.
+
+All other obligations remain open and unclaimed:
+
+- `ℓ⋆` slowly varying, and Karamata.
+- `V` slowly varying.
+- `lem:equiv` and `rk:anbn`.
+- Quantiles `a_n`, `b_n`, `h_n`.
+- Stable limits and `lem:cvproba`.
+- KR19 and the final Cauchy theorems.
+- Full `H_μ` packaging and the real-witness/floor equivalence.
+
+This review makes no publication, Comparator or Palomar claim.
+
+## Not read
+
+- I did not read proof bodies of the already-reviewed general theorems, such as `exists_survival_ratio_bound`, `inverse_survival_bounds` and `inverse_log_div_tendsto_zero`. I relied on their earlier PASS reviews and their statements in the types output.
+- I did not read Mathlib lemma statements and used them from memory.
+- I did not re-read `HANDOVER.md`.

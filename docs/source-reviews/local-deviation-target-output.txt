@@ -1,0 +1,44 @@
+∀ (K : ℕ) (ν : Fin (K + 1) → ℝ≥0) (h0 : 0 < ν 0),
+  (∃ (i : Fin (K + 1)), ↑i = 1 ∧ 0 < ν i) →
+    (∃ (i : Fin (K + 1)), 2 ≤ ↑i ∧ 0 < ν i) →
+      ∀ (ε δ : ℝ),
+        0 < ε →
+          0 < δ →
+            ∑ i : Fin (K + 1), ↑(ν i) = 1 - ε →
+              ∑ i : Fin (K + 1), ↑↑i * ↑(ν i) + ε = 1 - δ →
+                ∃ (q : ℝ),
+                  0 < q ∧
+                    q < 1 ∧
+                      ∃ (N : ℕ),
+                        ∀ (m : ℕ),
+                          N < m →
+                            ∀ (c : ℝ≥0),
+                              ↑c ≤ ε →
+                                ∀ (s r : ℝ),
+                                  0 ≤ s →
+                                    s < δ →
+                                      max s (δ / 2) < r →
+                                        r ≤ δ →
+                                          ∀ (k ℓ : ℤ),
+                                            ↑k = -(δ - r) * ↑m →
+                                              ↑ℓ = -(δ - s) * ↑m →
+                                                let p := CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c;
+                                                ((Measure.pi fun (x : Fin m) => p.toMeasure)
+                                                        {ω : Fin m → ℤ | ∑ i : Fin m, ω i = k}).toReal /
+                                                    ((Measure.pi fun (x : Fin (m - 1)) => p.toMeasure)
+                                                        {ω : Fin (m - 1) → ℤ | ∑ i : Fin (m - 1), ω i = ℓ}).toReal ≤
+                                                  q ^ ((r - s) * ↑m) : Prop
+@CriticalTrees.Optimality.unaryPerturbationLaw_atom : ∀ {K : ℕ},
+  1 ≤ K →
+    ∀ (ν : Fin (K + 1) → ℝ≥0) (h0 : 0 < ν 0) (c : ℝ≥0) (j : Fin (K + 1)),
+      ((CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c) (↑↑j - 1)).toReal =
+        (↑(ν j) + if ↑j = 1 then ↑c else 0) / (∑ i : Fin (K + 1), ↑(ν i) + ↑c)
+def CriticalTrees.Optimality.unaryPerturbationLaw : {K : ℕ} → (ν : Fin (K + 1) → ℝ≥0) → 0 < ν 0 → ℝ≥0 → PMF ℤ :=
+fun {K : ℕ} (ν : Fin (K + 1) → ℝ≥0) (h0 : 0 < ν 0) (c : ℝ≥0) =>
+  PMF.map (fun (i : Fin (K + 1)) => ↑↑i - 1)
+    (CriticalTrees.Probability.finiteWeightLaw (CriticalTrees.Optimality.unaryWeights ν c) ⋯)
+def CriticalTrees.Optimality.unaryWeights : {K : ℕ} → (Fin (K + 1) → ℝ≥0) → ℝ≥0 → Fin (K + 1) → ℝ≥0 :=
+fun {K : ℕ} (ν : Fin (K + 1) → ℝ≥0) (c : ℝ≥0) (i : Fin (K + 1)) => ν i + if ↑i = 1 then c else 0
+@CriticalTrees.Probability.finiteWeightLaw_apply_toReal : ∀ {α : Type u_1} [inst : Fintype α] (w : α → ℝ≥0)
+  (hw : ∑ i : α, w i ≠ 0) (i : α),
+  ((CriticalTrees.Probability.finiteWeightLaw w hw) i).toReal = ↑(w i) / ∑ j : α, ↑(w j)

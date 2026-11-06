@@ -1,0 +1,247 @@
+INDEPENDENT SOURCE GWRW COMPLETION REVIEW
+Reviewer: /root/forest_helpers
+Date: 1 November 2026
+Paper: arXiv:2311.06163v2
+Source: cauchy_revision.tex, prop:GWRW lines 550–563; path/convention definitions
+384–425 and Bienayme mass context 543–547.
+Source SHA-256: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+
+Reviewed final source-facing declaration: CriticalTrees.source_GWRW in
+CriticalTrees/Walk/SourceGWRW.lean, including the cumulative-path interface
+CriticalTrees.exploration_walk_laws and the stopped-law/Vervaat prerequisites.
+I did not author these declarations or their proofs. I reconstructed the source
+meaning first, then inspected the exact statement, semantic definitions and
+proof route. This is an independent mathematical source/statement and
+proof-correspondence review, not independent kernel replay.
+
+MATHEMATICAL VERDICT: PASS FOR THE FULL CONTENT OF prop:GWRW WITH THE
+DOCUMENTED ENDPOINT AND VERVAAT-INCREMENT CONVENTIONS.
+Root reports successful focused compilation of the final exact source theorem:
+`lake build CriticalTrees.Walk.SourceGWRW`, 3155 jobs, no warnings. This includes
+its Path/FirstHit/Distribution/ConditionalPrefix/Vervaat closure. The final default-integration and permitted-axiom gate subsequently passed;
+see the final mechanical-evidence addendum. No build was run by this reviewer.
+
+1. Source hypotheses and quantifiers
+The paper fixes a critical or subcritical probability law on nonnegative
+integers with positive zero atom. exploration_walk_laws takes an arbitrary
+PMF mu, its genuine expectation lintegral k<=1, and mu(0)!=0. In ENNReal the
+last condition is exactly a positive atom; the PMF guarantees finiteness.
+The mean bound implies the required finite first moment and does not add a
+variance, regularity, aperiodicity or external walk-convergence hypothesis.
+The PMF carrier represents all probability measures on this countable discrete
+space. The same mu is used for every tree, infinite sequence and finite product.
+
+The theorem gives all-event law equality for BOTH DFS and actual FIFO BFS
+explorations, followed by all-event conditional bridge/Vervaat-to-excursion
+law equality for each n. No required witness, parameter or exploration order
+has been omitted. The conditional identity is stronger than the paper's stated
+single-path version. It also extends canonically to null events and n=0 as
+zero-measure identities; this does not create probability laws there.
+
+2. Actual iid walk construction
+Walk.sequenceLaw is Measure.infinitePi of mu.toMeasure over the natural-number
+coordinates. This is an actual iid sample space, not an atomic distribution
+defined to fit the desired tree weights. prefixCounts reads coordinates
+0,...,n-1 and prefixSteps subtracts one in integers. prefixCounts_mass proves
+the actual finite cylinder probabilities using infinitePi_pi. Thus finite
+prefixes have exactly the finite product law used in the conditional clause.
+The indexing corresponds to source X_{j+1}=omega(j)-1, S_0=0.
+
+hitEvent n requires that prefixSteps n is a tree excursion, with skip-free
+increments >=-1, total sum -1, and every strict prefix sum nonnegative.
+StoppedCylinder proves compatibility of shorter and longer prefixes, exact
+valid-word cylinder masses, uniqueness of an excursion-ending prefix, and
+identity of a tree cylinder with the singleton fiber of firstPassageWord.
+Distinct tree cylinders are disjoint across both codes and lengths.
+
+3. First passage really is the source zeta
+FirstHit.partialSum is the exact sum of the prefix increment word. Its successor
+recurrence is partialSum(n+1)=partialSum(n)+omega(n)-1. The reverse direction of
+hitEvent_iff_firstMinusOne is substantive and proved: if the endpoint is -1 and
+no earlier endpoint is -1, skip-free downward increments force every earlier
+sum to be nonnegative. Hence an excursion-ending prefix is exactly the first
+hit of -1, not merely an arbitrary return or the first negative time under an
+unproved convention.
+
+exists_hitEvent_iff identifies existence of an excursion prefix with eventual
+hitting of -1. firstPassageWord_eq_firstMinusOne identifies the actual stopped
+word with the prefix at Nat.find of the first-hit predicate. firstMinusOne_pos
+proves the minimum cannot be zero, because partialSum 0=0. Thus this is the
+paper's infimum over positive integers, including both its stopping value and
+its strictly positive stopping time.
+
+4. Almost-sure finiteness/hitting and noncircularity
+firstPassageWord has the explicit value [] when no hit exists. This is harmless
+only after proving that branch null, which StoppedDistribution actually does.
+The independent LocallyFinite.Normalization proof first establishes almost-sure
+finite Bienayme trees from the branching/extinction PGF framework: finiteness
+is the least fixed point, and mean<=1 with non-unary law gives unique fixed
+point 1. It does not assume any stopped-walk or first-passage law.
+The finite-tree atom theorem then supplies sum_t weight(mu,t)=1.
+
+Each disjoint iid tree cylinder has exactly that tree's product weight, so their
+union has probability one. This yields ae_hits and no_hit_mass_zero for the
+actual infinite product walk. Thus the hitting proof does not obtain its
+normalization by assuming the very stopped-walk identity being proved. The
+positive zero atom excludes the unary law, so the normalization hypotheses are
+derived from the exact source hypotheses without an extra nondegeneracy premise.
+
+5. Tree exploration law and all events
+firstPassageWord_mass_eq_tsum_tree derives every stopped-word event probability
+by almost-everywhere equality with a countable disjoint union of genuine iid
+cylinders. The use of measure_congr is justified by the proved null exceptional
+set. It does not assume the stopped map has the target distribution.
+The event probabilities are represented by measurable countable cylinder
+unions up to null sets; no unsupported measurable-map rewrite is used.
+A separate explicit stopped-map measurability theorem may be useful downstream
+but is not an extra assumption in these all-event equalities.
+
+bienayme_code_image_mass evaluates the actual constructed locally finite tree
+law on the image of a finite-tree code event. The embedding is injective,
+preserves all finite vertices and has countable measurable image. Under the
+source hypotheses that image covers the whole tree law up to its proved null
+infinite-tree part. It is therefore a genuine tree-code event, not a separately
+postulated finite atomic law. It uses the previously proved finite atom/restriction
+identity. For DFS the atom sums directly match; for BFS the actual FIFO code
+bijection and product-weight transport identify the same excursion-event sum.
+No claim that DFS and BFS agree pathwise on the same tree is made or needed.
+
+6. Cumulative paths include the correct coordinates
+cumulativePath xs is the list of prefix sums for Fin(xs.length+1). Its proven
+length is n+1 for an n-increment word, its index zero is zero, and its coordinate
+i is sum(take i xs). cumulativePath_succ has the exact source recurrence with
+increment xs[i]. Thus it includes the terminal sum -1 for every excursion word.
+PlaneTree.dfsPath and bfsPath use their actual degree-minus-one words; their
+length is size+1. bfsPath_getElem agrees with the previously reviewed actual
+queue-length-minus-one walk at every index 0<=i<=size, including the endpoint.
+Walk.stoppedPath applies this exact cumulative map to the genuine stopped word.
+Passing the all-word event laws through cumulativePath preimages proves both
+stopped-path equalities. The null no-hit branch gives [0] but has no law effect.
+
+7. Vervaat conditional law and source minimum
+The earlier reviewed VervaatIndex uses the unique cycle-lemma good rotation on
+0,...,n-1. VervaatEndpoint proves sourceMinIndex_isLeast: the actual source
+minimum is the earliest global minimum on all n+1 prefix values 0,...,n.
+When the cyclic index is zero the inclusive index is n; otherwise it is the
+same index. Their modulo-n equality and rotation equality are proved.
+The transform starts with the increment AFTER this source prefix time, the
+explicit correction of the printed one-based offset. This is not a claim of
+literal verification of the incorrect raw index formula.
+
+VervaatLaw.vervaatWord_shiftMap uses cycle-lemma uniqueness to recover the tree
+code from every cyclic shift of it. vervaatEvent quantifies over an actual
+bridge-membership proof; it never chooses an arbitrary transform on an invalid
+word, and proof irrelevance makes the membership witness immaterial.
+cond_bridge_vervaat_eq_excursion applies the already proved all-event uniform
+cyclic-shift bridge law, makes the event indicator independent of the shift,
+cancels the uniform factor on genuine positive-size fibers, and compares with
+the exact excursion law. This supplies a true probability pushforward, not just
+weight invariance or a deterministic good-rotation fact.
+
+The underlying Vervaat theorem applies to all increment-word events. The
+compiled Path interface explicitly takes cumulativePath preimages, so its
+conditional clause is now written in exactly the source cumulative-path
+coordinates. SourceGWRW additionally transports this conditional identity to
+the actual infinite-iid first-hit conditioning, as reviewed in the addendum.
+Both sides retain the same mu, n and exact endpoint events.
+
+8. Zero and null conditioning cases
+At n=0, both countBridges and countExcursions are empty and no finite tree has
+size zero. At positive inadmissible sizes their masses vanish together.
+Conditional measures are then canonically zero. All factor cancellation in
+VervaatLaw occurs inside a summand indexed by an existing finite tree, which
+proves n>0 there; n=0 is never cancelled globally. The source probability
+reading is restricted to admissible sizes, while the extra zero-measure identity
+is harmless and explicitly documented.
+
+9. Proof correspondence and remaining coverage boundaries
+The stopped-walk construction supplies the external coding result cited by the
+paper using direct iid cylinders and the independently proved branching/PGF
+normalization. The conditional Vervaat proof follows the paper's cycle-rotation
+mechanism via an inverse uniform-shift law. The finite cumulative-path and
+rotation-after-first-minimum conventions resolve the source's endpoint/index
+slips explicitly. This is a reconstructed self-contained proof of the named
+proposition's mathematics; it does not claim to have formalized every proof in
+LG05 or the other cited textbook.
+
+The independent n-to-1 fiber-count assertion and exact Neveu-address
+predecessor/successor prose formula should retain their own coverage entries
+unless their exact statements are exported elsewhere. They are not additional
+clauses of prop:GWRW. No universal/Cauchy asymptotic theorem, LLT source correction,
+full paper completeness, Comparator or Palomar result follows from this pass.
+
+Current source snapshot SHA-256
+CriticalTrees/Walk/StoppedLaw.lean 345b556c621ea44beff92920b436bbe243d6e98b3d3f0e9aaa4ffe8a9e63f5f3
+CriticalTrees/Walk/StoppedCylinder.lean 0596ab71941f9572c36c5e831afebfcadb2e8e0a1a5e130aa4a4df62731dc1ad
+CriticalTrees/Walk/StoppedDistribution.lean bf8c6afe8d2f9fd0e0fb32510a0c43e60797e780567268d584c501567adb2bb2
+CriticalTrees/Walk/FirstHit.lean b3b73501e1bfbb4c571a8d46cb0069966f58af63ba4aa6a74b494968ffb16c66
+CriticalTrees/Walk/Path.lean 346c477f3549fe1a94448336220eef7ccb31ba77cb5bd385cb7a2af10f6b7e74
+CriticalTrees/Walk/Vervaat.lean a10196de603dac545ed95ee10875e20ca5608edd5295b8836c111fbcf5c845d0
+CriticalTrees/Walk/VervaatEndpoint.lean 294f3b3d05e91e29776bae3f757acdb6e43fbac06c10240960cab8128f73a99b
+CriticalTrees/Walk/VervaatLaw.lean 912b4b973c6f0fcf5862dcac75dcb6b281e3f9cb083e75a697aff1a58d4a4705
+CriticalTrees/LocallyFinite/Normalization.lean be93164a17e2f330db77a60089488784acc7b77d5d100756d24a16f85f45cfe4
+CriticalTrees/LocallyFinite/Extinction.lean e6b19297fbccfa070bb035a425e2e2088e037d915a48661d208d25b100da19b0
+CriticalTrees/GeneratingFunction.lean 58e50570a09e81f32be23d5d41d7a8666d7d612bb883f43a6d858ee7cc3f4c6e
+CriticalTrees/LocallyFinite/BreadthFirstLaw.lean 2c299da33b9cb49589ea1f98750160918778dfe85a67eeb8bb7bd394c720979c
+CriticalTrees/LocallyFinite/BridgeLaw.lean 0f333470ee885a07bd71dd94c19fad23c6cb1408db7343067a6356869894fdda
+
+ADDENDUM: FINAL ACTUAL-INFINITE-IID CONDITIONAL PREFIX INTERFACE
+Exact reviewed export: CriticalTrees.source_GWRW
+Focused root compilation: PASS, 3155 jobs, no warnings (reported by /root).
+Current default-integration/axiom gate: PASS; final evidence is appended below.
+
+ConditionalPrefix.map_prefixCounts proves equality of measures between the
+actual infinitePi prefix marginal and the finite iid product, using all finite
+atoms and the already proved measurable prefix observation. Thus the finite
+product in the conditional identity is not an assumed model of the infinite
+prefix. prefixCounts_preimage_mass extends this to every prefix event.
+
+hitEvent_eq_preimage_countExcursions is exact: the actual first-hit event is
+the preimage of the finite excursion event under prefixCounts. FirstHit already
+proved that this is precisely zeta=n, with zeta positive. The conditioning-event
+measurability and equality of its probabilities are explicitly established.
+conditional_prefixCounts then expands the actual conditional measure by
+cond_apply and transports both its denominator and its intersection numerator
+through the genuine prefix marginal. This proof works at null events without
+claiming normalization there. map_conditional_prefixCounts is the resulting
+measure equality, not just matching selected moments or singleton events.
+conditional_prefixSteps and conditional_firstPassageWord correctly apply this
+to increment words, with the stopped word agreeing with the prefix on hitEvent n.
+
+The final source_GWRW conditional clause evaluates cumulativePath(prefixSteps n)
+under sequenceLaw conditioned on hitEvent n. Its right side is the same finite
+iid law conditioned on countBridges n, evaluated on the actual Vervaat-transformed
+cumulative path event. This now explicitly matches source
+P((S_i,0<=i<=n) in A | zeta=n) = P(V(S)_i in A | S_n=-1)
+for every path event A. Taking a singleton event recovers the displayed source
+claim, and no independence/coupling/event-identification hypothesis was added.
+
+The first two clauses are unchanged genuine stopped DFS/BFS path laws under
+mean<=1 and mu(0)>0. The complete final declaration therefore passes independent
+source fidelity and proof correspondence for all clauses of prop:GWRW, with
+its documented endpoint and increment-offset corrections. Record completion
+once the root's current permitted-axiom/default-integration gate also passes.
+No publication compatibility or whole-paper completion is certified here.
+
+Final source-wrapper snapshot SHA-256
+CriticalTrees/Walk/SourceGWRW.lean 6981da99e145c4aca678bb5be796fdbec0e47f14ecb81aab7ed5dcbb5484d610
+CriticalTrees/Walk/ConditionalPrefix.lean 2fe773f6ccbde5237db495910e8719e6f3a3834f0e45a93aeaf8df049728bf0f
+CriticalTrees/Walk/Path.lean 346c477f3549fe1a94448336220eef7ccb31ba77cb5bd385cb7a2af10f6b7e74
+
+FINAL MECHANICAL-EVIDENCE ADDENDUM
+Root reports `lake build` PASS, 3428 jobs, no warnings, and the current
+verification/Axioms.lean probe exited 0. Its output is preserved in
+verification/axioms-output.txt. This reviewer read the actual output for
+source_GWRW, ae_hits_minusOne, conditional_prefixSteps and
+cond_bridge_vervaat_eq_excursion: each has only propext, Classical.choice and
+Quot.sound in its transitive axiom closure. Root reports the complete batch
+covered 51 selected public exports, all within the same permitted set.
+
+The reviewed final SourceGWRW source hash was checked directly and is unchanged:
+6981da99e145c4aca678bb5be796fdbec0e47f14ecb81aab7ed5dcbb5484d610.
+The root's focused build, default integration, permitted-axiom evidence and this
+independent source/proof-correspondence pass therefore jointly support marking
+prop:GWRW complete with the explicit source endpoint/index conventions recorded
+above. This supersedes the earlier pending-mechanical condition in the review's
+historical progress text. No whole-paper, Comparator or Palomar completion is
+implied. The reviewer did not run a build or independent kernel replay.

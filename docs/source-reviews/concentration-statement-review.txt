@@ -1,0 +1,118 @@
+INDEPENDENT EARLY STATEMENT REVIEW: U02 AND U03
+Reviewer: /root/tree_interface_review
+Date: 1 November 2026
+Source: cauchy_revision.tex, arXiv:2311.06163v2, lines1024–1027 and1061–1066,
+with proof regions1029–1055 and1067–1132 read for context.
+Source hash: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+Project AGENTS.md and lean-statement-audit applied. This review is read-only
+except for this owned record; no Lean command or implementation edit was run.
+
+VERDICT
+PASS at source-statement fidelity level for the CURRENT two exact proposed
+types in verification/ConcentrationStatements.lean. The initial U02 probe lacked
+an explicit positive-cutoff conjunct; the root has now added 0<K, resolving that
+minor literal-source precision issue. The exact-type elaboration probe remains
+with the root compile gate. This is not a proof-completion or publication pass.
+
+REVIEWED IDENTITIES
+  verification/ConcentrationStatements.lean: 8aea536d5d96e6431945abbef61f7e2d3cc9a8766a83b52729eaf630eb4f2b12
+  CriticalTrees/Law/DegreeMultiset.lean: 70dbb0f806073edf0a00f70461e55bdbe2fb6f9e2646a7fd4ccecdc8226bf5b2
+  CriticalTrees/Law/Conditioned.lean: f8a0770192540b4987726291fcd3c782ec68558509ff106c823eddb87f42c941
+  CriticalTrees/Law/CriticalSupport.lean: 111f6f3194e7a3dab112025ba159f2c012b3c7983d9d02f338d9268f930efc56
+  CriticalTrees/LocallyFinite/WalkLaw.lean: d4e6f8491dc052c8dcd50c559a59332626a8fcc87317d45db64c26d8f9402122
+  CriticalTrees/Universal/Subexponential.lean: 9be98bb9a67d48502e79a77070d9017f1f93046763c450c59923dd5c585e049d
+
+U02 / lem:nomasshighdegrees
+For every critical offspring PMF and beta,epsilon in(0,1), there is a positive
+natural cutoff K such that eventually along admissible sizes n, the actual
+size-conditioned finite-tree law gives probability strictly greater than
+1-epsilon to total degree of vertices with degree>K being at most beta*n.
+
+Checks:
+- The sole mathematical source assumption on the original law is genuine
+  first moment=1 (Law.IsCritical). No finite variance, stable attraction,
+  regular-tail, aperiodicity or support-cutoff premise appears.
+- The quantifier order permits K to depend on mu,beta,epsilon but fixes it
+  before the varying size n. The eventual threshold may depend on these fixed
+  parameters. The source proof can in fact choose K independently of epsilon,
+  but that stronger uniformity is not required by the printed statement.
+- Filtering t.degrees by K<k and summing the resulting Nat list counts every
+  vertex occurrence, with its actual outdegree and all multiplicities. Leaves
+  contribute zero, and equal-degree vertices are not collapsed into a set.
+  The earlier reviewed degree_multiset_law supports the intended transport.
+- Taking the Nat sum before casting to Real preserves the nonnegative integer
+  mass. The event inequality <=beta*n agrees exactly with the source, and the
+  probability comparison is the source's strict >1-epsilon.
+- sizeLaw is the public normalized product-weight law already identified by
+  map_sizeLaw with actual constructed Bienayme size conditioning. On the active
+  admissible tail it is a probability law, so .toReal is a genuine finite
+  probability. No claim is made that inadmissible-size zero measures are
+  probability laws. The unary critical case uses the explicitly bottom filter.
+- The current 0<K matches the printed positive cutoff. An unrestricted natural
+  cutoff would also be mathematically equivalent after enlarging to K+1 and
+  proving event monotonicity, but the corrected probe avoids relying on that
+  extra bridge in the source-facing result.
+
+U03 / prop:width_bound
+For every critical offspring PMF and epsilon>0, there is delta>0 and a threshold
+N such that for all n>=N, the finite iid offspring-count product conditioned
+on countBridges n assigns probability at most exp(-delta*n) to the existence
+of m<=n with the absolute integer prefix sum at least epsilon*n.
+
+Checks:
+- The event ranges over every m in0,...,n, including both endpoints. stepWord
+  has length n; List.take0 is empty and its sum is0, and List.take n is the full
+  word with endpoint-1 on the bridge event. This is exactly the max absolute
+  displacement event from the source, not a final-time-only or one-sided bound.
+- Subtraction is performed in Int before summing/casting, so negative partial
+  sums and their absolute values are preserved. There is no truncated natural
+  subtraction that would erase the lower excursion.
+- countBridges n is the exact finite iid endpoint S_n=-1 event. Conditioning
+  is on the original mu product measure, not on a truncated auxiliary law or
+  the size-conditioned tree directly.
+- delta is fixed from mu,epsilon before N and all subsequent n. The existential
+  event over m does not allow a different delta for each prefix. No positive-
+  bridge premise or aperiodicity premise has been added. At inadmissible sizes
+  the canonical conditioned measure is zero, making the extended inequality
+  valid without asserting a nonexistent conditional probability law. On every
+  admissible size it is literally the printed source conditional probability.
+- The forced endpoint magnitude1 does not contradict the asymptotic statement:
+  N may depend on epsilon and can ensure epsilon*n>1. The zero-size case is
+  harmless canonical null conditioning; no theorem is claimed at small sizes
+  except through the eventual threshold.
+- The source's bounded/unbounded-support split is a proof device, not a target
+  hypothesis. Both cases remain covered by the proposed type.
+
+PROOF IMPLEMENTATION GUIDANCE / COVERAGE BOUNDARIES
+U02 should establish a bounded truncation with mean above1-beta/2, then an actual
+finite iid lower-deviation estimate; use U01 only to control the conditioning
+denominator, and the degree-multiset law for the exact tree event. Do not add
+the desired high-degree estimate as an assumption of a theorem counted complete.
+
+For U03 a direct bounded-block concentration route is available. Choose bounded
+Z<=X with E[Z]>=-epsilon/2. For any block length ell<=n, its mean is at least
+-epsilon*n/2; Hoeffding at threshold-epsilon*n gives exp(-c*n^2/ell)<=exp(-c*n)
+uniformly. A negative prefix is dominated by its truncated prefix. A positive
+prefix on S_n=-1 forces a negative remaining suffix. Independence gives the
+same block law. Union over times and divide by U01's subexponential denominator.
+This can avoid the paper's intermediate uniform positive lower bound for
+P(truncated_sum_m<=0). If that route is adopted, record the bypassed intermediate
+claim as still pending rather than claiming the paper's entire argument checked.
+The source's general high-degree mass/probability claims and critical bridge
+maximum proposition themselves remain unchanged.
+
+No U02/U03 proof has been reviewed or certified here. Their shared semantic
+interfaces are the earlier reviewed actual tree law, multiplicity-preserving DFS
+degrees, genuine iid count-product bridge and exact admissible filter. The
+coordinator must supply exact elaboration and subsequent proof/build/axiom
+checks before marking these named results complete.
+
+EXACT-TYPE ELABORATION EVIDENCE
+Root reports `lake env lean verification/ConcentrationStatements.lean` exited0
+for the reviewed current probe. Its elaborated U02 includes explicit 0<K and
+the Nat-indexed admissible filter; U03 retains the absolute value after casting
+the integer prefix sum to Real. This satisfies the early elaboration checkpoint
+for these exact candidate types. No U02/U03 proof completion is implied.
+The root's selected U03 route uses arbitrary coordinate subsets of bounded
+truncated offspring; its bypassed uniform-c source step remains a separate
+obligation as requested by this review.

@@ -1,0 +1,103 @@
+CriticalTrees.Optimality.uniform_local_limit : ∀ (α β γ : ℝ),
+  0 < α →
+    0 < β →
+      0 < γ →
+        γ < 1 / 2 →
+          ∃ (C : ℝ),
+            0 < C ∧
+              ∃ (N : ℕ),
+                ∀ (p : PMF ℤ),
+                  Integrable (fun (z : ℤ) => |↑z| ^ 3) p.toMeasure →
+                    γ < (p (-1)).toReal →
+                      γ < (p 0).toReal →
+                        ∫ (z : ℤ), ↑z ^ 2 ∂p.toMeasure < α →
+                          ∫ (z : ℤ), |↑z| ^ 3 ∂p.toMeasure < β →
+                            have mean := ∫ (z : ℤ), ↑z ∂p.toMeasure;
+                            have σ := √(∫ (z : ℤ), (↑z - mean) ^ 2 ∂p.toMeasure);
+                            ∀ (n : ℕ),
+                              N < n →
+                                ∀ (k : ℤ),
+                                  |σ * √↑n *
+                                          ((Measure.pi fun (x : Fin n) => p.toMeasure)
+                                              {ω : Fin n → ℤ | ∑ i : Fin n, ω i = k}).toReal -
+                                        (√(2 * Real.pi))⁻¹ * Real.exp (-((↑k - ↑n * mean) / (σ * √↑n)) ^ 2 / 2)| ≤
+                                    C / √↑n
+@CriticalTrees.Probability.exists_uniform_scaled_characteristic_estimate : ∀ {α β γ : ℝ},
+  0 < α →
+    0 < β →
+      0 < γ →
+        ∃ (c : ℝ),
+          0 < c ∧
+            ∃ (B : ℝ),
+              0 ≤ B ∧
+                ∃ (D : ℝ),
+                  0 ≤ D ∧
+                    ∀ (p : PMF ℤ),
+                      Integrable (fun (z : ℤ) => |↑z| ^ 3) p.toMeasure →
+                        γ ≤ (p (-1)).toReal →
+                          γ ≤ (p 0).toReal →
+                            ∫ (z : ℤ), ↑z ^ 2 ∂p.toMeasure ≤ α →
+                              ∫ (z : ℤ), |↑z| ^ 3 ∂p.toMeasure ≤ β →
+                                ∀ (n : ℕ),
+                                  2 ≤ n →
+                                    ∀ (t : ℝ),
+                                      |t| ≤ Real.pi * (√(CriticalTrees.Probability.integerVariance p) * √↑n) →
+                                        ‖CriticalTrees.Probability.centeredIntegerCharFun p
+                                                  (t / (√(CriticalTrees.Probability.integerVariance p) * √↑n)) ^
+                                                n -
+                                              ↑(Real.exp (-(t ^ 2 / 2)))‖ ≤
+                                          1 / √↑n * (B * |t| ^ 3 + D * |t| ^ 4) * Real.exp (-(c * t ^ 2))
+CriticalTrees.Probability.scaled_characteristic_estimate : ∀ (p : PMF ℤ),
+  Integrable (fun (z : ℤ) => |↑z| ^ 3) p.toMeasure →
+    ∀ {γ d σ : ℝ},
+      0 ≤ γ →
+        γ ≤ (p (-1)).toReal →
+          γ ≤ (p 0).toReal →
+            0 ≤ d →
+              d ≤ γ / Real.pi ^ 2 →
+                d ≤ CriticalTrees.Probability.integerVariance p / 2 →
+                  σ ^ 2 = CriticalTrees.Probability.integerVariance p →
+                    0 < σ →
+                      ∀ (n : ℕ),
+                        2 ≤ n →
+                          ∀ (t : ℝ),
+                            |t| ≤ Real.pi * (σ * √↑n) →
+                              ‖CriticalTrees.Probability.centeredIntegerCharFun p (t / (σ * √↑n)) ^ n -
+                                    ↑(Real.exp (-(t ^ 2 / 2)))‖ ≤
+                                1 / √↑n *
+                                    (CriticalTrees.Probability.integerCentralThird p / σ ^ 3 * |t| ^ 3 +
+                                      1 / 4 * |t| ^ 4) *
+                                  Real.exp (-(d / (2 * σ ^ 2) * t ^ 2))
+CriticalTrees.Probability.scaled_local_error_le_constant : ∀ (p : PMF ℤ) {n : ℕ},
+  1 ≤ n →
+    ∀ (k : ℤ) {σ s B D c : ℝ},
+      0 < s →
+        s ≤ σ →
+          0 ≤ B →
+            0 ≤ D →
+              0 < c →
+                (∀ (t : ℝ),
+                    |t| ≤ Real.pi * (σ * √↑n) →
+                      ‖CriticalTrees.Probability.centeredIntegerCharFun p (t / (σ * √↑n)) ^ n -
+                            ↑(Real.exp (-t ^ 2 / 2))‖ ≤
+                        1 / √↑n * (B * |t| ^ 3 + D * |t| ^ 4) * Real.exp (-c * t ^ 2)) →
+                  |σ * √↑n *
+                          ((Measure.pi fun (x : Fin n) => p.toMeasure) {ω : Fin n → ℤ | ∑ i : Fin n, ω i = k}).toReal -
+                        (√(2 * Real.pi))⁻¹ *
+                          Real.exp (-((↑k - ↑n * CriticalTrees.Probability.integerMean p) / (σ * √↑n)) ^ 2 / 2)| ≤
+                    1 / (2 * Real.pi) *
+                        (B * CriticalTrees.Probability.gaussianWeightedMoment c 3 +
+                            D * CriticalTrees.Probability.gaussianWeightedMoment c 4 +
+                          (Real.pi * s)⁻¹ * CriticalTrees.Probability.gaussianWeightedMoment (1 / 2) 1) /
+                      √↑n
+CriticalTrees.Probability.iid_sum_fourier : ∀ (p : PMF ℤ) (n : ℕ) (k : ℤ),
+  ↑((Measure.pi fun (x : Fin n) => p.toMeasure) {ω : Fin n → ℤ | ∑ i : Fin n, ω i = k}).toReal =
+    1 / (2 * ↑Real.pi) *
+      ∫ (t : ℝ) in -Real.pi..Real.pi,
+        CriticalTrees.Probability.integerCharFun p t ^ n * Complex.exp (-(↑t * ↑k * Complex.I))
+def CriticalTrees.Probability.integerMean : PMF ℤ → ℝ :=
+fun (p : PMF ℤ) => ∫ (z : ℤ), ↑z ∂p.toMeasure
+def CriticalTrees.Probability.integerVariance : PMF ℤ → ℝ :=
+fun (p : PMF ℤ) => ∫ (z : ℤ), (↑z - CriticalTrees.Probability.integerMean p) ^ 2 ∂p.toMeasure
+def CriticalTrees.Probability.integerCentralThird : PMF ℤ → ℝ :=
+fun (p : PMF ℤ) => ∫ (z : ℤ), |↑z - CriticalTrees.Probability.integerMean p| ^ 3 ∂p.toMeasure

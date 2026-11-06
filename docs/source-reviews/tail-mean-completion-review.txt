@@ -1,0 +1,115 @@
+# Review: first-moment completion and early Abelian-scale targets
+
+I made no edits, builds, shell calls or agents, and I did not re-run any command. I read AGENTS.md, the `lean-statement-audit` skill, `cauchy_revision.tex` lines 306–316 and 700–727, and the 11 listed proof files. I also read `TailKernelBound`/`TailKernelLimit`, `FloorIntegral`, `LocalCauchy`, `LocalCauchyDefinitions`, `ScaleDefinitions`/`ScaleBridges`/`ScaleLimits`, the saved evidence files, the two reused reviews, `verification/TailMeanEvidence.lean` and `verification/AbelianScaleTarget.lean`. Where I did not re-inspect an input, I say so.
+
+## 1. Verdict on the completed scope: PASS
+
+**Statements.** The exported statements are:
+- Summability and the series identity hold at every real `x`, under `Law.IsCritical` only.
+- `tailFirstMoment μ → 0` at infinity holds for every critical `μ`.
+- Under `IsLocalCauchy`, `∀ x, 0 < tailFirstMoment μ x` and `localMassCoefficient μ n / tailFirstMoment μ n → 0`.
+- Under `IsLocalCauchy`, `SlowlyVarying (tailFirstMoment μ)` on real arguments.
+
+The elaborated types in `tail-mean-completion-types-output.txt` match the Lean text I read. The definitions of `tailFirstMoment`, `IsLocalCauchy` and `SlowlyVarying` are unchanged from the reviewed ones, and no hypothesis was added to any of the four results.
+
+**Finite integral and summability.**
+- `integrable_threshold_natCast_of_critical` derives real integrability from the ENNReal critical sum, for every real threshold including negative ones.
+- `summable_tailFirstMoment_series` bounds the series termwise by the critical series.
+- Neither the Bochner integral nor the `tsum` is totalized.
+- `integrableOn_nat_floor_firstMoment` gets finiteness from `lintegral_nat_floor = Σ kμ_k = 1`. `integral_nat_floor_firstMoment_tail` then identifies the weighted floor tail integral with `tailFirstMoment μ n`, using `ENNReal.tsum_toReal_eq`. I found no totalization bypass.
+
+**Real thresholds and positivity.**
+- `tailFirstMoment_pos` picks `k ≥ max(N, ⌈x⌉, 1)` with `μ k ≠ 0`, taken from `eventually_support`, which itself comes from `L > 0` eventually. It uses `k·μ_k ≤ T(x)` from `natCast_mul_atom_le_tailFirstMoment`.
+- This covers all real `x`, including negative ones, and never assumes monotonicity of `L`.
+- Positivity is a conclusion, as required by the earlier finding, so the quotient limit cannot hold through `0/0`.
+- `localMassCoefficient μ n = L n` for `n ≥ 1`, so the conjunct is exactly the source's `L = o(ℓ⋆)` of line 726, stated for the actual `E[Y 1{Y ≥ n}]`.
+
+**Band DCT and domination (`TailKernelBand`).**
+- The integrand is `(⌊tn⌋/n)·(n²μ_⌊tn⌋/L n)` on `(1,c]`.
+- Its pointwise limit is `t·t⁻² = t⁻¹`, from `tail_kernel_tendsto` and `⌊tn⌋/n → t`.
+- The dominating function is `c·C·t^{-3/2}`:
+  - `⌊tn⌋/n ≤ t ≤ c` on the band.
+  - The kernel bound `C·t^{-3/2}` comes from the Potter-based `exists_tail_kernel_bound`. That bound was passed in the reused review, and I read only its statement.
+- Integrability on `Ioc 1 c` follows from `integrableOn_Ioi_rpow` with exponent `-3/2 < -1`, and `∫_1^c t⁻¹ = log c`.
+- The case `c = 1` is handled as an empty band, and measurability of `F_n` is explicit.
+- Domination is eventual in `n`, uniform in `t ≥ 1`, so `tendsto_integral_filter_of_dominated_convergence` applies correctly.
+
+**Divergence of `T(n)/L(n)`.**
+- `tail_kernel_band_le_tailFirstMoment` bounds each band by the full integral of a nonnegative kernel. That full integral equals `T(n)/z` exactly through `integral_scaled_nat_floor_firstMoment_tail`; the `n` factors cancel.
+- It needs `z = L n > 0`, which holds eventually.
+- Taking `c = exp(max b 0 + 1)` forces `T(n)/L(n) > b` eventually. So `L/T → 0` with no monotonicity assumption on `L`.
+
+**Interpolation from integer dilations to all `c > 0`.**
+- For `c ≥ 1` take `m = ⌈2c⌉` and `n = ⌊x⌋`. Then `cx ≤ mn`, since `x ≤ 2n` for `x ≥ 2`.
+- Antitonicity gives `T(mn)/T(n) ≤ T(cx)/T(n) ≤ T(cx)/T(x) ≤ 1`.
+- The lower side is squeezed by the integer dilation limit composed with `Nat.floor`.
+- For `c < 1` the argument inverts the `c⁻¹` result along `x ↦ cx`.
+- Positivity of `T` is used throughout.
+- The integer dilation limit for fixed `m ≥ 1` follows from this identity:
+  - `T(n) − T(mn) = L(n)·(band integral)` exactly, from `integral_Ioi_sub_Ioi`.
+  - The band integral tends to `log m`.
+  - Multiplying by `L(n)/T(n) → 0` shows `(T(n) − T(mn))/T(n) → 0`.
+
+I found no mathematical gap.
+
+**Departure, to record (not a gap).** The source gets `E[Y 1{Y≥n}] ~ ℓ⋆(n)` and slow variation of `T` from BGT 8.1.6 and 1.5.9. We prove slow variation of `T` and `L = o(T)` directly, using monotonicity of `T` and a kernel band DCT. This is legitimate. It does not prove the cited Abelian theorem, and it does not give `T ~ ℓ⋆` (see §2).
+
+## 2. Verdict on the early targets: PASS (statement fidelity only)
+
+Neither proof is claimed. The review of these statements stands regardless of how the proofs turn out.
+
+**Target A: `∀ μ, IsLocalCauchy μ → ellStar μ x / tailFirstMoment μ x → 1` on real `x`.**
+- **Faithful to source 712–718.** `ellStar μ x = ell μ (1/x)` is the actual PGF residual. `pgf_eq_ellStar` recovers `G(s) = s + (1−s)ℓ⋆(1/(1−s))`, which determines `ℓ⋆` uniquely on `x > 1`, so the source's "some slowly varying `ℓ⋆`" is pinned down.
+- **Denominator.** It is positive for all real `x` by §1, so the ratio is genuine.
+- **Real version.** It is slightly stronger than the integer statement (712), and it is the version line 716 actually uses.
+- **Totalized region.** `ellStar` is totalized for `x < 1` (the PGF argument is clipped). This is irrelevant to an `atTop` statement and to `scaleIntegral` on `[1,y]`.
+
+**Target B: `SlowlyVarying (scaleIntegral μ) ∧ scaleIntegral μ → ∞` under `IsLocalCauchy`.**
+- **Hypotheses.** They are only `IsLocalCauchy`.
+- **Not a vacuous pass.** If the Bochner integral were totalized to `0` because the integrand was not integrable, `V(ay)/V(y) = 0/0 → 0 ≠ 1`, so the conclusion would fail rather than pass vacuously.
+- **Divergence is already proved.** `scaleIntegral_tendsto_atTop` holds under `IsCritical ∧ μ 1 ≠ 1`, and `IsLocalCauchy.nonunary` supplies the second condition. The `→ ∞` conjunct is therefore a bookkeeping corollary, proved by a log lower bound rather than the source's `ℓ⋆ → 0` argument.
+
+**Required or recommended companions.**
+1. **Genuine integral.** Add `IntervalIntegrable (fun x => 1/(x * ellStar μ x)) volume 1 y` for `y ≥ 1`, or `ContinuousOn` plus `0 < ellStar` on `[1,∞)`. The existing lemmas are stated in the `(0,1]` coordinate: `continuousOn_inverse_residual` is for `1/(s·ell μ s)`, and `intervalIntegrable_of_continuousOn_Ioc` takes that continuity. I did not find the `ellStar`-coordinate version. It is derivable through `ell_pos` and `continuousOn_ell`.
+2. **Source lines 716–720 are a separate stated claim.** `V(y) ~ W(y) := ∫₁^y dx/(x·E[Y 1{Y≥x}])`, with `W → ∞` and `W` genuinely integrable. This is needed because `h_n` in (eq:hn) is a `W`-type integral. Keep it as its own obligation.
+3. **Regularity of `ℓ⋆`.** Add `SlowlyVarying (ellStar μ)`, plus `ellStar` eventually positive and measurable. Source line 696 asserts these, and they follow cheaply from Target A together with §1.
+
+## 3. Route advice (advisory)
+
+I checked the sketch, and it works with no unproved regularity.
+
+**Residual identity.** Criticality (`EY = 1`) gives `ℓ(t) = Σ_i P(Y>i)·(1−(1−t)^i) = Σ_j μ_j·φ_j(t)`, with `φ_j(t) = Σ_{i<j}(1−(1−t)^i) = j − (1−(1−t)^j)/t`.
+
+**Upper bound.** Using `1−(1−t)^i ≤ min(1, it)`, we get `φ_j ≤ j·min(1, jt)`. At `t = 1/x` this gives `ℓ⋆(x) ≤ Σ_j j μ_j·min(1, j/x) = (1/x)∫₀^x T(y) dy`, exactly.
+- Karamata's integral lemma for `T` follows from `T` being positive, antitone and slowly varying, with `T ≤ T(0) = 1`.
+- If `T(x/2) ≤ (1+η)·T(x)` for `x ≥ X₀`, then dyadic blocks are bounded by a geometric series with ratio `(1+η)/2 < 1`.
+- The initial segment `[0,X₀]` contributes `O(1)`, which is negligible because `x·T(x) → ∞`. That follows from `T(2x)/T(x) → 1`, which gives polynomially slow decay.
+- The conclusion is `(1/x)∫₀^x T ≲ (1+o(1))·T(x)`.
+
+**Lower bound.** For `j ≥ Ax`, `φ_j ≥ j − x ≥ (1−1/A)·j`. Therefore `ℓ⋆(x) ≥ (1−1/A)·T(Ax)`, with exactly the constant you wrote. Then `T(Ax)/T(x) → 1` and `A → ∞`.
+
+**Slow variation of the integral.** Let `W(y) = ∫₁^y dx/(x T(x))`.
+- For `c ≥ 1`, `W(cy) − W(y) ≤ log c / T(cy)`, since `1/T` is nondecreasing.
+- `W(y) ≥ log A / T(y/A)`, since `T(x) ≤ T(y/A)` for `x ≥ y/A`. Hence `T(y)·W(y) → ∞`.
+- Together these give `W(cy)/W(y) → 1`. The `c < 1` case inverts, as in the proved interpolation lemma.
+- Both `W` and `V` diverge and the integrand ratio tends to 1, so `V ~ W`.
+
+## 4. Departures, unresolved obligations, evidence limits
+
+**Departures to record.**
+- The direct proof of slow variation of `T` and of `L = o(T)`, in place of BGT 8.1.6 and 1.5.9.
+- The proposed direct proof of Targets A and B in place of the Abelian theorem.
+
+**Unresolved (unchanged).**
+- `T ~ ℓ⋆` (Target A) and `V` slow variation (Target B). The proofs are not yet done.
+- The companions in §2.
+- `lem:equiv` (including the `a_n+2` and real-`a_n` steps), `rk:anbn`, quantiles, stable limits, KR19 and the main Cauchy theorem.
+- The named count stays 15/23. No claim of publication, Comparator or Palomar status.
+
+**Mechanical evidence limits (saved coordinator outputs, not re-run).**
+- `build-output.txt` shows `Build completed successfully (4254 jobs)`. A search for `sorry|error|warning` found nothing.
+- `axioms-output.txt` lists each target as depending on `propext`, `Classical.choice`, `Quot.sound`. I saw this for the first-moment declarations at lines 565–604. Several entries wrap across lines and I read only the visible part. I did not read the whole file or confirm the "460 closures" count.
+- I could not verify that the saved outputs correspond to the current file contents. That rests on `tail-mean-check-status.txt` saying inputs were frozen.
+- The types output matches the Lean sources I read.
+- The reused local-Cauchy, tail-Karamata and tail-mean-positive reviews are relied on only for unchanged inputs: the Potter kernel bound, `tail_kernel_tendsto`, `IsLocalCauchy.eventually_support` and the target definitions.
+- `kernel_firstMoment_eq` in `TailMeanSlowVariation` duplicates the private `scaled_firstMoment_kernel_eq` in `TailMeanIntegral`. This is cosmetic only.

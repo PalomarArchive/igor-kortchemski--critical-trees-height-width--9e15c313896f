@@ -1,0 +1,240 @@
+INDEPENDENT EARLY U05 CARRIER AND GEOMETRY REVIEW
+Reviewer: /root/tree_interface_review
+Date: 1 November 2026
+Source: cauchy_revision.tex, arXiv:2311.06163v2, lines1165–1213.
+Project AGENTS.md and lean-statement-audit applied. Read-only mathematical
+review except for this owned record; no Lean/build command or library edit.
+
+VERDICT
+PASS for source fidelity of the proposed LabeledTree carrier, degree, depth,
+height, and six basic target types in verification/LabeledTreeInterface.lean.
+This authorizes implementation of this carrier/geometry interface. It is not
+a proof-completion pass for the targets, prop:planetrees, a relabelling theorem,
+or either Foata–Fuchs inverse. Exact probe elaboration evidence is now bound
+in the addendum below. A #check of a target only establishes that the
+proposition elaborates, not that the proposition has been proved.
+
+IDENTITIES (SHA256)
+  cauchy_revision.tex: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+  verification/LabeledTreeInterface.lean: 1d2ab95f095d3dd30e19d0e7db97abeb6413e1cce4c5c9d20cb45dc5aaa0d841
+  CriticalTrees/Tree/Geometry.lean: 3ab93836e682805380f25c7862dd3b69b21a94448f131232f906225f97f9464e
+The proposed probe is outside the library closure. The optional separate
+foata-fuchs-design.txt record was not yet present at initial inspection; no
+Foata–Fuchs design or proof is being approved by relying on an unread record.
+
+SOURCE RECONSTRUCTION
+The paper's T(n) consists of all finite rooted nonplane trees with labels[n],
+where labels are distinct and each label occurs exactly once. The root is part
+of the tree; it is not fixed to a prescribed label. Degree means number of
+CHILDREN, not undirected graph degree. A degree sequence has total n-1. Height
+is the maximal number of edges on a root-to-vertex path. The proposition later
+randomly labels an actual plane Bienayme tree and forgets sibling order, then
+claims uniformity conditional on the complete labelled degree sequence.
+
+CARRIER SEMANTICS
+LabeledTree n has root:Fin n and parent:Fin n->Fin n, with parent root=root
+and every vertex reaching the root under some finite parent iteration. These
+are exactly the usual rooted finite tree data after adding one artificial
+self-parent value at the root:
+- Every nonroot vertex has exactly one parent. Reachability makes the
+  underlying undirected graph connected.
+- A directed parent cycle other than the root self-cycle would never reach
+  the root. Thus reachability excludes all additional cycles, including a
+  self-parented nonroot and a two-cycle. It is a substantive acyclicity
+  condition, not merely a redundant field on arbitrary functional graphs.
+- Discarding the root self-edge gives exactly n-1 genuine edges, one from
+  each nonroot vertex. Connectivity and the absence of parent cycles give an
+  ordinary simple acyclic rooted graph; conversely every rooted labelled
+  tree has one unique such parent function by its unique root paths.
+- No sibling list or child order occurs. Fin n provides labels and their
+  numerical order, but the structure imposes no plane order on children.
+- Root and parent range over finite carriers/functions, so proof irrelevance
+  makes the structure finite. The Finite target is correct at every n.
+- Fin n labels0,...,n-1 are a harmless coordinate shift of source labels1,...,n.
+  Subsequent source-facing order/compression/leaf enumeration statements must
+  apply this shift consistently; it does not change the represented trees.
+
+DEGREE AND GEOMETRY TARGETS
+degree v counts exactly w!=root with parent w=v. Excluding w=root removes the
+unique artificial self-edge and nothing else. In particular no root degree
+correction is silently missing. Each nonroot is counted once across all parent
+fibers, so sum_v degree v+1=n is the exact proposed source identity.
+
+depth v is Nat.find of the actual existential parent-iterate hit. This is
+the first hitting index, hence the number of genuine edges from v to root.
+depth root=0, and at each nonroot v, depth v=depth(parent v)+1. The proposed
+successor-depth target is true because a first hit from a nonroot takes at
+least one step, and removing the first step preserves minimality. The maximum
+of these depths over all vertices is the source height. The proposed
+depth<=height target is exactly the finite maximum property.
+
+The depth recurrence and degree identity should be proved before substantial
+dependent use. For later graph/path interfaces expose depth=0 iff vertex=root,
+parent v!=v for nonroot vertices, uniqueness of the parent chain, and either
+an explicit equivalence with rooted simple trees or the graph/path
+characterizations actually used. These are representation bridges, not extra
+mathematical source hypotheses; no separate raw graph carrier is required if
+the parent/path characterizations fully discharge the intended later uses.
+
+BOUNDARY CASES
+- A root:Fin0 cannot exist, so LabeledTree0 is empty. The target every tree
+  implies0<n is correct, and other universal target statements at n=0 are
+  vacuous. No uniform probability measure on an empty tree fiber is implied.
+- LabeledTree1 has one vertex, its only parent is itself, degree0 and height0.
+  The carrier does not incorrectly give this root one offspring.
+- The sum+1=n formulation correctly excludes empty degree sequences at n=0.
+  Replacing it by the bare Nat equality sum=n-1 would accept the empty vector
+  through truncated subtraction, so future fixed-degree types must preserve
+  positivity or this stronger non-underflow formulation.
+- The source assertion1<=m<=n-1 for the number of nonzero degrees after
+  compression is false at the singleton: m=0 there. Keep that source boundary
+  exception explicit. The general carrier/geometry includes the singleton;
+  the compressed Foata–Fuchs construction with nonempty word may restrict
+  n>=2 and separately handle the unique singleton. This restriction must not
+  silently remove the singleton from prop:planetrees or T(n).
+
+RELABELLING COMPATIBILITY
+For a label permutation sigma, the required canonical relabelling is
+  root'=sigma(root), parent'=sigma o parent o sigma.symm.
+Conjugating parent iteration preserves reachability and first-hit indices.
+The child-fiber bijection w|->sigma(w) preserves degree, so degree'(sigma(v))
+=degree(v), depth'(sigma(v))=depth(v), and height'=height. The inverse is
+relabelling by sigma.symm. Thus this carrier is compatible with the paper's
+compression permutation and its height-preserving coupling of uniform trees.
+Those actions, identities, fixed-degree fiber equivalences and induced uniform
+measure transports are further obligations, not already supplied by the probe.
+
+REMAINING BRIDGES FOR prop:planetrees
+1. Use the actual size-n plane tree's finite vertex set, with the existing
+   address/size bijection. A labelling is a bijection of its vertices with
+   Fin n; choosing a uniformly random permutation must give the actual uniform
+   distribution over those n! bijections. Labels on distinct occurrences must
+   remain distinct even for repeated isomorphic child subtrees.
+2. Define forgetting plane order as this parent-function LabeledTree: transport
+   the root and each nonroot address's immediate ancestor through the labelling,
+   and set only the root parent to itself. Prove it agrees with actual edges,
+   preserves offspring degree and height, and is invariant under mere changes
+   of sibling order with the corresponding vertex-label transport.
+3. Prove the fibers of this forget-order construction or an equivalent
+   precise counting characterization. For each fixed labelled nonplane tree,
+   independently ordering each child set gives product_v(degree v)! labelled
+   plane realizations. Any use of n! labelings or tree symmetries must refer to
+   the actual bijective vertex labellings, not divide by an unproved automorphism
+   factor. Equal-degree labels and repeated subtree shapes must not be collapsed.
+4. Combine the genuine size-conditioned plane-tree weight and uniform random
+   labelling to obtain the actual induced LabeledTree measure. Its atoms depend
+   only on the labelled degree vector; then prove conditional uniformity on
+   each nonempty positive-mass fixed-degree fiber. Null conditioning needs the
+   established zero-measure convention or an explicit positive-fiber premise,
+   rather than an invented uniform probability on an empty fiber.
+5. The sequence carrier, compressed-degree relabelling, repeat/path construction,
+   both inverses and fixed-degree cardinality/uniform-word transport are
+   separate Foata–Fuchs obligations. None is proved by parent reachability or
+   by these elementary geometry target types.
+
+EVIDENCE STATUS
+The coordinator owns the single mechanical gate. Await exact elaboration
+evidence for the reviewed probe; no target proof/build/axiom or publication
+evidence is asserted in this early carrier review.
+
+EXACT PROBE AND DESIGN ADDENDUM
+The coordinator reports `lake env lean verification/LabeledTreeInterface.lean`
+exited0 with no warnings. The six actual #check types preserve the proposed
+carrier, root/parent depth, maximum height and degree-sum+1 identity. The only
+probe edits added the finite BigOperators import and renamed an unused binder;
+this reviewer reread the final probe, confirming mathematical definitions and
+target propositions are unchanged. Its final SHA256 is
+  c773ddc6fd0672ae8bbcedc3665a5a2e44e56d8abcf12925bc3169ff6cfe534b.
+Thus the early elaborated-statement checkpoint PASSES for this carrier/basic
+geometry interface. The implementation proofs and their eventual axiom/build
+checks remain future work, not inferred from the six proposition #checks.
+
+The separate foata-fuchs-design.txt record was subsequently saved and read.
+Its carrier, singleton handling, non-underflow degree validity, relabelling,
+plane-labelling and child-order fiber requirements agree with this review.
+This addendum does not independently approve every future A/B/C declaration
+in that design, which still needs exact proposed definitions/type checkpoints.
+In particular prop:planetrees requires genuine positive conditioning: setting
+a null conditional measure to0 alone does not make it equal a nonzero uniform
+measure on a nonempty degree fiber. That positive-event requirement and the
+stated pending constructions are preserved in the design.
+
+SCOPED CARRIER/GEOMETRY IMPLEMENTATION CORRESPONDENCE ADDENDUM
+The coordinator reports `lake build CriticalTrees.Tree.Labeled` passed778jobs
+with no warnings. This reviewer read the full actual Tree/Labeled.lean proof
+implementation (current SHA256
+709af93c72f37e853da2aa3f5711923d63c8498fb6faa8b6d347e722d7774e04).
+The implemented carrier/definitions agree with the exact early probe. Scoped
+mathematical proof correspondence PASSES for the following ordinary results:
+- Finite carrier via the injection into(root,parent), proof-irrelevant
+  extensionality, empty carrier at0 and positive size for every tree.
+- Nat.find gives the actual first hit; the successor-depth proof uses first
+  hit in both directions, not an arbitrary witness index. Parent decreases
+  depth exactly by1 until root. Thus nonroot parent!=self is genuinely proved.
+- The iterated-depth formula makes the parent chain injective through its
+  first root hit. Comparing its Fin(depth+1) cardinality with Fin n gives
+  depth<n, hence height<n. This supplies a genuine finite path argument
+  without assuming acyclicity or a depth bound as an extra estimate.
+- The degree sum partitions nonroot vertices by their unique parent and
+  uses card(erase root)+1=n. It excludes exactly the artificial root self-edge.
+- Unique singleton construction and degree/depth/height0 are explicit and
+  do not depend on reading an empty word or choosing a default invalid root.
+- relabel conjugates parent and transports the root by the actual label
+  permutation. Iteration commutes with conjugation; inverse relabelling and
+  relabelEquiv are proved. degree_relabel uses an actual bijection of child
+  fibers; depth_relabel compares first-hit minima in both directions; the
+  height equality ranges over the whole label permutation. No sibling order,
+  fixed-degree uniformity, or source random-tree estimate is assumed.
+The only change from the initially inspected implementation was a tactic
+correction in the degree-relabel proof. The coordinator's fresh integrated
+build/axiom audit is scheduled; no current axiom-closure completion is claimed
+in this addendum until that evidence is received. Plane forgetting, compression
+permutation construction, child-order fibers and Foata–Fuchs remain separate.
+
+CURRENT INTEGRATED CARRIER GATE ADDENDUM
+Coordinator reports default `lake build` completed3444jobs with no warnings
+and the current verification/Axioms.lean probe exited0. This reviewer read and
+parsed its actual saved output:75 selected exports, all axiom sets contained
+in{propext,Classical.choice,Quot.sound}. The actual records include
+LabeledTree.depth_eq_parent_add_one, depth_lt_size, sum_degree_add_one,
+degree_relabel and height_relabel, plus PlaneTree.card_labelings and
+iterate_vertexParent_eq_root_iff. Thus the transitive carrier/depth/degree/
+relabel and actual plane occurrence/parent dependencies have current evidence.
+Tree/Labeled.lean retains the reviewed SHA256709af93c72f37e853da2aa3f5711923d63c8498fb6faa8b6d347e722d7774e04;
+Tree/VertexParent.lean has SHA2565939e26461a17ce35b65f40bab22877b58e4e161669b835c08a746b16fd86609.
+Current verification/Axioms.lean SHA256:
+  a29b7ab7364286581f8a334c52b7776bc83dc3cc646deb27d783e08f601154a6;
+verification/axioms-output.txt SHA256:
+  495b3730c19357dcde5767496d0f2c4ae2890f185cdc6bf29e7bc7710aa90145;
+CriticalTrees.lean integrated entrypoint SHA256:
+  27efb3ac3306a49e58cd385ec8e23c386627812a91079dd697f33c2cb1360799.
+Scoped carrier/basic-geometry/relabel proof completion PASSES at this gate.
+The new A2 LabeledPlane implementation was separately compiled by root but is
+not included in this carrier proof-completion finding or this75-export gate.
+No conditional uniformity, child-order fiber, FF or publication claim follows.
+
+SINGLETON SOURCE-COUNTEREXAMPLE SEMANTIC ADDENDUM
+This reviewer read Examples/SourceCorrections.lean, SHA256
+83e94722466382f0eca737282a812c4731a9312faae2fd0d45f1e6054358ba25.
+source_compressed_positive_count_fails uses the actual LabeledTree.singleton,
+whose degree sum+1=1 is proved and whose genuine offspring degree is0.
+Thus its number of positive entries is0 and the unguarded source1<=m claim
+fails. Counting0<degree rather than degree!=0 is equivalent for Nat degrees.
+This is the source's valid singleton boundary, not a zero-size or invalid
+degree vector. Scoped semantic PASS, with no manuscript change inferred.
+The current saved86-export axiom output includes this actual theorem with only
+the allowed three axioms; completed gate evidence will be bound separately.
+
+SINGLETON COUNTEREXAMPLE COMPLETED GATE
+Coordinator reports default `lake build` passed3450jobs without warnings and
+verification/Axioms.lean exited0. This reviewer independently parsed all86
+saved records, including source_compressed_positive_count_fails, and found
+only propext,Classical.choice,Quot.sound, with no errors. SourceCorrections
+retains the reviewed hash above. Current probe SHA256:
+  7ff9f30ea177436165a29038204fe1c04f14200177cfa3c41e05618835bc68d0;
+saved output SHA256058e33cc634a218033a5ff28e7ce96c8324974c4326133d1b7807910a81c35f6;
+entrypoint SHA256b6eecb4898f949ecc1b21875ac836cb11a26676aab7236fe8accc65e152d5f9a.
+The actual singleton counterexample's scoped proof-completion gate PASSES.
+It certifies the necessary source boundary correction without editing the
+manuscript, excluding the singleton, or proving the remaining compression/FF
+construction by fiat.

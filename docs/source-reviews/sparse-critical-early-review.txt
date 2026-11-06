@@ -1,0 +1,51 @@
+I've read the source lines, both targets, the elaborated output and the Lean definitions. I have what I need to write the verdict.
+
+## Verdict (read-only, EARLY statement fidelity; no proof claim)
+
+**Target 1, literal strict-event limsup: PASS**
+- It matches `prop:largedegree` (tex 1254–1260). The quantifiers are right: `∀ f, Tendsto f atTop atTop → ∃ μ, IsCritical μ ∧ limsup … = 1`. The only hypothesis on `f` is the one stated.
+- The quantity is `(sizeLaw μ n {t | (n:ℝ)/f n < t.maxDegree}).toReal`. That is the strict event `Δ > n/f(n)` on the actual size-conditioned measure, with a real division. The `ℕ → ℝ` cast of `n` is correct.
+- `admissibleAtTop = atTop ⊓ 𝓟 {n | 0 < sizeMass μ n}` is the faithful reading of "all n for which T_n is well-defined".
+- The statement is not vacuous. If the filter were `⊥`, the real `limsup` would be the junk value 0, so `= 1` cannot hold that way. The values are bounded in [0,1] because `sizeLaw` is a probability measure at admissible n (`Conditioned.lean:77`).
+- It is not trivially true. `μ = δ₁` is critical, but then `maxDegree = 1` and the event fails for slowly growing `f`.
+- Boundary: the behaviour of `f` at small n, where `f n ≤ 0` and Lean divides by 0, is irrelevant because the limsup only sees large n. n = 0 is inadmissible.
+
+**Target 2, stronger constructive witness: PASS**
+- It has the same critical μ, `μ 0 ≠ 0`, `μ 1 ≠ 0`, `StrictMono n`, `∀ i, Admissible μ (n i)`, and `Tendsto … (𝓝 1)` for the actual probabilities. It adds no premises on `f`.
+- It is consistent with the source construction:
+  - `μ₀ = p₀ = 1/2`.
+  - `μ₁ = p₁ + c ≥ 1/8 > 0`, where `c = 1 − Σp_i ∈ [0, ε]` is the final residual mass at 1.
+  - Admissibility of every positive size follows from `admissible_comb` with k = 1.
+  - The sizes `n*_k = ⌈n_k/δ_{k−1}⌉` are strictly increasing. Indeed `n_{k+1}/δ_k = 2n_{k+1}/δ_{k−1} > n_k/δ_{k−1} + 1`, so the ceilings differ strictly.
+  - The source gives `P(Δ_{n*_k} < n_k) ≤ 1/n_k`, and probabilities are ≤ 1, so convergence to 1 follows.
+- It implies Target 1. Strictly increasing n tends to ∞, and the probabilities lie in [0,1].
+- The nondegeneracy `μ 0 ≠ 0` is preserved, so the witness is not `δ₁`. `IsCritical` itself allows `δ₁`, but the existential only gets weaker that way.
+
+## Concrete fidelity issues (proof obligations, not added assumptions)
+
+1. **Strict threshold gap.** Source 1412–1414 proves `P(Δ < n*/f(n*)) → 0`, which gives only `Δ ≥ n*/f(n*)`.
+   - The strict `>` needs `n*/f(n*) < n_k`.
+   - Condition (iii) gives `f(n*) > 10/δ_{k−1}` strictly, so `n*/f < δ n*/10 < (n_k + δ)/10 ≤ n_k`.
+   - Use the factor 10 and the ceiling slack, and do not infer `>` from `≥`. Also record that `f(n*) > 0` here, so the division is non-junk.
+2. **Index misstatements.**
+   - The initial support is n₀,n₁,n₂ = 0,1,2.
+   - The recursion starts at k = 2 and produces n₃, n₃*, … Source 1341 says `(n*_i)_{i≥2}`, and 1408 says "for every k ≥ 1". Both are wrong, because n₁* and n₂* are undefined.
+   - The tail estimate (1410, 1417) holds only for k ≥ 3, with K = n_{k−1} ≥ 2. That is where `max{ν_i : i>1} > 0` comes from. The Lean witness should reindex the tail from i = 0.
+3. **Moment prose at 1346.** The source says ν has first moment 1 before the residual is added.
+   - The correct invariant is the shifted mean `Σ(n_i − 1)p_i = 0` (1400), i.e. `Σ n_i p_i = Σ p_i`. This is consistent with 1373, where `Σ_{i≤K} iν_i + ε_k = 1 − δ_k`.
+   - Convergence holds because the terms `(n_i − 1)p_i = δ_{i−1}/2` are nonnegative, with partial sums `−δ_k → 0`. Adding `1 − Σp_i` at 1 then gives mean 1.
+4. **Notation wobble at 1418.** `X^{<n_k−1}` is in the shifted variable. In Lean terms the conditioning is `offspring ≤ N` with `N = n_k − 1`.
+   - The exceptional atom is `μ(N+1) = p_k`.
+   - The denominator target is `−N−1 = −n_k`.
+   - The size condition is `N+1 < n`, i.e. `n_k < n*_k`, which needs `δ_{k−1} < 1`.
+   - This matches the existing `maxDegree_restricted_ratio(_real)` (`MaxDegreeRatio.lean:24, 78`), which is division-free, so it is better than the source form. Its `hμ` and positivity guards hold because 0 is in the support.
+5. **Parameter dependence (not a target defect).** λ and m₀ from `lem:localLDP` depend on (K, ν, ε, δ). n_{k+1} must be chosen after λ, so that `λ^{n−1} < δ/(2n)` and `⌈n/δ⌉ ≥ m₀`, and so that `f(⌈n/δ⌉) > 10/δ`. The uniformity in `c ∈ [0, ε]` is needed because the final residual is unknown at selection time. Lean's local ratio lemma must provide that uniformity.
+
+## Missing characterization
+No new `maxDegree` characterization is needed. `maxDegree_le_iff_forall_mem_degrees` and `sizeLaw_maxDegree_le` exist, and the strict event is the complement of `maxDegree ≤ ⌊n/f⌋`. Two bridge lemmas are still to be stated, both small and not yet proved:
+- **Floor bridge.** `(n:ℝ)/f < maxDegree ⟸ n_k ≤ maxDegree ∧ n/f < n_k`. This is a direct comparison, so no floor is needed.
+- **Limsup bridge.** Target 2 ⇒ Target 1: boundedness in [0,1] (via `IsProbabilityMeasure (sizeLaw …)`) plus `le_limsup_of_frequently_le`, using that `n i → ∞` along admissible sizes.
+
+The real remaining work is the uniform local ratio (`lem:localLDP`, coarse `C q^d` form suffices as per the inventory) and the recursive sparse construction.
+
+I did not edit, build, or run anything.

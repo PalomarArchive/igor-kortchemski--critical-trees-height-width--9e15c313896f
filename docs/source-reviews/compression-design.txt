@@ -1,0 +1,79 @@
+STABLE DEGREE COMPRESSION — EARLY INTERFACE DESIGN
+Designer: /root/tree_geometry, 1 November 2026.
+Scope: cauchy_revision.tex1183–1190, the degree compression paragraph and its
+height-preserving finite labelled tree bijection. This is a proposal for an
+independent source review, not a PASS review or implementation claim.
+Probe: verification/CompressionInterface.lean. No Lean commands were run.
+
+1. EXACT OBJECT AND LABEL DIRECTION
+
+For d : Fin n → Nat, let m = card {i | d i ≠ 0}. We use zero-based Fin labels.
+Read List.finRange n in increasing original-label order. Filter it into the
+positive list P and the zero list Z. Define L = P ++ Z. The permutation σ maps
+OLD labels to NEW labels and is specified uniquely by
+  List.ofFn σ.symm = L.
+Thus σ.symm enumerates the old labels in their compressed order. Define the
+new vector d'(j) = d(σ.symm j). This is the direction used by the existing
+LabeledTree.relabel operation, not its inverse.
+
+The probe explicitly requests all the order information, rather than an
+unspecified permutation or just equal degree multisets:
+  d(i) ≠ 0 iff σ(i).val < m;
+  d(i) = 0 iff m ≤ σ(i).val;
+  for positive i,j, σ(i) < σ(j) iff i < j;
+  for zero i,j, σ(i) < σ(j) iff i < j.
+These last two conditions retain the source's increasing original-label order
+on both nonleaves and leaves. Equality to L is stronger still and makes the
+permutation unique.
+
+2. CONSTRUCTION ROUTE AND PINNED APIs
+
+Prove P.length=m, L.length=n, L.Nodup and every i∈L. Each filter is nodup by
+List.nodup_finRange and List.Nodup.filter. The two classes are disjoint, so
+their concatenation is nodup. The complementary filters together partition
+the original range, which proves the length and membership identities.
+
+Mathlib.Data.List.NodupEquivFin provides
+  List.Nodup.getEquivOfForallMemList L hnodup hforall : Fin L.length ≃ Fin n.
+Compose it with the cast equivalence Fin n ≃ Fin L.length from L.length=n.
+The resulting equivalence enumerates OLD labels by NEW labels; take its
+inverse to get σ. Its defining equality is the exact List.ofFn identity above.
+Injectivity of List.ofFn, or equality of every inverse coordinate, proves
+uniqueness. Use the sortedness of finRange and the fact that List.filter
+preserves its relative order to obtain the two same-class order equivalences.
+
+An alternative transparent class/order proof follows the positions in P and
+Z: positives get their index in P and zeros get m plus their index in Z.
+Do not change to an arbitrary witness permutation during that proof.
+
+3. DEGREE CONSTRAINT AND EDGE CASE
+
+Degree sequences satisfy sum(d)+1=n. This excludes n=0. It gives m≤n−1,
+since each positive entry contributes at least one to sum(d). If n≥2 then
+sum(d)>0, so m≥1. Precisely m=0 iff n=1.
+
+The source says "necessarily 1≤m≤n−1" without an n≥2 qualification. The
+probe retains the actual singleton: n=1, d=(0), m=0, and the compression is
+the identity permutation. The later Foata–Fuchs algorithm has no v_1 in this
+case and therefore needs its own singleton branch. Do not drop the singleton
+or impose m≥1 globally to simplify that later algorithm.
+
+The permutation sum identity proves sum(d')=sum(d), independently of the
+degree constraint. It follows that d' is again a degree sequence and has
+positive entries precisely at Fin labels j with j.val<m.
+
+4. LABELLED-TREE CONSEQUENCE AND PROBABILITY BOUNDARY
+
+CriticalTrees.Tree.Labeled already provides the concrete parent-conjugating
+relabel operation and its full-tree equivalence, inverse relabelling,
+degree_relabel and height_relabel. Restrict this existing equivalence to
+  {T : LabeledTree n // T.degree=d}
+and the corresponding d' fibre. The probe requires that the resulting map
+actually equals T.relabel σ, and that its actual graph-theoretic height is
+preserved; it does not assume an abstract height-preserving bijection.
+
+This finite equivalence is enough for a later transport of uniform laws once
+the fixed-degree tree fibre's nonemptiness is established. That transport is
+not proved or assumed in this probe. Likewise the source's preceding
+prop:planetrees and its following Foata–Fuchs bijection are separate U05
+obligations; compression alone cannot close either one.

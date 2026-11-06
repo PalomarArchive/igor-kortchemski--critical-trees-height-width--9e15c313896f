@@ -1,0 +1,13 @@
+∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ → Tendsto (fun (x : ℝ) => Cauchy.ellStar μ x / Cauchy.tailFirstMoment μ x) atTop (𝓝 1) : Prop
+∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ →
+    StableTrees.SlowlyVarying (Cauchy.scaleIntegral μ) ∧ Tendsto (Cauchy.scaleIntegral μ) atTop atTop : Prop
+def CriticalTrees.Cauchy.ellStar : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (x : ℝ) => Cauchy.ell μ (1 / x)
+def CriticalTrees.Cauchy.scaleIntegral : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (y : ℝ) => ∫ (x : ℝ) in 1..y, 1 / (x * Cauchy.ellStar μ x)
+def CriticalTrees.Cauchy.tailFirstMoment : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (x : ℝ) => ∫ (k : ℕ), if x ≤ ↑k then ↑k else 0 ∂μ.toMeasure
+Cauchy.scaleIntegral_tendsto_atTop : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → μ 1 ≠ 1 → Tendsto (Cauchy.scaleIntegral μ) atTop atTop

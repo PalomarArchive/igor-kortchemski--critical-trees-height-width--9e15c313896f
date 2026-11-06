@@ -1,0 +1,127 @@
+CriticalTrees.Optimality.local_deviation_ratio : ∀ (K : ℕ) (ν : Fin (K + 1) → ℝ≥0) (h0 : 0 < ν 0),
+  (∃ (j : Fin (K + 1)), ↑j = 1 ∧ 0 < ν j) →
+    (∃ (j : Fin (K + 1)), 2 ≤ ↑j ∧ 0 < ν j) →
+      ∀ (ε δ : ℝ),
+        0 < ε →
+          0 < δ →
+            ∑ i : Fin (K + 1), ↑(ν i) = 1 - ε →
+              ∑ i : Fin (K + 1), ↑↑i * ↑(ν i) + ε = 1 - δ →
+                ∃ (q : ℝ),
+                  0 < q ∧
+                    q < 1 ∧
+                      ∃ (N : ℕ),
+                        ∀ (m : ℕ),
+                          N < m →
+                            ∀ (c : ℝ≥0),
+                              ↑c ≤ ε →
+                                ∀ (s r : ℝ),
+                                  0 ≤ s →
+                                    s < δ →
+                                      max s (δ / 2) < r →
+                                        r ≤ δ →
+                                          ∀ (k l : ℤ),
+                                            ↑k = -(δ - r) * ↑m →
+                                              ↑l = -(δ - s) * ↑m →
+                                                have p := CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c;
+                                                ((Measure.pi fun (x : Fin m) => p.toMeasure)
+                                                        {ω : Fin m → ℤ | ∑ i : Fin m, ω i = k}).toReal /
+                                                    ((Measure.pi fun (x : Fin (m - 1)) => p.toMeasure)
+                                                        {ω : Fin (m - 1) → ℤ | ∑ i : Fin (m - 1), ω i = l}).toReal ≤
+                                                  q ^ ((r - s) * ↑m)
+CriticalTrees.Optimality.local_deviation_ratio_with_positive_denominator : ∀ (K : ℕ) (ν : Fin (K + 1) → ℝ≥0)
+  (h0 : 0 < ν 0),
+  (∃ (j : Fin (K + 1)), ↑j = 1 ∧ 0 < ν j) →
+    (∃ (j : Fin (K + 1)), 2 ≤ ↑j ∧ 0 < ν j) →
+      ∀ (ε δ : ℝ),
+        0 < ε →
+          0 < δ →
+            ∑ i : Fin (K + 1), ↑(ν i) = 1 - ε →
+              ∑ i : Fin (K + 1), ↑↑i * ↑(ν i) + ε = 1 - δ →
+                ∃ (q : ℝ),
+                  0 < q ∧
+                    q < 1 ∧
+                      ∃ (N : ℕ),
+                        ∀ (m : ℕ),
+                          N < m →
+                            ∀ (c : ℝ≥0),
+                              ↑c ≤ ε →
+                                ∀ (s r : ℝ),
+                                  0 ≤ s →
+                                    s < δ →
+                                      max s (δ / 2) < r →
+                                        r ≤ δ →
+                                          ∀ (k l : ℤ),
+                                            ↑k = -(δ - r) * ↑m →
+                                              ↑l = -(δ - s) * ↑m →
+                                                0 <
+                                                    CriticalTrees.Probability.integerSumMass
+                                                      (CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c) (m - 1) l ∧
+                                                  CriticalTrees.Probability.integerSumMass
+                                                        (CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c) m k /
+                                                      CriticalTrees.Probability.integerSumMass
+                                                        (CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c) (m - 1)
+                                                        l ≤
+                                                    q ^ ((r - s) * ↑m)
+def CriticalTrees.Probability.integerSumMass : PMF ℤ → ℕ → ℤ → ℝ :=
+fun (p : PMF ℤ) (n : ℕ) (k : ℤ) =>
+  ((Measure.pi fun (x : Fin n) => p.toMeasure) {ω : Fin n → ℤ | ∑ i : Fin n, ω i = k}).toReal
+@CriticalTrees.Optimality.eventually_local_deviation_small_gap : ∀ {K : ℕ} (ν : Fin (K + 1) → ℝ≥0) (h0 : 0 < ν 0),
+  (∃ (j : Fin (K + 1)), ↑j = 1 ∧ 0 < ν j) →
+    (∃ (j : Fin (K + 1)), 2 ≤ ↑j ∧ 0 < ν j) →
+      ∀ (ε δ : ℝ),
+        0 < ε →
+          0 < δ →
+            ∑ i : Fin (K + 1), ↑(ν i) = 1 - ε →
+              ∑ i : Fin (K + 1), ↑↑i * ↑(ν i) + ε = 1 - δ →
+                ∀ (D : ℝ),
+                  1 ≤ D →
+                    ∀ᶠ (m : ℕ) in Filter.atTop,
+                      ∀ (c : ℝ≥0),
+                        ↑c ≤ ε →
+                          ∀ (s r : ℝ),
+                            0 ≤ s →
+                              s < δ →
+                                max s (δ / 2) < r →
+                                  r ≤ δ →
+                                    ∀ (k l : ℤ),
+                                      ↑k = -(δ - r) * ↑m →
+                                        ↑l = -(δ - s) * ↑m →
+                                          (r - s) * ↑m ≤ D →
+                                            0 <
+                                                CriticalTrees.Probability.integerSumMass
+                                                  (CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c) (m - 1) l ∧
+                                              CriticalTrees.Probability.integerSumMass
+                                                    (CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c) m k /
+                                                  CriticalTrees.Probability.integerSumMass
+                                                    (CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c) (m - 1) l ≤
+                                                Real.exp (-(δ / (4 * (↑K + 1) ^ 2)) / 4) ^ ((r - s) * ↑m)
+@CriticalTrees.Optimality.eventually_local_deviation_large_gap : ∀ {K : ℕ} (ν : Fin (K + 1) → ℝ≥0) (h0 : 0 < ν 0),
+  (∃ (j : Fin (K + 1)), ↑j = 1 ∧ 0 < ν j) →
+    (∃ (j : Fin (K + 1)), 2 ≤ ↑j ∧ 0 < ν j) →
+      ∀ (ε δ : ℝ),
+        0 < ε →
+          0 < δ →
+            ∑ i : Fin (K + 1), ↑(ν i) = 1 - ε →
+              ∑ i : Fin (K + 1), ↑↑i * ↑(ν i) + ε = 1 - δ →
+                ∃ (D : ℝ),
+                  1 ≤ D ∧
+                    ∀ᶠ (m : ℕ) in Filter.atTop,
+                      ∀ (c : ℝ≥0),
+                        ↑c ≤ ε →
+                          ∀ (s r : ℝ),
+                            0 ≤ s →
+                              s < δ →
+                                max s (δ / 2) < r →
+                                  r ≤ δ →
+                                    ∀ (k l : ℤ),
+                                      ↑k = -(δ - r) * ↑m →
+                                        ↑l = -(δ - s) * ↑m →
+                                          D ≤ (r - s) * ↑m →
+                                            0 <
+                                                CriticalTrees.Probability.integerSumMass
+                                                  (CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c) (m - 1) l ∧
+                                              CriticalTrees.Probability.integerSumMass
+                                                    (CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c) m k /
+                                                  CriticalTrees.Probability.integerSumMass
+                                                    (CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c) (m - 1) l ≤
+                                                Real.exp (-(δ / (4 * (↑K + 1) ^ 2)) / 4) ^ ((r - s) * ↑m)

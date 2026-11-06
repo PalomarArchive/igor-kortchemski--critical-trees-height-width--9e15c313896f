@@ -1,0 +1,36 @@
+large_degree_limsup : ∀ (f : ℕ → ℝ),
+  Tendsto f atTop atTop →
+    ∃ (μ : PMF ℕ),
+      Law.IsCritical μ ∧
+        limsup (fun (n : ℕ) => ((Law.sizeLaw μ n) {t : PlaneTree | ↑n / f n < ↑t.maxDegree}).toReal)
+            (Law.admissibleAtTop μ) =
+          1
+large_degree_subsequence : ∀ (f : ℕ → ℝ),
+  Tendsto f atTop atTop →
+    ∃ (μ : PMF ℕ),
+      Law.IsCritical μ ∧
+        μ 0 ≠ 0 ∧
+          μ 1 ≠ 0 ∧
+            ∃ (n : ℕ → ℕ),
+              StrictMono n ∧
+                (∀ (i : ℕ), Law.Admissible μ (n i)) ∧
+                  Tendsto
+                    (fun (i : ℕ) => ((Law.sizeLaw μ (n i)) {t : PlaneTree | ↑(n i) / f (n i) < ↑t.maxDegree}).toReal)
+                    atTop (𝓝 1)
+sparseChainOf_maxDegree_bound : ∀ (f : ℕ → ℝ) (hf : Tendsto f atTop atTop) (k : ℕ),
+  have C := sparseChainOf f hf;
+  ((Law.sizeLaw C.offspringLaw (sparseTreeSize C k)) {t : PlaneTree | t.maxDegree < (C.stage (k + 1)).cutoff}).toReal ≤
+    1 / ↑(C.stage (k + 1)).cutoff
+SparseChain.restricted_shifted_law : ∀ (C : SparseChain) (k : ℕ)
+  (hμ : ∃ j ∈ {j : ℕ | j ≤ (C.stage (k + 1)).cutoff - 1}, j ∈ C.offspringLaw.support),
+  PMF.map (fun (j : ℕ) => ↑j - 1) (C.offspringLaw.filter {j : ℕ | j ≤ (C.stage (k + 1)).cutoff - 1} hμ) =
+    unaryPerturbationLaw (C.stage k).vector ⋯ C.residual.toNNReal
+SparseChain.residual_le_epsilon : ∀ (C : SparseChain) (k : ℕ), ↑C.residual.toNNReal ≤ (C.stage k).epsilon
+def CriticalTrees.Law.IsCritical : PMF ℕ → Prop :=
+fun (μ : PMF ℕ) => ∑' (k : ℕ), ↑k * μ k = 1
+def CriticalTrees.Law.admissibleAtTop : PMF ℕ → Filter ℕ :=
+fun (μ : PMF ℕ) => atTop ⊓ 𝓟 {n : ℕ | Law.Admissible μ n}
+def CriticalTrees.Law.sizeLaw : PMF ℕ → ℕ → Measure PlaneTree :=
+fun (μ : PMF ℕ) (n : ℕ) => (Law.sizeMass μ n)⁻¹ • Law.finiteSizeMeasure μ n
+def CriticalTrees.Optimality.SparseChain.offspringLaw : SparseChain → PMF ℕ :=
+fun (C : SparseChain) => PMF.map C.support (Law.unaryCompletion (fun (i : ℕ) => ENNReal.ofReal (C.mass i)) ⋯)

@@ -1,0 +1,81 @@
+## Verdict
+
+- **`large_degree_subsequence`:** PASS.
+- **`large_degree_limsup`:** PASS.
+- **Exact restriction bridge `SparseChain.restricted_shifted_law`:** PASS.
+- **Residual budget `SparseChain.residual_le_epsilon`:** PASS.
+
+This is a completion verdict for O04 and its changed closure only. It makes no whole-paper or other-optimality claim. The reused reviews and the unchanged O02 and O03 proofs were not re-derived; see the last section.
+
+## What I read
+
+- **Source:** `cauchy_revision.tex` lines 1254–1260 and 1308–1438 (statement, Lemma `large_degree_is_large`, Lemma `localLDP` statement, construction and proof).
+- **Lean headline and Law wrappers:**
+  - `Optimality/LargeDegree.lean`
+  - `Law/SubsequenceLimsup.lean`
+  - `Law/SubsequenceMaxDegree.lean`
+  - the definitions in `Law/Conditioned.lean` (`sizeLaw`, `Admissible`, `admissibleAtTop`, `IsCritical`)
+  - `PlaneTree.maxDegree`
+- **Construction route:**
+  - `SparsePrefix`, `SparsePrefixVector`, `SparseCeilParameters`, `SparseNextSize`, `SparseStep`
+  - `SparseChain`, `SparseMassLimits`, `SparseChainLaw`, `SparseConstruction`
+  - `SparseAtoms`, `SparseGapAtoms`, `SparseResidual`, `SparseRestriction`, `FiniteRestrictionWeights`
+  - `SparseSizeGrowth`, `SparseStageProbability`, `SparseDegreeBound`, `IIDIntegerMap`
+  - `UnaryCompletion`, plus the statement and glue of `LocalDeviation` and `UnaryPerturbation`
+- **Statement-level checks:**
+  - the `maxDegree_restricted_ratio_real` statement
+  - `verification/LargeDegreeEvidence.lean` and `docs/source-reviews/large-degree-completion-types-output.txt`
+- **Evidence files:**
+  - Hole scan over `CriticalTrees/**/*.lean`: no `sorry`, `native_decide`, `bv_decide`, `axiom`, `unsafe`, `opaque` or `implemented_by`. The only hit is the English word "admit" in a comment in `ExchangeableVectors.lean`.
+  - `verification/build-output.txt`: "Build completed successfully (4168 jobs)".
+  - `verification/axioms-output.txt`: 337 `#print axioms` lines against 337 in `Axioms.lean`; the five O04 exports are listed with only `propext`, `Classical.choice`, `Quot.sound`. No `sorryAx` or `ofReduceBool` matches.
+  - `CriticalTrees.lean` imports `LargeDegree`, which covers the closure transitively.
+- **Not done:** I did not re-run the build, as instructed. The build and axiom logs are consistent but are not source-fidelity evidence on their own.
+
+## Source-fidelity findings
+
+**Headlines**
+- The strict event `n/f n < maxDegree` matches line 1257.
+- The limsup runs over `Law.admissibleAtTop`, which matches "all n for which `rtree_n` is well-defined" (line 1259).
+- `f` is only assumed to tend to infinity.
+- `sizeLaw_limsup_eq_one_of_subsequence` gives the upper bound from `sizeLaw_real_le_one` and the lower bound from the admissible subsequence. It builds `NeBot` from the subsequence and handles boundedness. It is not a vacuous limsup.
+- `tendsto_sizeLaw_maxDegree_strict_of_cutoffs` is a correct complement-and-squeeze argument. The strict slack `m/f(m) < n` gives `{maxDegree ≥ n} ⊆ strict event`, so the probability is at least `1 − 1/n`.
+
+**Construction correspondence**
+- `SparsePrefix.initial` has atoms 1/2, 1/8, 1/8 at 0, 1, 2, so ε=1/4 and δ=3/8, matching source lines 1365–1369. `extend` adds `δ/(2(n−1))`.
+- `extend_delta` proves δ halves, which is source (`eq:deltak`). `nextMass_le_half` preserves ε>0, using the budget `δ/ε ≤ n−1`, which is source item (i).
+- `exists_sparse_next_size` selects `n` after the O02 `q,N`. It enforces:
+  - the growth conditions
+  - `q^(n−1) < δ/(2n)`, which is source item (ii)
+  - `10/δ < f(⌈n/δ⌉)`, which is source item (iii)
+- `SparseStepData.ratio` holds for all `c ≤ ε` at the lattice points −1 and −n, with positive denominator. This is the uniform-in-`c` use that source line 1348 intends.
+- `sparseCeil_parameters` recovers `(δ−r)m=1`, `(δ−s)m=n`, `(r−s)m=n−1` and all the strict inequalities of Lemma `localLDP`.
+- `mass_sum`, `moment_sum`, `delta_eq`, `tendsto_mass_deficit`, `sparse_mass_limits_ennreal` and `unaryCompletion_map_critical` give the exact route to criticality. The mean equals the mass before completion, then the residual goes to index 1. This is the corrected invariant, not the printed "retained mean 1".
+- `restriction_weights` and `restricted_shifted_law` identify `filter {j ≤ n−1} (offspringLaw)` shifted by −1 with `unaryPerturbationLaw (stage k).vector _ residual.toNNReal`. This matches source lines 1417–1421 with the intended `c = 1 − Σp`.
+  - Atoms at `x ≤ cutoff_k` are `weights x`, plus the residual at 1.
+  - The gap indices carry no mass.
+  - The atom at `n` is excluded.
+  - Normalization is exact through `filter_eq_map_finiteWeightLaw`, with no assumption.
+- `residual_le_epsilon` holds because the infinite mass is at least the prefix mass, so `1 − Σ ≤ ε_k`.
+- `sparse_stage_maxDegree_bound` is the probability endgame:
+  - It follows source lines 1433–1437: `P/(m·μ_n·Q) ≤ a/b`, `b ≥ δ/2`, `a < δ/(2n)`, so the bound is below `1/n`.
+  - It is correct on the Nat bookkeeping. `m−(n−1)−2` has no truncation since `m>n`, and `iid_nat_sum_eq_shifted_integer_sum_mass` converts it to `(m−1, −n)`.
+  - The iid Nat→Int bridge is exact and covers empty products. The `Int` binder is now explicit.
+- `sparseTreeSize_strictMono` follows from `δ_k m_k < n_{k+1}+δ_k` and `n_{k+1} ≤ (δ_k/2)·m_{k+1}`. The `n_{k+1}` cutoffs are strictly increasing, so they tend to infinity.
+- `offspringLaw_admissible` gives every positive size admissible, via `admissible_comb` with 0 and 1 atoms.
+
+**The proof route corresponds to the source, not merely its types.** The recursion, the O02 ordering (q, N fixed before the next support and the final residual), the use of `1/n_k` per stage, and the `Δ<n_k` event all match.
+
+## Source and Lean issues
+
+No actionable defect affects the verdicts. Items for the record:
+
+1. **Source typos (already handled by the Lean route; do not need a theorem change).**
+   - Lines 1316/1418 mix indexing conventions: `N` versus `n_k−1`, and `μ_{i+1}` versus `k`. The Lean N=n−1 with atom `μ(N+1)=μ(n)` is the consistent reading.
+   - Line 1417 says "by definition of `n_{k−1}`", where Lean uses stage `k` → cutoff `k+1`.
+   - Line 1434 writes `n` for the sample count where `n_k^*` is meant.
+   - Lines 1391 and 1436 drop the index on `ε` and `δ`.
+   - Line 1346 and the tail reindexing issue are as already recorded.
+2. **Stale docstring, cosmetic.** `Optimality/UnaryPerturbation.lean:5–7` still says the large-deviation estimate is "a separate, as yet unproved obligation". O02 is now proved, so the comment should be updated.
+3. **Harmless generality.** The real division `n/f n` is unrestricted for small `n` where `f` may be ≤ 0. This does not matter, because the limsup depends only on the tail and the selected sizes have `f > 10/δ > 0` by `f_large`.
+4. **Reuse boundary.** I read only the statements of the O02 `local_deviation_ratio_with_positive_denominator` and the O03 `maxDegree_restricted_ratio_real`, and I did not re-review their proofs. Their hypotheses are discharged correctly at every call site.

@@ -1,0 +1,534 @@
+∀ {n : Nat} (d : Fin n → Nat),
+  @ValidDegree n d →
+    ∀ (w : @WordSpace n d)
+      (k :
+        Fin
+          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))),
+      ∃ v,
+        @Eq (Option (Fin n))
+          (@stepTarget n d
+            (@Subtype.val
+              (Fin
+                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                Fin n)
+              (fun w =>
+                ∀ (i : Fin n),
+                  @Eq Nat
+                    (@Finset.card
+                      (Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                      {k | @Eq (Fin n) (w k) i})
+                    (d i))
+              w)
+            k)
+          (@some (Fin n) v) : Prop
+∀ {n : Nat} (d : Fin n → Nat),
+  @ValidDegree n d →
+    ∀ (w : @WordSpace n d),
+      @ExistsUnique (@Compression.DegreeFiber n d) fun T =>
+        @Decodes n d w (@Subtype.val (LabeledTree n) (fun T => @Eq (Fin n → Nat) (@LabeledTree.degree n T) d) T) : Prop
+∀ {n : Nat} (d : Fin n → Nat),
+  @ValidDegree n d →
+    ∀ (w : @WordSpace n d) (T : LabeledTree n),
+      @Decodes n d w T →
+        ∃ e,
+          ∀
+            (k :
+              Fin
+                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))),
+            @Eq (Option (Fin n))
+              (@stepTarget n d
+                (@Subtype.val
+                  (Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                    Fin n)
+                  (fun w =>
+                    ∀ (i : Fin n),
+                      @Eq Nat
+                        (@Finset.card
+                          (Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                          {k | @Eq (Fin n) (w k) i})
+                        (d i))
+                  w)
+                k)
+              (@some (Fin n)
+                (@Subtype.val (Fin n) (fun v => @Ne (Fin n) v (@LabeledTree.root n T))
+                  (@DFunLike.coe
+                    (Equiv
+                      (Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                      (@Subtype (Fin n) fun v => @Ne (Fin n) v (@LabeledTree.root n T)))
+                    (Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                    (fun x => @Subtype (Fin n) fun v => @Ne (Fin n) v (@LabeledTree.root n T))
+                    (@EquivLike.toFunLike
+                      (Equiv
+                        (Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                        (@Subtype (Fin n) fun v => @Ne (Fin n) v (@LabeledTree.root n T)))
+                      (Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                      (@Subtype (Fin n) fun v => @Ne (Fin n) v (@LabeledTree.root n T))
+                      (@Equiv.instEquivLike
+                        (Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                        (@Subtype (Fin n) fun v => @Ne (Fin n) v (@LabeledTree.root n T))))
+                    e k))) : Prop
+∀ {n : Nat} (d : Fin n → Nat),
+  @ValidDegree n d →
+    @IsCompressed n d →
+      ∀ (w : @WordSpace n d)
+        (k :
+          Fin
+            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))),
+        Not
+            (@NextIsNew n
+              (@Subtype.val
+                (Fin
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                  Fin n)
+                (fun w =>
+                  ∀ (i : Fin n),
+                    @Eq Nat
+                      (@Finset.card
+                        (Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                        {k | @Eq (Fin n) (w k) i})
+                      (d i))
+                w)
+              k) →
+          ∃ v,
+            And
+              (@Eq (Option (Fin n))
+                (@stepTarget n d
+                  (@Subtype.val
+                    (Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                      Fin n)
+                    (fun w =>
+                      ∀ (i : Fin n),
+                        @Eq Nat
+                          (@Finset.card
+                            (Fin
+                              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                            {k | @Eq (Fin n) (w k) i})
+                          (d i))
+                    w)
+                  k)
+                (@some (Fin n) v))
+              (@Eq Nat (@Fin.val n v)
+                (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) (@Compression.positiveCount n d)
+                  (@repeatsThrough n
+                    (@Subtype.val
+                      (Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                        Fin n)
+                      (fun w =>
+                        ∀ (i : Fin n),
+                          @Eq Nat
+                            (@Finset.card
+                              (Fin
+                                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                              {k | @Eq (Fin n) (w k) i})
+                            (d i))
+                      w)
+                    k))) : Prop
+∀ {n : Nat} (d : Fin n → Nat),
+  @ValidDegree n d →
+    @LE.le Nat instLENat (@OfNat.ofNat Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) n →
+      @IsCompressed n d →
+        ∀ (w : @WordSpace n d) (T : LabeledTree n),
+          @Decodes n d w T →
+            ∀ (u v : Fin n),
+              Iff (And (@Ne (Fin n) u (@LabeledTree.root n T)) (@Eq (Fin n) (@LabeledTree.parent n T u) v))
+                (∃ i P,
+                  And
+                    (@Eq (Option (List (Fin n)))
+                      (@sourcePath? n d
+                        (@Subtype.val
+                          (Fin
+                              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                            Fin n)
+                          (fun w =>
+                            ∀ (i : Fin n),
+                              @Eq Nat
+                                (@Finset.card
+                                  (Fin
+                                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                                  {k | @Eq (Fin n) (w k) i})
+                                (d i))
+                          w)
+                        i)
+                      (@some (List (Fin n)) P))
+                    (@Membership.mem (Prod (Fin n) (Fin n)) (List (Prod (Fin n) (Fin n)))
+                      (@List.instMembership (Prod (Fin n) (Fin n))) (@List.zip (Fin n) (Fin n) P (@List.tail (Fin n) P))
+                      (@Prod.mk (Fin n) (Fin n) v u))) : Prop
+∀ {n : Nat} (d : Fin n → Nat),
+  @ValidDegree n d →
+    ∀ (w : @WordSpace n d) (T : LabeledTree n),
+      @Decodes n d w T →
+        ∀
+          (k j :
+            Fin
+              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))),
+          @Eq Nat
+              (@Fin.val
+                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                j)
+              (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat)
+                (@Fin.val
+                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                  k)
+                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+            Not
+                (@IsRepeat n
+                  (@Subtype.val
+                    (Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                      Fin n)
+                    (fun w =>
+                      ∀ (i : Fin n),
+                        @Eq Nat
+                          (@Finset.card
+                            (Fin
+                              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                            {k | @Eq (Fin n) (w k) i})
+                          (d i))
+                    w)
+                  j) →
+              And
+                (@Eq (Fin n)
+                  (@LabeledTree.parent n T
+                    (@Subtype.val
+                      (Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                        Fin n)
+                      (fun w =>
+                        ∀ (i : Fin n),
+                          @Eq Nat
+                            (@Finset.card
+                              (Fin
+                                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                              {k | @Eq (Fin n) (w k) i})
+                            (d i))
+                      w j))
+                  (@Subtype.val
+                    (Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                      Fin n)
+                    (fun w =>
+                      ∀ (i : Fin n),
+                        @Eq Nat
+                          (@Finset.card
+                            (Fin
+                              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                            {k | @Eq (Fin n) (w k) i})
+                          (d i))
+                    w k))
+                (@Ne (Fin n)
+                  (@Subtype.val
+                    (Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                      Fin n)
+                    (fun w =>
+                      ∀ (i : Fin n),
+                        @Eq Nat
+                          (@Finset.card
+                            (Fin
+                              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                            {k | @Eq (Fin n) (w k) i})
+                          (d i))
+                    w j)
+                  (@LabeledTree.root n T)) : Prop
+∀ {n : Nat} (d : Fin n → Nat),
+  @ValidDegree n d →
+    ∀ (w : @WordSpace n d) (T : LabeledTree n),
+      @Decodes n d w T →
+        ∀
+          (k :
+            Fin
+              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+          (L : Nat)
+          (hend :
+            @LT.lt Nat instLTNat
+              (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat)
+                (@Fin.val
+                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                  k)
+                L)
+              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))),
+          (∀
+              (j :
+                Fin
+                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))),
+              @LT.lt Nat instLTNat
+                  (@Fin.val
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                    k)
+                  (@Fin.val
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                    j) →
+                @LE.le Nat instLENat
+                    (@Fin.val
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      j)
+                    (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat)
+                      (@Fin.val
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                        k)
+                      L) →
+                  Not
+                    (@IsRepeat n
+                      (@Subtype.val
+                        (Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                          Fin n)
+                        (fun w =>
+                          ∀ (i : Fin n),
+                            @Eq Nat
+                              (@Finset.card
+                                (Fin
+                                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                                {k | @Eq (Fin n) (w k) i})
+                              (d i))
+                        w)
+                      j)) →
+            @Eq Nat
+              (@LabeledTree.depth n T
+                (@Subtype.val
+                  (Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                    Fin n)
+                  (fun w =>
+                    ∀ (i : Fin n),
+                      @Eq Nat
+                        (@Finset.card
+                          (Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                          {k | @Eq (Fin n) (w k) i})
+                        (d i))
+                  w
+                  (@Fin.mk
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                    (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat)
+                      (@Fin.val
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                        k)
+                      L)
+                    hend)))
+              (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat)
+                (@LabeledTree.depth n T
+                  (@Subtype.val
+                    (Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                      Fin n)
+                    (fun w =>
+                      ∀ (i : Fin n),
+                        @Eq Nat
+                          (@Finset.card
+                            (Fin
+                              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                            {k | @Eq (Fin n) (w k) i})
+                          (d i))
+                    w k))
+                L) : Prop
+∀ {n : Nat} (d : Fin n → Nat),
+  @ValidDegree n d →
+    ∀ (w : @WordSpace n d) (T : LabeledTree n),
+      @Decodes n d w T →
+        ∀
+          (k :
+            Fin
+              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+          (L : Nat),
+          @LT.lt Nat instLTNat
+              (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat)
+                (@Fin.val
+                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                  k)
+                L)
+              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+            (∀
+                (j :
+                  Fin
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))),
+                @LT.lt Nat instLTNat
+                    (@Fin.val
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      k)
+                    (@Fin.val
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      j) →
+                  @LE.le Nat instLENat
+                      (@Fin.val
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                        j)
+                      (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat)
+                        (@Fin.val
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                          k)
+                        L) →
+                    Not
+                      (@IsRepeat n
+                        (@Subtype.val
+                          (Fin
+                              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                            Fin n)
+                          (fun w =>
+                            ∀ (i : Fin n),
+                              @Eq Nat
+                                (@Finset.card
+                                  (Fin
+                                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                                  {k | @Eq (Fin n) (w k) i})
+                                (d i))
+                          w)
+                        j)) →
+              @LE.le Nat instLENat L (@LabeledTree.height n T) : Prop
+∀ {n : Nat} (d : Fin n → Nat),
+  @ValidDegree n d →
+    ∀ (w : @WordSpace n d) (T : LabeledTree n),
+      @Decodes n d w T →
+        ∀
+          (a b :
+            Fin
+              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))),
+          @LE.le
+              (Fin
+                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              (@instLEFin
+                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+              a b →
+            (∀
+                (j :
+                  Fin
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))),
+                @LT.lt Nat instLTNat
+                    (@Fin.val
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      a)
+                    (@Fin.val
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      j) →
+                  @LE.le Nat instLENat
+                      (@Fin.val
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                        j)
+                      (@Fin.val
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                        b) →
+                    Not
+                      (@IsRepeat n
+                        (@Subtype.val
+                          (Fin
+                              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                            Fin n)
+                          (fun w =>
+                            ∀ (i : Fin n),
+                              @Eq Nat
+                                (@Finset.card
+                                  (Fin
+                                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                                  {k | @Eq (Fin n) (w k) i})
+                                (d i))
+                          w)
+                        j)) →
+              Not
+                  (@NextIsNew n
+                    (@Subtype.val
+                      (Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                        Fin n)
+                      (fun w =>
+                        ∀ (i : Fin n),
+                          @Eq Nat
+                            (@Finset.card
+                              (Fin
+                                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                              {k | @Eq (Fin n) (w k) i})
+                            (d i))
+                      w)
+                    b) →
+                @LE.le Nat instLENat
+                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat)
+                    (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat)
+                      (@Fin.val
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                        b)
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                    (@Fin.val
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+                      a))
+                  (@LabeledTree.height n T) : Prop

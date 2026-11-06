@@ -1,0 +1,53 @@
+**Verdict: PASS for both targets as statements. This is an early target review only and does not claim any proof.**
+
+I read `verification/SparseRestrictionTarget.lean`, `sparse-restriction-target-output.txt`, `cauchy_revision.tex` 1335–1440, `SparsePrefix.lean`, `SparsePrefixVector.lean`, `UnaryPerturbation.lean` and `UnaryCompletion.lean`. I did not open `SparseConstruction.lean` or `SparseChain.lean` directly. The `SparseChain.mass`, `support` and `offspringLaw` definitions below come from the `#print` output at output.txt:39–54, and the `⋯` proof terms there are not visible. The output file shows no errors, but it does not show an exit code, so I can't confirm "exit 0" from it.
+
+## Target 1: restricted shifted law equals `unaryPerturbationLaw` at the residual (Lean 6–11): PASS
+
+**Index convention.**
+- Lean stage `k` has `cutoff = n_{k+2}` and weights `p_0..p_{k+2}`.
+- `SparseChain.support` sends `0, 1, 2` to themselves and `k+3` to `(stage (k+1)).cutoff` (output.txt:41–47).
+- `SparseChain.mass` gives `1/2, 1/8, 1/8` and then `nextMass` of the earlier stage at the next cutoff (output.txt:48–54).
+- That matches source 1365–1379.
+- The `.tex` source's `K = n_{k-1}` with filter `n_k - 1` (1417–1418) corresponds to Lean's stage `k` and cutoff of stage `k+1`.
+- For `k = 0`, `cutoff(stage 1) ≥ 3`, so the atoms `0, 1, 2` are retained, as the source requires.
+
+**Cutoff and strictness.**
+- The set `{j | j ≤ cutoff(stage (k+1)) - 1}` is `{0..n_k-1}`, which is the source's `μ^{\{0,…,n_k-1\}}` (1418).
+- It keeps exactly the support points strictly below the next cutoff, namely the atoms of stage `k`. It excludes the new atom at `cutoff(stage (k+1))`, which is correct.
+- Natural-number subtraction is safe because `cutoff ≥ 2` (`cutoff_ge_two`).
+- The source's "conditional on `X < n_k - 1`" (1418) refers to the shifted variable `X = ξ - 1`, so it equals `ξ ≤ n_k - 1`. The Lean set is consistent with this.
+
+**Normalization.**
+- `PMF.filter` normalizes by the restricted mass `1 - ε_k + c`.
+- The `unaryCompletion` atom at 1 is `ν 1 + (1 - Σν)` (UnaryCompletion.lean:19–20, 37–38), and `unaryWeights` adds `c` at `i = 1` (UnaryPerturbation.lean:18–20).
+- `finiteWeightLaw` normalizes by `Σν + c`. These agree with the source's `X^{(c)}` formula (1352).
+- Index 1 of `unaryCompletion` is mapped to offspring 1 because `support 1 = 1`.
+
+**Carriers and shift.**
+- `PMF ℕ` is mapped into `PMF ℤ` and then shifted by `j ↦ (j:ℤ) - 1`, so there is no truncated subtraction. Source index `k+1` corresponds to the Lean `Fin` index `i`, with `i = 1` corresponding to `X = 0`.
+- Elaboration inserted a monad lift: output.txt:2–4 shows `PMF.map (fun j:ℤ => j-1) (do a ← filter …; pure ↑a)`. This is semantically the intended `Nat.cast` followed by the shift, but proofs will have to unfold `bind` and `pure`.
+
+**Residual coercion.**
+- `(1 - ∑' ofReal (C.mass i)).toNNReal` uses the same ENNReal expression as the completion's residual.
+- `1 - x ≤ 1` always holds in ENNReal (truncated subtraction), so `toNNReal` is exact without extra hypotheses.
+- The ENNReal-to-NNReal transport needs only `tsub_le_self` and `≠ ⊤`. The `Σ ≤ 1` proof is not needed for finiteness, only for the later identity `↑c = 1 - Σ`.
+
+**Quantifier order.** `∀ C k hμ` is fine. The hypothesis `hμ` is true, because `0` is in the set and `μ 0 = 1/2`. The statement is therefore not vacuous.
+
+## Target 2: `c ≤ (C.stage k).epsilon` (Lean 12–13): PASS
+
+- `epsilon = 1 - sparseMass weights` (SparsePrefix.lean:56), and `c = 1 - Σ_all mass`.
+- The difference is `Σ_{i ≥ k+3} p_i ≥ 0`, so the inequality is true for every `k`.
+- The cast is NNReal to ℝ, `↑c`, which is exactly the hypothesis shape in `SparseStepData.ratio` (`↑c ≤ P.epsilon`, output.txt:59).
+- This supplies the `c ∈ [0, ε]` requirement of Lemma `lem:localLDP` (1350, 1355).
+
+## Actionable issues
+
+1. **The source does not state `c ≤ ε_{k-1}`.** Lines 1417–1422 apply the lemma with `c = 1 - Σ p_i`, but the lemma needs `c ∈ [0, ε]` (1350). Add one sentence such as `c = ε_{k-1} - Σ_{i>k+1} p_i ∈ [0, ε_{k-1}]`. Target 2 is the Lean counterpart.
+2. **Source typos at 1418.** `P(X^{<n_k-1}=k)=μ^{…}_{i+1}` mixes the indices `k` and `i`. Also 1434 uses an unspecified `n` where `n_k^*` is meant.
+3. **Lean comment is stale.** The comment at `SparseRestrictionTarget.lean:5` says "Source 1411–1422". The relevant lines are 1417–1422.
+4. **Optional stylistic change.** Write the first target as `PMF.map (fun j : ℕ => (j:ℤ) - 1) (filter …)` to avoid the `do`/`pure` lift in the statement.
+5. **Optional proof convenience.** Provide an internal lemma for `hμ`, with witness `0` and `μ 0 = 1/2`, so downstream uses need not carry it.
+
+I did not review the proofs, the O04 inventory or any manuscript edits.

@@ -1,0 +1,107 @@
+# Review of the survival/PGF completion
+
+I made no edits, ran no builds or agents, and sent nothing outside this review. I could not run the compiler, so I checked the mathematics of each proof by hand. I relied on `verification/build-output.txt` for compilation and `verification/axioms-output.txt` for axioms. I did not re-derive tactic-level details such as the `positivity` call at `SurvivalEstimate.lean:41`.
+
+## Verdicts
+
+| Item | Verdict |
+|---|---|
+| Exact reviewed critical-law estimate: `survival_ratio_bound` and `exists_survival_ratio_bound` | **PASS** |
+| Series, summability and recurrence | **PASS** |
+| Actual finite-tree height bridge | **PASS** |
+| Link to the manuscript's `ℓ_⋆`, scale functions, local-Cauchy interface and `H_μ` | **Not claimed, open** |
+
+I found no substantive issue.
+
+## 1. Critical-law estimate: PASS
+
+- **Statement.** `SurvivalEstimate.lean:16` takes `Law.IsCritical μ` and `μ 1 ≠ 1`. It holds for all `n : ℕ`, including 0. The constant is the explicit `2/(1−μ₀)²`, independent of `n`, and the `∃ C` form is in `exists_survival_ratio_bound`.
+- **Proof chain, hand-checked.** Write `q = Q_n`, `t = ell q`, `u = ell Q_{n+1}`.
+  - `q > 0` comes from `survival_pos`, and `0 < t ≤ μ₀ < 1` from `ell_pos`, `ell_le_zero_atom` and `zero_atom_lt_one`. So `1−t > 0`.
+  - `ell_cross_le` with `x = Q_{n+1}`, `y = Q_n` gives `Q_{n+1}·t ≤ q·u`.
+  - The recurrence `Q_{n+1} = q(1−t)` and `q > 0` then give `(1−t)t ≤ u`. Hence `u > 0`.
+  - So `t/u ≤ 1/(1−t)`, the ratio is at most `1/(1−t)²`, and `one_sub_inv_sq_le_linear` with `b = μ₀`, `z = t` gives `≤ 1 + (2/(1−μ₀)²)t`.
+- **Totalization.** Every denominator, `1−t` and `u`, is shown nonzero inside the proof. The Lean `x/0 = 0` convention is never used, and `n = 0` is covered by the same argument.
+- **Supporting lemmas.**
+  - `bernoulli_deficit_cross_le` is a valid induction. Writing `a = (1−y)^k ≤ b = (1−x)^k`, the step needs `xy·a ≤ xy·b`, which holds.
+  - `one_sub_inv_sq_le_linear` is correct. It uses `1/(1−z)² = 1 + (2z−z²)/(1−z)²`, drops `−z²`, and bounds the denominator below by `(1−b)²`.
+  - `zero_atom_lt_one` is correct: `μ₀ = 1` forces `Σ j·μ_j = 0`, contradicting criticality (`= 1`). It does not need non-unarity.
+
+## 2. Series, summability and recurrence: PASS
+
+- **Tail sum.** `tsum_tail_mass` gives `Σ_k μ([k+2,∞)) = μ₀`. It uses the double-sum interchange `Probability.excess_tail_sum` (`NatTailSum.lean`) and `critical_excess_identity`. The ENNReal-to-real step uses `ENNReal.tsum_toReal_eq`, with finiteness of every term supplied. `summable_tailCoefficient` follows from `Σ ≠ ∞`.
+- **Index check.** `tailCoefficient k = μ[k+2,∞)`, and `k+2 ≤ j ⟺ k < j−1`. This matches `weighted_excess_tail_sum` and `weighted_tailCoefficient_sum`.
+- **`power_eq_base_sub_prefix`.** I checked `j = 0, 1, 2` and the induction step.
+- **`pgf_eq_tail_powers`.** It gives `G(t) = t + (1−t)(μ₀ − Σ tail_k t^{k+1})` for `t ∈ [0,1]`.
+  - The summability of the base series, the atom-prefix series and the tail powers is each proved explicitly.
+  - The last uses `summable_atom_power_prefix`, which bounds the prefix by `(j−1)μ_j` (summable via `critical_excess_identity`).
+  - `pgf_eq_tsum` converts the ENNReal sum to a real series using `ofReal t` with `t ≥ 0`.
+- **`ell_eq_tail_series`.** This is the line-828 form `ell s = Σ tail_k (1−(1−s)^{k+1})` on `[0,1]`. I checked both endpoints: `s = 0` gives 0 = 0, and `s = 1` gives `μ₀`.
+- **`ell_cross_le`.** It is termwise from `bernoulli_deficit_cross_le`, with summability of both sides supplied. This replaces the printed derivative argument.
+- **Recurrence.** `survival_succ_pgf` and `survival_succ` hold for every PMF.
+  - `ofReal_one_sub_survival` rests on `probReal_compl_eq_one_sub` with `measurableSet_extinctBy`, and on `ofReal_toReal` for a finite measure. It is the correct real/ENNReal conversion.
+  - `Q_n = 0` is handled separately via `pgf 1 = 1`, and `Q_0 = 1` via `extinctBy_zero`.
+  - `bienaymeLaw_extinctBy_succ` is in the form `P(ext(n+1)) = offspringGF μ (P(ext n))`, which matches the rewrite used.
+- **Positivity.** `ell_pos` takes the first term `tail₀·s > 0` (`tailCoefficient_zero_pos` uses `exists_higher_atom_of_critical`) plus a nonnegative remainder. `survival_pos` is induction from `Q_0 = 1` using `Q_{n+1} = Q_n(1−ell Q_n)` and `ell ≤ μ₀ < 1`.
+
+## 3. Finite-tree height bridge: PASS
+
+- **Depth embedding.** `toLocallyFinite_mem_extinctBy_iff` (`SurvivalHeight.lean:23`) proves `t.toLocallyFinite ∈ extinctBy n ↔ t.height < n`.
+  - Forward direction: the root gives `0 < n` (needed by `Finset.sup_lt_iff`). Then `present_toLocallyFinite` and `positiveAddress = List.map succ`, which preserves length, transfer the bound.
+  - Backward direction: `exists_positiveAddress_of_present` writes any present address as a positive address `positiveAddress v`. Then `length_le_height` applies.
+  - `PlaneTree.height` is the sup of lengths over `vertices`, which includes `[]`, so a leaf has height 0. `n = 0` has both sides false.
+- **`bienaymeLaw_height_tail_eq_tsum_of_ae_finite`.** The step is `restrict_eq_self_of_ae_mem`, then `bienaymeLaw_restrict_finiteVertices`, then `Measure.sum_apply` and `dirac_apply'` on the measurable set `(extinctBy n)ᶜ`.
+  - A tree lies in that set iff `¬ height < n`, that is `n ≤ height`. The set membership matches the statement.
+  - The singleton weights convert from `fun d => μ.toMeasure {d}` to the PMF coercion via `PMF.toMeasure_apply_singleton`.
+- **`survival_eq_tsum_height_of_critical`.** This is the hypothesis chain `IsCritical → ∫⁻ k ≤ 1` via `lintegral_countable'`, and `μ 1 ≠ 1 → μ.toMeasure {1} ≠ 1`. These feed `ae_finiteVertices_bienaymeLaw`.
+  - `ENNReal.tsum_toReal_eq` needs every weight to be finite. That is shown from `measure_ne_top` of the atom, via `bienaymeLaw_toLocallyFinite`.
+  - The result is `survival μ n = Σ' t : PlaneTree, if n ≤ height then (weight μ t).toReal else 0`. This is the actual unconditioned weight, with no size conditioning or auxiliary law.
+- **Minor.** The theorem exports no `Summable` fact for this real series. It is not needed here and is derivable, because the ENNReal sum is at most 1. A later consumer of the real series must supply that fact.
+
+## Source arguments checked
+
+- `tex:733–737`: `Q_n = P(H ≥ n)` for the unconditioned tree. I checked it against `survival` using `Q_0 = 1` and `Q_1 = 1−μ₀`.
+- `tex:804–815`: the `ℓ` series, the identity `G = s + (1−s)ℓ(1−s)`, `ℓ(1) < 1`, and `Q_{n+1} = Q_n(1−ℓ(Q_n))`.
+- `tex:819–838`: the `lem:1` statement and proof.
+
+## Departures from the printed argument
+
+- **Replaced step.** The printed strict derivative bound `ℓ'/ℓ < 1/s`, with integration and the `exp(t/(1−t))` majorant, is replaced by the cross inequality and the `1/(1−t)²` bound. The printed route stays unverified, as you said. Lean's constant is explicit, the printed one only "for certain constants".
+- **Hypotheses.** The source lemma has no explicit hypotheses. Lean states `IsCritical` and `μ 1 ≠ 1` explicitly. The unary case is meaningless in the source, so this is acceptable. The `n ≥ 0` range is stronger than the source's `n ≥ 1`.
+- **Not formalized as standalone statements.** These printed claims have no separate theorem:
+  - `ℓ` increasing, and `x·ℓ(x)` increasing;
+  - `lim_{s↓0} ℓ(s) = 0` (only the value `ell_zero` at 0 is proved);
+  - the printed `(ell)` form `μ₀ − Σ_{k≥1} μ([k+1,∞))(1−s)^k` in `ℓ` coordinates. It appears only in `G` coordinates in `pgf_eq_tail_powers` and as an internal step in `ell_eq_tail_series`.
+
+  None is used by the helper.
+
+## Evidence read
+
+- **Source and prior review:** `cauchy_revision.tex` 725–844 in full, and `docs/source-reviews/survival-early-review.txt` in full.
+- **Lean, in full:**
+  - `Cauchy/`: all eight files.
+  - `Probability/`: `NatTailSum`, `PowerPrefix`, `BernoulliDeficit`.
+- **Evidence files, in full:** `verification/SurvivalEvidence.lean`, `docs/source-reviews/survival-completion-types-output.txt` and `verification/build-output.txt`.
+  - `build-output.txt` is two lines and shows "Build completed successfully (4195 jobs)".
+  - The elaborated types match the sources, including `Law.IsCritical` being the `CriticalSupport` definition.
+- **Axioms output:** targeted grep only. Lines 473–483 list `Cauchy.*` theorems depending only on `propext, Classical.choice, Quot.sound`. Matches for `sorryAx` and `native_decide` were zero.
+- **Hole check:** grep of the Cauchy and Probability files found no `sorry`, `native_decide`, `bv_decide`, `axiom`, `unsafe` or `set_option`.
+- **Root imports:** `CriticalTrees.lean` imports `SurvivalEstimate` and `SurvivalHeight`, which pull in the rest.
+- **Other Lean (statement-level only, via grep):** `extinctBy`, `Present`, `bienaymeLaw_extinctBy_succ`, `measurableSet_extinctBy`, `ae_finiteVertices_bienaymeLaw`, `bienaymeLaw_restrict_finiteVertices`, `bienaymeLaw_toLocallyFinite`, `positiveAddress`, `present_toLocallyFinite`, `exists_positiveAddress_of_present`, `height`, `length_le_height`, `critical_excess_identity`, `exists_higher_atom_of_critical`.
+
+## Not re-read
+
+- I did not re-read the proofs of the prior-reviewed foundational law machinery. This covers `bienaymeLaw_finiteVertices_eq_one` and the atom decomposition, the extinction recursion proof, `critical_excess_identity`, and the `PlaneTree` vertex and height infrastructure. I used their statements and the earlier review's PASS.
+- I did not build, so compilation rests on the build output you supplied.
+
+## Remaining gaps
+
+The helper is a critical-law result and does not close any of these:
+
+- the equality `ell(s) = ℓ_⋆(1/s)`;
+- the `H_μ` and local-Cauchy interface, and non-unary criticality from the Cauchy domain;
+- `V_⋆`, Karamata and scale functions, and the inverse integral estimates;
+- the `lem:cvproba` limits and the Cauchy stable limit;
+- the KR19 TV/J1/depth results and the final Cauchy theorems.
+
+I would keep the named-paper count at 12/23.

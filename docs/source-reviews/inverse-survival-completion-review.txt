@@ -1,0 +1,90 @@
+I'm finishing the review now. I've read the source, both prior reviews, all the changed Lean files and the evidence files. I made no edits and ran no builds, agents or models.
+
+# Completion review: inverse survival scale, `lem:2` (corrected) and `lem:3`
+
+| Item | Verdict |
+|---|---|
+| Inverse bridge (range, both `invFun` identities, antitone, continuous, `F→0`, substitution identity) | **PASS** |
+| `lem:2` corrected (`Cauchy.inverse_survival_bounds`, n ≥ 1, `∃C>0` uniform in n) | **PASS** |
+| `lem:3` (`Cauchy.inverse_log_div_tendsto_zero`) | **PASS** |
+
+I found no mathematical or statement-level defect. I found two documentation and evidence-status issues, listed below.
+
+## Source proof checked
+
+I checked `cauchy_revision.tex` lines 840–882 against the Lean proofs.
+
+**Statements and boundaries**
+- `Cauchy.inverse_survival_bounds` has the quantifier order `∃ C, 0<C ∧ ∀ n ≥ 1, n < V(Q_n) ∧ V(Q_n) < n − C·log F(n)`. This matches the elaborated type in `docs/source-reviews/inverse-survival-completion-types-output.txt`.
+- The original strict claim at `n = 0` is false: `0 < 0` fails on both sides. The Lean statement correctly excludes it, which is consistent with R6.
+- `survivalScale μ (survival μ n)` is `V⋆(Q_n)` on the actual critical law.
+- On `(0,1]` the definition adds `V⋆(1)=0`. The source defines `V⋆` on `(0,1)`, and `n ≥ 1` keeps every use in the source domain.
+
+**Inverse choice and characterization** (`InverseDefinitions`, `InverseScale`, `InverseContinuity`)
+- The inverse is `invFun` on `Ioc 0 1`, with no inverse property assumed.
+- Range: take `s = exp(−μ₀y)`. Then `V(s) ≥ −log s/μ₀ = y`, using `ell ≤ μ₀`, which `survivalScale_log_lower` proves. The IVT on `[s,1]` (`intermediate_value_Icc'`) gives `V(x) = y`. This needs `μ₀ > 0`, taken from `ell_pos` at 1.
+- `survivalScale_inverse` (for y ≥ 0) and `inverse_survivalScale` (for `s ∈ Ioc 0 1`) are both proved. The first uses `invFun_eq` with the existence proof. The second uses injectivity from `strictAntiOn` and `leftInverse_invFun`.
+- Strictness: `strictAntiOn_integral_to_one` uses `integral_pos` on a continuous positive integrand with a witness point.
+- `survivalScaleOrderIso` is an actual order isomorphism `(Ioc 0 1)ᵒᵈ ≃o Ici 0`. It gives continuity of the actual inverse on `Ici 0`, including at 0.
+- `F → 0` is proved via the antitone inverse and `V(s)` for `s = min(b/2, 1)`.
+
+**`lem:2` proof chain**
+- `generationIntegral_bounds` gives strict endpoint rectangles. The lower rectangle is exactly `(q−p)/(q·t) = 1`. The upper one is `(1/(1−t))·(t/u)`, which is the printed line 861 term. The strictness witnesses are at the endpoints.
+- Telescoping uses `integral_add_adjacent_intervals` with actual integrability. The strict lower bound comes from the induction step at `k+1`.
+- The sum bound comes from `survival_ratio_bound`, constant `C₀ = 2/(1−μ₀)²`, and this is the previously reviewed C06 PASS. It uses the same induction.
+- `Q_i ≤ F(i)` is proved for all `i ≥ 0`: `i = 0` by `V(1)=0`, and `i ≥ 1` from `i < V(Q_i)` and antitonicity of `F`. This is the weak inequality, which avoids the printed `Q_i < F(i)` that fails at `i = 0`.
+- The endpoint sum is `Σ_{i<n} h(i) ≤ h(0) + ∫₀ⁿ h`, with `h = ell∘F`, `h(0) = ell 1 = μ₀`, and `h(n) ≥ 0`. I checked both directions of the Mathlib comparison: `sum_le_integral` is the right-endpoint sum and `integral_le_sum` is the left-endpoint sum, and they are used consistently. The shift identity in `antitone_sum_range_le_integral_endpoint` is correct, including `n = 0`.
+- Substitution (`integral_ell_inverse_to_scale`) applies `integral_comp_mul_deriv''` on `[s,1]`. The derivative hypotheses sit on `Ioo (min s 1) (max s 1) ⊆ Ioo 0 1`, as `HasDerivWithinAt` on `Ioi x`. Continuity of `V` and `V'` is taken on `Ioc 0 1`. `H` is continuous on the image of `V`, which lies in `Ici 0`. No `ell` value outside `[0,1]` is used. The integrand is `H(V x)·(−1/(x·ell x)) = −1/x` on `Ioc 0 1` by the inverse identity, which gives `∫₀^{V s} H = −log s`. The `y`-version follows by `V(F y) = y`.
+- Constant absorption: `a = −log F(1) > 0` because `F(1) < 1 = F(0)` by strict antitonicity and `F(1) > 0`. For `n ≥ 1`, `F(n) ≤ F(1)` gives `b ≤ (b/a)(−log F(n))`. Then `C = C₀(1 + b/a)` is positive and independent of `n`, and the order `∃C ∀n≥1` is correct. Strictness comes from the strict telescoped inequality.
+
+**`lem:3` proof chain**
+- `H(n) → 0` because `F → 0` and `ell` is continuous at 0 within `[0,1]` with `ell 0 = 0`.
+- `H ≥ 0` and `H` is antitone on `Ici 0`. These come from `ell_nonneg`, `monotoneOn_ell` and antitonicity of `F`.
+- So `0 ≤ (1/n)∫₀ⁿH ≤ (1/n)Σ_{i<n}H(i) → 0`. The last step is `Tendsto.cesaro` and a squeeze. By the substitution identity, `log F(n)/n = −(1/n)∫₀ⁿH`, so the limit is 0. The `n = 0` division convention is harmless at `atTop`.
+- The hypotheses are all critical non-unary laws, with no Cauchy or slow-variation premise. The stronger domain is true.
+
+## Departures from the printed proof
+
+- `lem:2` uses `n ≥ 1`. The printed claim at `n = 0` is false, and R6 is retained.
+- The step bound is `survival_ratio_bound` (cross inequality plus the `1/(1−t)²` bound). It replaces the printed derivative and exponential route, which stays unverified.
+- The endpoint term is retained and absorbed into `C`. The printed line 866 has the sum comparison reversed and uses `Q_i < F(i)`, which fails at `i = 0`.
+- Lean uses the actual substitution with interior derivatives. The printed `V⋆' = −1/(uℓ(u))` is not applied up to the endpoint.
+- `lem:3` uses a checked Cesàro argument instead of the printed ε-split with an unspecified constant `C`. The claim is the same.
+- The domain is stronger than the paper's (any critical non-unary law), as the task states.
+
+## Retained gaps (no claim made)
+
+- Local-Cauchy `H_μ` and local-Cauchy implies non-unary.
+- `ell(s) = ℓ⋆(1/s)` and the `ℓ⋆`/`V` relations, `V⋆(y) = V(1/y)`.
+- Karamata and the scale functions.
+- Arbitrary admissible quantiles.
+- The stable limit, KR19 and the final Cauchy theorems.
+- The printed derivative route and the `lem:cvproba` rapid-variation steps.
+
+`lem:2` and `lem:3` are exact-interface helpers, not counted Cauchy main results. I would keep the named count at **12/23**, pending the bridges above. No publication, preflight or Comparator claim.
+
+## Issues found
+
+1. **Stale status text.** `HANDOVER.md` lines 88–98, `ROADMAP.md` 39–45 and `FORMALIZATION_REPORT.md` 1315–1332 say:
+   - the early review is "running, no PASS";
+   - `ResidualRegularity`, `InverseDefinitions` and `PositiveIntegralScale` are "unintegrated" with gates pending;
+   - the claim is 4195 jobs and 371 closures.
+
+   Current files differ:
+   - `CriticalTrees.lean` imports `InverseBounds` and `InverseLogLimit`.
+   - `verification/build-output.txt` shows 4210 jobs.
+   - `verification/axioms-output.txt` has 389 closures.
+
+   I only grepped these docs, so I can't say whether other sections were already updated. They should be updated to say that the early review passed, the modules are integrated, and the count is 4210 jobs and 389 closures. The named count stays 12/23.
+2. **Evidence-file status unconfirmed.** `verification/InverseSurvivalEvidence.lean` has no holes (the only `set_option` is `pp.funBinderTypes`). Its examples match the elaborated types. Nothing I read shows it was elaborated in this build: `build-output.txt` is a two-line library build, and the types-output file only shows the `#check`/`#print` results. Please confirm it was run, or record that it wasn't.
+
+## Evidence actually read
+
+- **Source:** `cauchy_revision.tex` lines 830–890.
+- **Reviews:** both prior review texts in full.
+- **Lean, in full:** `InverseBounds`, `InverseLogLimit`, `InverseDefinitions`, `InverseIntegral`, `GenerationIntegral`, `IntegralScale`, `InverseScale`, `InverseContinuity`, `ScaleDerivative`, `SurvivalLimit`, `ResidualRegularity`, `Probability/AntitoneSumIntegral` and `Probability/PositiveIntegralScale`.
+- **Evidence files, in full:** `InverseSurvivalEvidence.lean`, `inverse-survival-completion-types-output.txt` and `build-output.txt`. `build-output.txt` says "Build completed successfully (4210 jobs)".
+- **Axioms output:** counts (389 closures; 329 standard-axiom lines counted) plus targeted lines. The new exports and the inverse theorems each depend only on `propext, Classical.choice, Quot.sound`, with no `sorryAx` or `ofReduceBool` matches in the targeted grep. I did not check the 60 non-matching lines individually.
+- **Hole scan:** the `CriticalTrees` tree has no `sorry`, `native_decide`, `bv_decide`, `axiom`, `unsafe` or `set_option`. The only hit was the word "permutation" in a comment in `ExchangeableVectors.lean`.
+- **Statement-level only:** `survival_ratio_bound`, `ell_*` and `survival_*` via grep. I took the C06 review's PASS for `ResidualBounds`, `SurvivalEstimate` and the tree bridge.
+- **Not read:** the other changed-closure files' proof bodies beyond those listed, and the Mathlib lemma statements. Those were checked from memory of their signatures, and compilation is taken from the build output.

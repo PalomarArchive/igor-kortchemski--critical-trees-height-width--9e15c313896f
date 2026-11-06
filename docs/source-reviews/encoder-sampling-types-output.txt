@@ -1,0 +1,41 @@
+CriticalTrees.FoataFuchs.encoderPath?_source_suffix {n : ℕ} (T : CriticalTrees.LabeledTree n) (_hn : 2 ≤ n) (i : ℕ)
+  (leaf : Fin n) (hleaf : (CriticalTrees.Compression.zeroLabels T.degree)[i]? = some leaf) :
+  ∃ a Q R,
+    CriticalTrees.FoataFuchs.encoderPath? T i = some (a :: Q) ∧
+      a ∈ CriticalTrees.FoataFuchs.encoderSeenBefore T i ∧
+        (∀ v ∈ Q, v ∉ CriticalTrees.FoataFuchs.encoderSeenBefore T i) ∧
+          (a :: Q).getLast? = some leaf ∧ CriticalTrees.FoataFuchs.rootPath T leaf = R ++ a :: Q
+CriticalTrees.FoataFuchs.length_encodeList {n : ℕ} (T : CriticalTrees.LabeledTree n) :
+  (CriticalTrees.FoataFuchs.encodeList T).length = n - 1
+CriticalTrees.FoataFuchs.count_encodeList {n : ℕ} (T : CriticalTrees.LabeledTree n) (v : Fin n) :
+  List.count v (CriticalTrees.FoataFuchs.encodeList T) = T.degree v
+CriticalTrees.FoataFuchs.existsUnique_encodes {n : ℕ} (d : Fin n → ℕ) (_hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (T : CriticalTrees.Compression.DegreeFiber d) : ∃! w, CriticalTrees.FoataFuchs.Encodes T w
+CriticalTrees.FoataFuchs.encoderWordPrefix_support {n : ℕ} (T : CriticalTrees.LabeledTree n) (hn : 2 ≤ n) (i : ℕ)
+  (hi : 0 < i) (hib : i ≤ (CriticalTrees.Compression.zeroLabels T.degree).length) (u : Fin n) :
+  u ∈ CriticalTrees.FoataFuchs.encoderWordPrefix T i ↔
+    u ∈ CriticalTrees.FoataFuchs.encoderSeenBefore T i ∧ T.degree u ≠ 0
+CriticalTrees.FoataFuchs.encode_repeat_at_boundary {n : ℕ} {d : Fin n → ℕ} (T : CriticalTrees.Compression.DegreeFiber d)
+  (hn : 2 ≤ n) (i : ℕ) (hi : 0 < i) (hib : i ≤ (CriticalTrees.Compression.zeroLabels (↑T).degree).length)
+  (k : Fin (n - 1)) (hk : ↑k = (CriticalTrees.FoataFuchs.encoderWordPrefix (↑T) i).length) :
+  CriticalTrees.FoataFuchs.IsRepeat (↑(CriticalTrees.FoataFuchs.encode T)) k ↔
+    ↑(CriticalTrees.FoataFuchs.encode T) k ∈ CriticalTrees.FoataFuchs.encoderSeenBefore (↑T) i
+CriticalTrees.FoataFuchs.cond_uniformWordLaw_coordinate {n : ℕ} (d : Fin n → ℕ)
+  (_hd : CriticalTrees.FoataFuchs.ValidDegree d) (p : List (Fin n)) (k : Fin (n - 1)) (hk : ↑k = p.length)
+  (hp : 0 < (CriticalTrees.FoataFuchs.uniformWordLaw d) (CriticalTrees.FoataFuchs.prefixEvent d p)) (i : Fin n) :
+  (CriticalTrees.FoataFuchs.uniformWordLaw d)[{w | ↑w k = i} | CriticalTrees.FoataFuchs.prefixEvent d p] =
+    ↑(d i - List.count i p) / ↑(n - 1 - p.length)
+CriticalTrees.FoataFuchs.cond_uniformWordLaw_good {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (K : ℕ) (p : List (Fin n)) (k : Fin (n - 1)) (hk : ↑k = p.length)
+  (hp : 0 < (CriticalTrees.FoataFuchs.uniformWordLaw d) (CriticalTrees.FoataFuchs.prefixEvent d p)) :
+  (CriticalTrees.FoataFuchs.uniformWordLaw d)[{w | CriticalTrees.FoataFuchs.GoodPosition d K w k} |
+      CriticalTrees.FoataFuchs.prefixEvent d p] =
+    ↑(∑ i ∈ CriticalTrees.FoataFuchs.goodLabels d K p, d i) / ↑(n - 1 - p.length)
+CriticalTrees.FoataFuchs.cond_uniformWordLaw_good_lower_bound {n : ℕ} (d : Fin n → ℕ)
+  (hd : CriticalTrees.FoataFuchs.ValidDegree d) (K : ℕ) (β δ : ℝ) (hβ : 0 ≤ β) (hδ : 0 ≤ δ) (hδ1 : δ < 1)
+  (hmass : (∑ i, if K < d i then ↑(d i) else 0) ≤ β * ↑n) (p : List (Fin n)) (k : Fin (n - 1)) (hk : ↑k = p.length)
+  (hprefix : ↑↑k + 1 ≤ δ * ↑n)
+  (hp : 0 < (CriticalTrees.FoataFuchs.uniformWordLaw d) (CriticalTrees.FoataFuchs.prefixEvent d p)) :
+  1 - β / (1 - δ) - δ * ↑K / (1 - δ) ≤
+    (CriticalTrees.FoataFuchs.uniformWordLaw d)[{w | CriticalTrees.FoataFuchs.GoodPosition d K w k} |
+        CriticalTrees.FoataFuchs.prefixEvent d p].toReal

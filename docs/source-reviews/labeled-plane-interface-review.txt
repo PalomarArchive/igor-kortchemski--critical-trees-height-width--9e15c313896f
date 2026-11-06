@@ -1,0 +1,186 @@
+INDEPENDENT EARLY U05 A2 LABELLED PLANE/FORGET-ORDER REVIEW
+Reviewer: /root/tree_interface_review
+Date: 1 November 2026
+Source: cauchy_revision.tex, arXiv:2311.06163v2, lines1165–1179, particularly
+the random-bijective-labelling and forget-plane procedure in prop:planetrees.
+Project AGENTS.md and lean-statement-audit applied. No library edits or builds;
+this review owns only this record. No conditional-uniformity/fiber-count pass.
+
+VERDICT
+PASS at mathematical source-statement fidelity level for the proposed
+LabeledPlaneTree carrier and the two exact A2 target propositions in
+verification/LabeledPlaneInterface.lean. The first target determines a unique
+actual LabeledTree with the required root/parent/depth/degree/height identities;
+the second identifies vertexDegree with the actual fringe's root degree.
+The independent earlier labelled-parent-carrier review is reused. Coordinator
+elaboration evidence for this new A2 probe is bound in the addendum below;
+no proof-completion claim is inferred from the target #checks.
+
+IDENTITIES (SHA256)
+  cauchy_revision.tex: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+  verification/LabeledPlaneInterface.lean: 0efbadc54d5bd71d6f090ca0b0236fec637f93f55d6926853999117de73716d9
+  CriticalTrees/Tree/VertexParent.lean: 5939e26461a17ce35b65f40bab22877b58e4e161669b835c08a746b16fd86609
+  CriticalTrees/Tree/Labeled.lean: f6da562725f4042d8bbe8ac5472987aaf02ab11d693626733ea7c3e382ef0164
+  CriticalTrees/Tree/Geometry.lean: 3ab93836e682805380f25c7862dd3b69b21a94448f131232f906225f97f9464e
+
+SOURCE MEANING
+The source samples a genuine plane tree of size n, bijectively labels its n
+individual vertices by[n], and forgets sibling order while preserving all
+labelled parent/child edges and the labelled root. A new nonplane rooted tree
+is produced; its degree is the number of children at each labelled vertex.
+The degree-conditioned uniformity assertion requires a further law/counting
+argument. It is not a definition of forgetting plane order.
+
+ACTUAL PLANE VERTEX AND PARENT DEPENDENCY
+Tree/VertexParent.lean was read in full. Vertex t is the subtype of addresses
+belonging to the actual occurrence list t.vertices, not a subtype of distinct
+fringe-tree values. Earlier nodup_vertices and length_vertices semantics are
+reused: distinct equal-shaped child occurrences retain distinct addresses.
+vertexEquiv and vertexEquivOfSize identify these occurrences with Fin t.size
+or Fin n under the actual size equality. card_vertex is the actual vertex
+count. labelingEquivPerm identifies all bijective occurrence labellings with
+permutations of Fin n, and card_labelings proves their number is exactly n!.
+Thus a uniform permutation can later implement uniform vertex labelling;
+no automorphism quotient or collapse of repeated subtrees has been inserted.
+
+rootVertex is the empty address. vertexParent deletes the final address entry,
+and dropLast_mem_vertices proves it remains an actual vertex. The root is
+fixed by this parent map. iterate_vertexParent_length gives truncated length
+decrease; iterate_vertexParent_eq_root_iff proves the exact hit criterion
+  parent^[k] u=root iff length(u)<=k.
+Consequently the first root-hitting time is precisely the address depth, not
+merely bounded by that depth. These are the correct genuine plane-tree edges
+needed by the A2 target. Coordinator reports this module compiled successfully;
+this reviewer ran no Lean command or axiom gate.
+
+PROPOSED CARRIER
+LabeledPlaneTree n packages an actual PlaneTree, its proved size equality n,
+and a bijection tree.Vertex≃Fin n. This exactly records a distinct label for
+each vertex occurrence. No desirable forgetting or uniformity conclusion is
+assumed as a field. It is empty at n=0 because plane trees have positive size.
+At n=1 it labels the genuine singleton; the unique forgotten tree has degree0
+and height0. Fin n labels0,...,n-1 use the earlier reviewed shift from source[n].
+
+PROPOSED UNIQUE-FORGETTING TARGET
+For each labelled plane tree p, the target asserts existence and uniqueness of
+T:LabeledTree n satisfying all of:
+- T.root is the actual empty-address root's label.
+- For every actual vertex v, T.parent(label v)=label(vertexParent v).
+  Because label is surjective this specifies EVERY parent coordinate,
+  including the artificial root self-parent. It cannot omit a hidden edge.
+- T.depth(label v)=length(v.address), exactly preserving actual root distance.
+- T.degree(label v)=p.tree.vertexDegree v, preserving the actual offspring count
+  at each labelled vertex. The unique root self-parent is excluded by the
+  LabeledTree degree definition, so it is not counted as an offspring.
+- T.height=p.tree.height, preserving the actual maximum root distance.
+
+Root and all parent coordinates alone make T unique by LabeledTree.ext.
+Existence is supplied by conjugating the actual vertexParent through label;
+the already proved plane-vertex reachability supplies the required field.
+The parent-iterate conjugacy and exact hit criterion above give depth equality;
+the bijection of immediate-child address fibers gives degree equality;
+surjectivity of the labelling and maximum-of-depth definitions give height.
+These are genuine finite semantic proof obligations in the target, not extra
+premises assuming that the eventual forget-order map already behaves correctly.
+
+vertexDegree uses fringe? at a valid vertex, followed by rootDegree. Its
+getD0 fallback is harmless here because the Vertex membership characterization
+ensures fringe? is some actual fringe tree. The second target explicitly
+identifies the value as that fringe's actual root degree. The first target's
+child-fiber identity remains necessary; definitional evaluation of getD alone
+does not supply degree preservation.
+
+CHECKPOINT BOUNDARIES AND NEXT REQUIREMENTS
+This A2 target faithfully specifies forgetting order. No plane order is kept
+in the target LabeledTree. A future law must still draw genuine uniform
+bijective labellings, implement the actual pushforward under the proved map,
+and prove the child-order fiber characterization/count product_v degree(v)!,
+or an equivalent correct counting identity. Conditional uniformity on a degree
+fiber needs a positive conditioning event; null-measure totalization does not
+equal a nonzero uniform law on a nonempty fiber. The labelled degree VECTOR
+law is a separate exchangeability/counting obligation; the existing degree
+MULTISET law alone is not that vector law.
+
+For substantial use in sibling-order equivalences or fiber reconstruction,
+prove that the map ignores exactly sibling order with matching vertex-label
+transport. The root/parent identities already characterize what that means,
+but an operational child-order/fiber equivalence is not proved by this probe.
+No prop:planetrees uniform law, Foata–Fuchs inverse, fixed-degree enumeration,
+height sampling estimate or whole-paper coverage is certified here.
+
+EVIDENCE STATUS
+Early mathematical statement PASS. Await the coordinator's exact A2 probe
+elaboration. Later implementation still needs its own current build/axiom and
+proof-correspondence review; the imported carrier's successful #checks are
+not proofs of the new targets.
+
+EXACT A2 ELABORATION ADDENDUM
+The coordinator reports `lake env lean verification/LabeledPlaneInterface.lean`
+exited0 with no warnings, after the imported Tree.Labeled module compiled778
+jobs with no warnings. This reviewer reread the exact probe after that report:
+its definitions and both target propositions are unchanged; its SHA256 remains
+  0efbadc54d5bd71d6f090ca0b0236fec637f93f55d6926853999117de73716d9.
+The imported actual Tree/Labeled.lean proof file now has SHA256
+  709af93c72f37e853da2aa3f5711923d63c8498fb6faa8b6d347e722d7774e04;
+the change since the initially inspected file is a tactic correction in the
+degree-relabel proof, not a semantic change to the carrier or any declaration.
+VertexParent.lean retains the reviewed hash above. The source-facing A2 exact
+elaborated-statement checkpoint therefore PASSES. Implementation in the later
+Tree/LabeledPlane.lean module is separate and is not being certified here.
+
+ACTUAL A2 IMPLEMENTATION MATHEMATICAL CORRESPONDENCE ADDENDUM
+After the coordinator reported Tree.LabeledPlane compiled3157jobs cleanly,
+this reviewer read the entire actual implementation. Its SHA256 is
+  b4672aeb5b5db76ef272a2978eddf974dac9fb9c61e490ca6d3275c431e952c8.
+Scoped source/proof correspondence PASSES for the implemented A2 result and
+its child-address helpers. The definitions and exists_unique_forget exact
+conclusion agree with the early reviewed probe. Specific proof checks:
+- childVertex appends an actual bounded child index to the vertex address.
+  The valid fringe/root-degree characterization proves membership. The map
+  is injective; every genuine nonroot vertex with parent v is v's address
+  followed by its unique last index. Thus childAddressEquiv is an actual
+  bijection onto the complete parent fiber, not an assumed degree count.
+- forget transports actual address parent through the labelling. Root
+  fixedness and reachability follow from genuine vertexParent and its iterate
+  conjugacy. The output carries no child-order field.
+- forget_iterate_eq_root_iff proves the exact hitting-index condition;
+  forget_depth compares the real first-hit minimum in both directions to
+  address length. It does not substitute an arbitrary reachability witness.
+- forgetChildEquiv bijects exactly the root-excluding genuine parent fibers.
+  Composing it with childAddressEquiv and taking actual finite cardinalities
+  proves forget_degree. The root self-parent is therefore not counted, and
+  repeated equal-shaped child occurrences remain distinct child indices.
+- forget_height ranges over every actual address and every label via the
+  labelling's surjectivity, proving both maximum inequalities. No external
+  desired geometry identification was supplied as an assumption.
+- forget_unique uses root and ALL parent coordinates. Since labelling is
+  surjective it proves actual LabeledTree extensional equality; the final
+  exists_unique_forget packages all five source-facing identifications.
+- n=0 is explicitly empty. Singleton parent/depth/degree/height behavior
+  follows from the actual carrier and the preserved geometry, with no default
+  root or nonempty-word assumption.
+The earlier75-export integrated gate did NOT yet include this new A2 module's
+exports. Fresh A2 axiom/integration evidence remains required before a scoped
+mechanical proof-completion verdict. No fiber cardinality, induced labelled
+probability law, degree-conditioned uniformity or Foata–Fuchs proof follows
+from this deterministic A2 mathematical correspondence pass.
+
+COMPLETED CURRENT A2 MECHANICAL GATE
+Coordinator reports default `lake build` passed3450jobs with no warnings,
+then verification/Axioms.lean exited0. This reviewer independently parsed the
+actual current saved output:86 selected exports, every listed axiom contained
+in{propext,Classical.choice,Quot.sound}, with no errors. Actual A2 entries are
+  CriticalTrees.LabeledPlaneTree.exists_unique_forget
+  CriticalTrees.LabeledPlaneTree.forget_depth
+  CriticalTrees.LabeledPlaneTree.forget_degree
+  CriticalTrees.LabeledPlaneTree.forget_height.
+The reviewed Tree/LabeledPlane.lean SHA256 remains
+b4672aeb5b5db76ef272a2978eddf974dac9fb9c61e490ca6d3275c431e952c8.
+The current probe/output/entrypoint identities are:
+  verification/Axioms.lean: 7ff9f30ea177436165a29038204fe1c04f14200177cfa3c41e05618835bc68d0
+  verification/axioms-output.txt: 058e33cc634a218033a5ff28e7ce96c8324974c4326133d1b7807910a81c35f6
+  CriticalTrees.lean: b6eecb4898f949ecc1b21875ac836cb11a26676aab7236fe8accc65e152d5f9a.
+Scoped deterministic A2 proof completion now PASSES, combining this evidence
+with the independent semantic/proof review above. The full forget-plane fiber,
+its cardinality, conditional uniformity and FF remain separate obligations.
+No independent kernel replay, Comparator or full Palomar action occurred.

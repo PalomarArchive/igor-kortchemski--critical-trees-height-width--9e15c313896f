@@ -1,0 +1,89 @@
+INDEPENDENT FINITE-TREE INTERFACE REVIEW
+Reviewer: /root/tree_interface_review
+Date: 1 November 2026
+Source: cauchy_revision.tex, arXiv:2311.06163v2, lines 376–404.
+Skill: project-local lean-statement-audit; project AGENTS.md read.
+Scope: newly adapted finite carrier, list-of-children interface, vertex enumeration,
+size, generation-zero helper, and finiteness of size fibers. No probability laws,
+main-result statements, BFS exploration, or public artifact comparison is covered.
+
+REVIEWED SOURCE IDENTITIES
+  CriticalTrees/Tree/Basic.lean: 0b4134ab21e41a7020fe8a55afdc6cba60b2db507f51ae6c4b8d85cf025cb3df
+  CriticalTrees/Tree/Vertices.lean: 14b5cf68676076617781868d54642527057b3eb3717df072a91bb1c83c8905a4
+  CriticalTrees/Tree/Finite.lean: 8d8d3e1004deeaa6c9d0e9b294568a3179c97f6f0fbb69bdac60a0ca21fc8fe0
+
+VERDICT
+PASS for the intrinsic finite rooted ordered-tree interface and its explicit
+vertex/size characterizations. It is suitable for F02 finite-tree geometry work.
+This does not certify a full equivalence with the paper's class of finite Neveu
+subsets, or any assertion for arbitrary locally finite/infinite trees. Those
+source-facing bridges remain completion obligations and must not be assumed in
+main-result transfer. Proving those bridges may use this reviewed interface.
+
+SOURCE RECONSTRUCTION
+The paper's tree is rooted at the empty address, prefix closed, and has an
+ordered consecutive finite set of children at every vertex. The paper uses
+positive child indices. Size is the number of vertex occurrences including the
+root; depth is address length. Repeated equal child subtrees remain distinct
+vertex occurrences because their incoming child indices differ. The finite
+restriction is appropriate for size-conditioned finite trees and deterministic
+finite geometry, but not a replacement for the unconditioned locally finite law.
+
+CODE FINDINGS
+1. CriticalTrees.PlaneTree is definitionally WType (fun n : Nat => Fin n).
+   Thus a constructor carries a finite number of ordered children and a subtree
+   at each child index. The WType is well founded; finite arity and the recursive
+   size provide the intended finite rooted ordered tree model.
+2. equivChildren uses the standard WType sigma equivalence followed by the
+   finite tuple/list equivalence. children_node, node_children and node_inj
+   expose a genuine inverse list interface with no hidden premises.
+3. fold recurses on all children in their given order. size_node is exactly
+   1 plus the sum of child sizes; size_leaf = 1 and size_pos include the root.
+   There is no default or opaque assumption replacing a missing construction.
+4. fringe? returns Option PlaneTree, so an invalid address is none rather than
+   being silently identified with a valid leaf. IsVertex is exactly successful
+   lookup, including the root. IsLeaf is successful lookup of the leaf tree.
+5. vertices prefixes every child occurrence with its mapIdx index. Equal child
+   subtrees in two list positions therefore have different addresses. The
+   recursion is root first, followed by ordered child subtrees. mem_vertices_iff
+   is an exact iff to successful lookup, not a one-sided inclusion.
+6. length_vertices and nodup_vertices ensure enumeration length equals true
+   finite vertex cardinality. Their statements have no additional hypotheses.
+   generationSize counts addresses by their length; generationSize_zero = 1
+   is faithful to the unique root convention.
+7. finite_size_le correctly bounds each child size and number of children by n
+   for a tree of size at most n+1. The induction enumerates finite lists of a
+   finite subtype. finite_size_eq follows by restriction; no probability or
+   nondegeneracy assumptions enter these finite combinatorial statements.
+
+ELABORATION/PROOF EVIDENCE BOUNDARY
+The parent supplied the actual successful focused build output for these exact
+modules: lake build CriticalTrees.Tree.Vertices CriticalTrees.Tree.Finite,
+824 jobs, no reported warnings. I inspected their source declarations and
+semantic definitions independently; no extra build was run, respecting the
+one-project-build rule. These statements have explicit tree/source parameters
+and no hidden source estimate bundles. Axiom-closure checks remain for the
+coordinator's validation batch. This review is a statement/semantics review,
+not independent kernel replay or a publication-compatibility certificate.
+
+REMAINING BRIDGES / COMPLETION LIMITS
+A. Export root membership, derivable now from mem_vertices_iff and fringe?_nil,
+   to complete the planned F01 convenience API.
+B. Prove that map Nat.succ on addresses is injective and length preserving;
+   characterize its finite image as a nonempty rooted prefix-closed set with
+   exactly children 1,...,k at each valid address. Prove the degree and size
+   correspondence. This establishes the direction from the finite code to the
+   source formalism; reconstruction/surjectivity onto arbitrary finite source
+   trees remains necessary if that entire equivalence is advertised.
+C. Finite source objects and possibly infinite locally finite trees must remain
+   distinct. An unconditioned critical BGW law needs the actual locally finite
+   construction, extinction/conditioning correspondence, and degenerate-law
+   treatment; none is supplied by these files.
+D. The printed BFS bound is already known to omit +1. This reviewed interface
+   does not prove or assume that erroneous bound. F03 must use initial queue
+   length 1 and separately reviewed exploration definitions.
+
+No source or implementation edits were made by this reviewer. Only this review
+record was written. No main theorem is claimed complete. Changes to the listed
+public definitions or statement semantics invalidate affected parts of this
+review; proof-body-only changes require corresponding evidence refresh.

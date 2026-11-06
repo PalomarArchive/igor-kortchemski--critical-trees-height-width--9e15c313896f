@@ -1,0 +1,56 @@
+@CriticalTrees.Probability.measure_le_bad_add_of_conditional_bound : ∀ {Ω : Type u_1} {β : Type u_2}
+  [inst : MeasurableSpace Ω] [MeasurableSingletonClass Ω] [Finite Ω] (μ : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure μ] (f : Ω → β) (P : β → Prop) (A : Set Ω) (c : ENNReal),
+  (∀ (b : β), P b → 0 < μ {ω | f ω = b} → μ[A | {ω | f ω = b}] ≤ c) → μ A ≤ μ {ω | ¬P (f ω)} + c
+CriticalTrees.Universal.labeledTreeLaw_high_degree_bad : ∀ (μ : PMF ℕ) (n K : ℕ) (β : ℝ),
+  (CriticalTrees.Law.labeledTreeLaw μ n) {T | β * ↑n < ∑ i, if K < T.degree i then ↑(T.degree i) else 0} =
+    (CriticalTrees.Law.sizeLaw μ n) {t | β * ↑n < ↑(List.filter (fun k => decide (K < k)) t.degrees).sum}
+CriticalTrees.Universal.exists_labeled_high_degree_mass_tendsto_zero : ∀ (μ : PMF ℕ),
+  CriticalTrees.Law.IsCritical μ →
+    ∀ {β : ℝ},
+      0 < β →
+        ∃ K,
+          0 < K ∧
+            Filter.Tendsto
+              (fun n =>
+                ((CriticalTrees.Law.labeledTreeLaw μ n)
+                    {T | β * ↑n < ∑ i, if K < T.degree i then ↑(T.degree i) else 0}).toReal)
+              (CriticalTrees.Law.admissibleAtTop μ) (nhds 0)
+CriticalTrees.Universal.short_height_le_high_degree_bad_add : ∀ (μ : PMF ℕ) (n : ℕ),
+  CriticalTrees.Law.Admissible μ n →
+    ∀ (K : ℕ) (β M r : ℝ),
+      (∀ (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d),
+          (∑ i, if K < d i then ↑(d i) else 0) ≤ β * ↑n →
+            ((CriticalTrees.FoataFuchs.uniformWordLaw d)
+                  {w | ↑(↑(CriticalTrees.FoataFuchs.decode d hd w)).height ≤ M * Real.log ↑n}).toReal ≤
+              r) →
+        ((CriticalTrees.Law.sizeLaw μ n) {t | ↑t.height ≤ M * Real.log ↑n}).toReal ≤
+          ((CriticalTrees.Law.labeledTreeLaw μ n)
+                {T | β * ↑n < ∑ i, if K < T.degree i then ↑(T.degree i) else 0}).toReal +
+            max r 0
+CriticalTrees.Universal.tendsto_short_height_probability_zero : ∀ (μ : PMF ℕ),
+  CriticalTrees.Law.IsCritical μ →
+    ∀ {M : ℝ},
+      0 < M →
+        Filter.Tendsto (fun n => ((CriticalTrees.Law.sizeLaw μ n) {t | ↑t.height ≤ M * Real.log ↑n}).toReal)
+          (CriticalTrees.Law.admissibleAtTop μ) (nhds 0)
+CriticalTrees.Universal.tendsto_height_div_log_probability_zero : ∀ (μ : PMF ℕ),
+  CriticalTrees.Law.IsCritical μ →
+    ∀ (M : ℝ),
+      Filter.Tendsto (fun n => ((CriticalTrees.Law.sizeLaw μ n) {t | ↑t.height / Real.log ↑n ≤ M}).toReal)
+        (CriticalTrees.Law.admissibleAtTop μ) (nhds 0)
+CriticalTrees.Universal.tendsto_width_ratio_probability_zero : ∀ (μ : PMF ℕ),
+  CriticalTrees.Law.IsCritical μ →
+    ∀ {ε : ℝ},
+      0 < ε →
+        Filter.Tendsto (fun n => ((CriticalTrees.Law.sizeLaw μ n) {t | ε ≤ ↑t.width / ↑n}).toReal)
+          (CriticalTrees.Law.admissibleAtTop μ) (nhds 0)
+CriticalTrees.Universal.critical_height_width : ∀ (μ : PMF ℕ),
+  CriticalTrees.Law.IsCritical μ →
+    (∀ (M : ℝ),
+        Filter.Tendsto (fun n => ((CriticalTrees.Law.sizeLaw μ n) {t | ↑t.height / Real.log ↑n ≤ M}).toReal)
+          (CriticalTrees.Law.admissibleAtTop μ) (nhds 0)) ∧
+      ∀ (ε : ℝ),
+        0 < ε →
+          Filter.Tendsto (fun n => ((CriticalTrees.Law.sizeLaw μ n) {t | ε ≤ ↑t.width / ↑n}).toReal)
+            (CriticalTrees.Law.admissibleAtTop μ) (nhds 0)

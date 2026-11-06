@@ -1,0 +1,129 @@
+INDEPENDENT EARLY WIDTH-STATEMENT REVIEW AND BRIDGE-MAXIMUM CORRESPONDENCE
+Reviewer: /root/tree_interface_review
+Date: 1 November 2026
+Source: cauchy_revision.tex, arXiv:2311.06163v2, cor:width_bound1134–1136,
+its proof1137–1159, and the width half of thm:height_critical0 (264–271).
+U03 source prop:width_bound1061–1066 and its proof1067–1132 are reviewed as
+prerequisites. Project AGENTS.md and lean-statement-audit applied.
+
+VERDICTS
+U04: PASS for the two exact proposed source-facing types in WidthStatement.lean.
+Root reports its exact #check probe compiled exit0. No U04 proof existed at the
+initial review checkpoint, so this is an early statement pass only.
+U03: PASS for source/proof correspondence of current BridgeMaximum assembly and
+its inspected concentration/truncation prerequisites. Root's mechanical gate is
+running; do not treat this review as proof completion until that gate and the
+relevant current axiom checks pass. No builds or library edits by this reviewer.
+
+REVIEWED IDENTITIES
+  verification/WidthStatement.lean: 8c1ce3ac8c1f78959c91110a6326a59d4517a860efed382f0c66b479e89dd6a9
+  CriticalTrees/Tree/Geometry.lean: 3ab93836e682805380f25c7862dd3b69b21a94448f131232f906225f97f9464e
+  CriticalTrees/Tree/BreadthFirst.lean: 3345cbfe2d9d1aaa1dcbb0b56c9a9334790378f99edfae05f9680aeff4d0ca5d
+  CriticalTrees/Law/Exploration.lean: 05b63e85ab8ca2807acf13032e1915902639c15b3294a35f61884331d0765a46
+  CriticalTrees/Walk/Bounds.lean: 21798cdec8f5c48b8acf6a5d59c3b9558bf756992f519dad079489165c422ccb
+  CriticalTrees/Universal/BridgeMaximum.lean: c0bec849a545e670adaef861ef5ca486dc40b411307b542bd977dcca0a5d0e2a
+  CriticalTrees/Universal/Truncation.lean: d8384da6cbb02fbb1d6a1ae24f58a3c53d64f8fd18f698078c1f7c74c4568056
+  CriticalTrees/Probability/IIDConcentration.lean: a01480e8cad8cfd285e35cfcdf4222d96ce7e523e3a241705ed93bb1defa8e6d
+  CriticalTrees/Walk/FinitePrefix.lean: 8d63151442bf3f2040f83686a1964539bf3ba097cde0cffff2fdd4122a9a7f8e
+
+U04 SOURCE RECONSTRUCTION AND EXACT TYPE
+The paper asserts Width(T_n)/n tends to0 in probability for every critical
+offspring law along admissible size values. Its supplied proof transfers a BFS
+excursion maximum bound from the conditioned iid bridge. The exact probe first
+asks the stronger quantitative estimate: for every epsilon>0 there exist
+delta>0 and N such that for every n>=N, sizeLaw mu n gives real mass at most
+exp(-delta*n) to {t | epsilon*n <= width t}. The second probe asks convergence
+of these event probabilities to0 on Law.admissibleAtTop mu.
+
+- width is the actual maximal generation size from the reviewed finite-tree
+  carrier; it includes the root and is1 at a singleton. It is not a maximum
+  walk statistic defined to make the theorem trivial.
+- The original-law assumption is only Law.IsCritical. There is no variance,
+  stable-domain, aperiodicity, regular-tail or extra-estimate premise.
+- epsilon is positive and fixed before delta,N; those constants do not depend
+  on the subsequent n. The probability event uses the source's non-strict
+  linear upper-tail threshold. Nonnegative width and eventually positive n
+  make this an equivalent event formulation of convergence in probability of
+  width/n to0, without requiring all sizes share one probability space.
+- All-size quantitative conditioning uses the canonical zero measure at null
+  sizes. It agrees with actual source conditioned probabilities at every
+  admissible size and makes the extension at other sizes harmless. The limit
+  filter restricts exactly to admissible sizes, including the explicitly bottom
+  filter for the deterministic unary law.
+- The weaker qualitative source corollary and width half of the universal main
+  theorem are supplied by the same stronger estimate. Completing this branch
+  does not complete the main theorem's independent height claim.
+
+CORRECTED FINITE BOUNDS REQUIRED BY THE PROPOSED ROUTE
+The code's proved queue bound is width <=1+max BFS walk, with queue initially1.
+The printed source omits this1. The Vervaat maximum is bounded above by the
+original bridge range, hence by twice its maximum absolute prefix value. The
+printed equality with the range is false and is not certified by this plan.
+Use actual sizeLaw_bfs_vervaat, not an informal similarity of two laws.
+With U03 at epsilon/4, the complementary bridge event bounds every Vervaat
+prefix by epsilon*n/2. Choose N with STRICT 1<epsilon*n/2 (or stronger slack,
+e.g.1<=epsilon*n/4) before excluding width>=epsilon*n; a merely equal boundary
+cannot prove the needed set inclusion. Endpoint-inclusive bridge control is
+available, and the BFS maximum indices are bounded by the actual tree size.
+The positive queue correction and range inequality must remain explicit in
+source-correspondence reporting. They preserve the corollary's original
+conclusion; they do not literally verify the false printed finite displays.
+
+U03 ACTUAL PROOF-CORRESPONDENCE INSPECTION
+1. boundedOffspring K j is j for j<=K and0 otherwise, evaluated under the
+   original PMF measure. It is measurable/integrable, lies in[0,K], is at most
+   the original offspring value, and its integral equals the actual retained
+   first moment. Criticality makes these bounded means tend to1. Thus the
+   chosen K with mean>=1-epsilon/2 is proved, not postulated as a target input.
+2. IIDConcentration centers each bounded observable at its actual integral and
+   derives a valid positive sub-Gaussian proxy from the bounded-range theorem.
+   The extra1 in the proxy avoids constant-observable degeneracy and weakens
+   the bound safely. Coordinate independence comes from the actual finite
+   product; it is not asserted after conditioning. The subset lower-tail bound
+   is uniform for every coordinate subset and its cardinality up to n, with
+   the empty subset handled explicitly. No original unbounded upper tail is
+   incorrectly assumed sub-Gaussian.
+3. FinitePrefix identifies the integer prefix sum with offspring total minus
+   prefix cardinality, including initial and terminal prefixes. On the bridge,
+   prefix plus complementary offspring totals equal n-1 and the two coordinate
+   cardinalities total n. These are actual deterministic sample identities.
+4. bridge_prefix_lower_event retains the bridge endpoint premise. A negative
+   prefix yields a lower deviation of bounded offspring on the prefix; a
+   positive prefix forces the complementary block sum down by at least
+   epsilon*n+1. The mean bound and cardinality<=n then yield a bounded centered
+   lower deviation of at least(epsilon/2)*n. This avoids the false step of
+   bounding an unconditional heavy-tailed positive maximum exponentially.
+5. The entire bridge maximum event is contained in the finite union over
+   n+1 times of these two coordinate-subset lower-tail events. The unconditional
+   INTERSECTION with the bridge is bounded before division. Uniform Hoeffding
+   gives raw bound 2(n+1)exp(-c*n), where
+   c=(epsilon/2)^2/(2*concentrationProxy(0,K))>0.
+6. ExponentialAbsorption proves the finite union prefactor can be absorbed to
+   exp(-(c/2)*n) for large n. U01 gives the actual original bridge denominator
+   at least exp(-(c/4)*n) at every sufficiently large positive-mass size.
+   ConditioningBounds converts conditional real mass to the exact intersection
+   ratio, and the difference of rates gives exp(-(c/4)*n). At null bridge sizes
+   the conditional measure is explicitly zero and the inequality holds there
+   too. The final N fixes all thresholds and n>=1 before n varies.
+7. All resulting constants depend only on the fixed original law and epsilon.
+   The result covers periodic and infinite-variance laws; no finite-support
+   premise on the original law or convergence hypothesis was found.
+
+U03 PROOF DEPARTURE
+This follows the paper's truncation/concentration/conditioning strategy but uses
+bounded offspring j*1_{j<=K}, whose shifted value is -1 above the cutoff, instead
+of exactly the paper's truncated increment X*1_{X<=K}. Direct concentration on
+all coordinate subsets replaces the source's bounded/unbounded split and its
+uniform positive lower bound for P(truncated_sum_m<=0), followed by a Markov
+comparison to the n-step sum. The latter intermediate claim and its supplied
+proof remain bypassed and must stay in whole-paper inventory until separately
+checked. The main proposition's statement is unchanged.
+
+VALIDATION LIMITS
+This source review inspected complete final U03 assembly and the listed helper
+proofs. No U04 implementation, root gate output for current U03, or fresh axiom
+output for the changed closure was certified at writing time. Root retains the
+single-build gate. No Comparator, independent kernel replay or publication
+compatibility is implied. Update mechanical evidence and source identities
+when integration is complete; preserve the recorded source corrections and
+bypassed arguments even after the named results compile.

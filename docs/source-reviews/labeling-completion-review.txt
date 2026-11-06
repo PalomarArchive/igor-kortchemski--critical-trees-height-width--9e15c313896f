@@ -1,0 +1,83 @@
+Independent scoped review — 3 November 2026
+Reviewer: Claude Code, claude-sonnet-5-5, high effort.
+Invocation exit0, is_error=false, permission_denials=[], matching modelUsage.
+Raw output: labeling-completion-claude.json
+
+Both reviews are done. The labeling work passes. The compression targets pass as bounded statements, with proof work and the source-facing assembly still open. I used Read, Grep and Glob only, and I ran no Lean. The Lean evidence below is therefore the outputs you supplied, which I checked against the code.
+
+## Verdict 1: completion of `prop:planetrees` — **PASS**
+
+This covers scoped completion of the five source-facing results in `Law/Labeling.lean` and `Law/LabelingLaw.lean`. It is not a kernel replay, Comparator or Palomar check.
+
+**Source reconstruction (`cauchy_revision.tex:1167–1179`)**
+- Sample the size-conditioned plane tree.
+- Label its vertex occurrences by a uniform permutation.
+- Forget sibling order.
+- For any degree sequence with positive probability, the law given `D = d` is uniform on `𝒯_d`.
+
+**Statement fidelity**
+- **Exact types.** The five types in `labeling-completion-types-output.txt:1–17` match `verification/LabelingInterface.lean:7–22` and `labeling-interface-output.txt`. Only binder names differ.
+- **Sampling.**
+  - `labeledPlaneLaw` is `Σ_t sizeLaw{t} • uniformLabelLaw t` (`Labeling.lean:65`). It uses the actual size law, which `map_sizeLaw` ties to the Bienaymé law conditioned on size.
+  - `labelings` is the injective image of all `t.Vertex ≃ Fin n`, with cardinality `n!` (`card_labelings`).
+  - `Vertex` is the subtype of addresses, so repeated shapes are not collapsed.
+  - `labeledTreeLaw` is the pushforward by the actual `forget`. `forget_degree` shows it preserves exact degrees.
+- **Conditioning.** `degreeEvent d` and `degreeFinset d` are both `{T | T.degree = d}`, the exact labelled vector.
+- **Premises.**
+  - The only hypotheses are `Admissible`, `∑ d + 1 = n` and `0 < law(degreeEvent d)`.
+  - `hn` and `_hd` are implied by `hpos`, so they are redundant but harmless.
+  - There is no criticality, variance or fibre-count premise, and no conditional uniformity or estimate is assumed.
+- **ENNReal conventions.**
+  - Both singleton formulas hold by pure `ENNReal.mul_inv` and `div_eq_mul_inv` rewriting, with no case split on `sizeMass`. For nonzero `x` and `s = 0` both sides are `⊤`, so the identity is not relying on a false "zero denominator gives zero".
+  - At inadmissible `n` both sides are actually `0` because the numerators vanish.
+  - `weight_eq_zero_of_sizeMass_eq_zero` follows from `sizeMass_ne_zero_iff`.
+  - `prod_degree_eq_zero_of_sizeMass_eq_zero` builds an actual realization `T.realize O` with `forget = T` and reuses the plane-tree lemma. I verified both proofs.
+- **Edge cases.**
+  - `n = 0`: the carriers are empty and `sizeMass 0 = 0`.
+  - `n = 1`: the singleton atom is `μ0/μ0`. It is `1` when `μ 0 > 0` and `0/0 = 0` otherwise, which is consistent.
+  - `isProbabilityMeasure_labeledTreeLaw` is gated on `Admissible`.
+- **Fibre count.** `labeledTreeLaw_singleton` multiplies `card_planeFiber = ∏ (T.degree v)!` by the constant atom `(∏ μ(dᵢ))/(n!·sizeMass)`. The constant atom comes from `labeledPlaneLaw_singleton_of_forget` and `weight_eq_prod_forget_degree`.
+- **Conditioning proof.** `cond_labeledTreeLaw_degreeEvent` uses the generic `cond_finset_eq_uniformOfFinset_of_pos`. The equal-atoms premise is discharged from the actual singleton formula, not assumed.
+
+**Reuse of the A3 count and weight helper.** `u05-fiber-word-review.txt` Verdict 1 passed `card_planeFiber` and `weight_eq_prod_forget_degree`. They are used here exactly as passed, and the types are unchanged, so the reuse is applicable.
+
+**Evidence**
+- **Axioms.** `axioms-output.txt` has 126 lines, and 10 entries wrap over 3 lines, so 106 exports. All closures are subsets of `{propext, Classical.choice, Quot.sound}`. The five targets are at lines 121–125. The two zero-numerator lemmas are only in the completion-types output, with the same three axioms.
+- **Build.** `build-output.txt` says `Build completed successfully (3458 jobs)`. That file contains no warning lines, so the no-warnings claim is consistent with it but not independently shown.
+- **Source scan.** A grep over `CriticalTrees/` finds no `sorry`, `axiom`, `native_decide`, `unsafe`, `implemented_by` or `extern`.
+- **Import.** `CriticalTrees.lean:39` imports `Law.LabelingLaw`.
+
+**Not covered**
+- I did not recompute hashes or run Lean.
+- `Law/LabelingHeight.lean` exists but is not imported by `CriticalTrees.lean`. It is outside this verdict and outside the 3458-job build. The height marginal remains a separate item.
+- The ordered degree law and the Foata–Fuchs bijection are also separate. The source's `T_d` still needs a link to the Foata–Fuchs count.
+
+## Verdict 2: compression uniform-law and coupling targets — **PASS (early statement fidelity)**
+
+This covers the three targets in `verification/CompressionLawInterface.lean` (output exit0 in `compression-law-interface-output.txt`). It does not cover proof completion.
+
+**Source reconstruction (`:1183–1190`)**
+- Renaming non-leaves to `1..m` and leaves to `m+1..n`, stably, is a bijection `𝒯_d → 𝒯_d'` that preserves height.
+- Hence there is a height-preserving coupling of the uniform laws, and height bounds transfer verbatim.
+
+**Faithfulness**
+- **Direction.** `transportedDegrees d σ j = d (σ⁻¹ j)` matches the actual `relabel σ`. `degree_relabel` gives degree at `σ v` equal to degree at `v`, which matches `degree_relabel_eq_transported` at `Compression.lean:306`. The compression-interface review already passed this orientation.
+- **Target 1.**
+  - The statement is `map (relabel σ) (uniformOfFinset F_d) = uniformOfFinset F_{d'}`. It is true for all `d` and `σ`.
+  - For nonempty `F_d` the image of `F_d` is `F_{d'}` (by `degreeFiberRelabelEquiv`), and `map_uniformOfFinset_image` applies.
+  - For empty fibres both sides are `0`.
+  - Measurability is free, since `LabeledTree n` carries `⊤`.
+- **Target 2.** It follows from target 1 and `height_relabel`. It is true for empty fibres too, as `0 = 0`.
+- **Target 3.**
+  - The graph coupling `ν = map (T ↦ (T, relabel σ T))` has first marginal the identity pushforward and second marginal target 1.
+  - Heights are equal everywhere, hence a.e.
+  - It is the source's coupling made explicit via the actual `relabel`, with no abstract bijection.
+- **Generality.** The targets quantify over all `d, σ`, which is stronger than the source's stable `σ`. That is harmless. The stable `σ` and the compressed `d'` still have to be supplied by specialisation. `permutation d` and `transportedDegrees_compressed` exist for this.
+- **Premises.** There are none: no nonemptiness, no degree validity, no tree-specific assumption. `UniformTransport.lean` is generic, as you said.
+
+**Caveats and remaining coverage**
+- These are measure identities. They give a probability coupling only where `F_d` is nonempty, which also makes `F_{d'}` nonempty. That normalization is correctly marked pending.
+- Nonemptiness for every valid degree sequence needs the Foata–Fuchs/Cayley-type count. It is separate and must not be inferred from these targets.
+- A final source-facing corollary is still needed. It should specialise to `σ = permutation d` and prove that `transportedDegrees d σ` is the source's `d'`. The statement should also say that uniform-law tail bounds transfer between `T_d` and `T_d'`.
+- The proofs of all three targets are pending. They should follow from `degreeFiberRelabelEquiv`, `map_uniformOfFinset_image`, `Measure.map_map` and `height_relabel`.
+- No fresh build or axiom evidence exists for the proofs yet.

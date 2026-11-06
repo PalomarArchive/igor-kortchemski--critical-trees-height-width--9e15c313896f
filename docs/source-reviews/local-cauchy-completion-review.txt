@@ -1,0 +1,124 @@
+# Completion review: local-Cauchy interface and the generic UCT/Potter closure
+
+I made no edits, builds, agents or models. All verdicts below are **PASS**. The one evidence caveat is that I did not re-run any build (details under verdict 3).
+
+## Inputs actually read
+- **Manuscript:** `cauchy_revision.tex` lines 300–320, 580–599 and 688–729.
+- **Lean source, interface and consequences:** `Cauchy/{LocalCauchyDefinitions,LocalCauchy,ScaleLimits}.lean` and `Law/EventualAdmissible.lean`.
+- **Lean source, generic analytic closure:** all ten `Probability/*.lean` files you listed.
+- **Supporting Lean text:** `StableTrees/Defs.lean` for `SlowlyVarying`, the `LocalMass` statement of `nonunary_of_local_mass`, and `SlowVariationNonzero.lean` for `eventually_ne_zero_of_self_div_tendsto`.
+- **Definitions:** `ellStar`, `scaleIntegral`, `ell` and `survivalScale`.
+- **Evidence:** `verification/LocalCauchyEvidence.lean`, `local-cauchy-completion-types-output.txt`, `local-cauchy-check-status.txt`, `build-output.txt` and `axioms-output.txt`.
+- **Reused review:** `local-cauchy-early-review.txt`. Its six target groups are PASS and tail Karamata is still unproved.
+- **Not re-read:** `scale-bridge-completion-review.txt`, and the inverse and survival reviews. I relied on them for the statements of `continuousOn_ell`, `ell_pos`, `survivalScale_log_lower` and `survivalScale_eq_scaleIntegral`, which `ScaleLimits` calls but which I did not open.
+
+## 1. Source interface, consequences and scalar limits: PASS
+
+- **`IsLocalCauchy`.** This matches the early-review PASS.
+  - The docstring now says measurability is the cited standard convention and eventual positivity is a deliberate weakening. That was the only correction the early review asked for, and it is incorporated.
+  - Nothing analytic is bundled. The ratio form of `SlowlyVarying` is the BGT/Feller definition.
+- **`isLocalCauchy_of_profile`.** I re-checked the witness `L := localMassProfile μ`.
+  - It is measurable because it is a countable-domain function composed with `Nat.floor`.
+  - It is nonnegative.
+  - It is eventually nonzero via `L/L → 1`, so eventually positive.
+  - The mass identity holds for `n ≥ 1` because `⌊n⌋₊ = n`.
+  - The direction is one-way only, and no converse is claimed.
+- **`IsLocalCauchy.nonunary`.** This is a direct wrapper of `nonunary_of_local_mass`.
+- **`eventually_support`.** Eventual positivity of `L` is transferred along `ℕ → ∞`, so `(μ n).toReal = L n / n² > 0` for `n ≥ 1`.
+- **`admissibleAtTop_eq_atTop`.**
+  - Criticality plus non-unarity gives `μ 0 ≠ 0`.
+  - `eventually_admissible_of_eventually_support` uses the star `admissible_comb μ (n−1) 1`, which needs `n−1 > 0`, `μ 0 ≠ 0` and `μ (n−1) ≠ 0`. The cutoff `max (N+1) 2` covers this.
+  - `inf_eq_left` with `le_principal_iff` then gives the filter equality. The statement is true and non-vacuous.
+- **`ellStar_tendsto_zero`.** It holds for every critical `μ`, including unary.
+  - `ellStar x = ell (1/x)`, and `ℓ⋆(x) = ell(1/x)` follows from the source's identity `G(s) = s + (1−s)ℓ⋆(1/(1−s))`, so the definitions agree.
+  - The proof composes `continuousOn_ell` at `0` (with `ell 0 = 0`) with `1/x → 0` inside `Icc 0 1`. Both parts of the `nhdsWithin` filter are justified.
+- **`scaleIntegral_tendsto_atTop`.** This is the line-716 claim `V → ∞`, now proved by a different and stronger route that needs only criticality and non-unarity.
+  - `ell 1 = (μ 0).toReal > 0` comes from `ell_pos`.
+  - For `x ≥ 1`, `scaleIntegral μ x = survivalScale μ (1/x) ≥ log x / (μ 0).toReal`, and the right side tends to ∞.
+  - `V = scaleIntegral` is the source's `V` with `ℓ⋆(x) = ellStar μ x`.
+  - The unary exclusion is genuinely necessary, since `ellStar ≡ 0` there makes the integrand `1/0 = 0`.
+- **Source fidelity.** The Lean version is no weaker than the source on any hypothesis. Source `L : ℝ₊ → ℝ₊` implies the Lean witness, as in the early review.
+- **Open source items.** Several items are still open and nothing here claims them.
+  - `lem:equiv` and `rk:anbn` (lines 700–727).
+  - `ℓ⋆` and `V` slow variation.
+  - Tail Karamata at integers.
+  - Quantiles and the `X = Y−1` centering.
+  - Stable limits, KR19, and the full Cauchy theorems.
+
+## 2. Generic UCT and Potter proofs: PASS
+
+I checked every step against the Lean text. The argument is mathematically sound, and I found no gaps.
+
+- **`tendsto_bad_interval_measure_zero`.**
+  - Each `f n` is measurable and `f n x → 0` for every `x`.
+  - `volume.restrict (Icc a b)` is finite, so `tendstoInMeasure_of_tendsto_ae` applies.
+  - The restrict-apply conversion to `volume {x ∈ Icc ∧ ε ≤ |f n x|}` uses `measurableSet_le` with a measurable `dist`, which is legitimate.
+- **`exists_translated_point_avoiding`.** This is the pigeonhole step.
+  - If `[0,1] ⊆ (u + ·)⁻¹ A ∪ B`, then `1 ≤ vol A + vol B`, using `measure_preimage_add`.
+  - It needs no measurability of `A` or `B`, only outer-measure monotonicity, subadditivity and translation invariance.
+  - Independence is never used.
+- **`exists_translated_good_point`.**
+  - For `u ∈ [−1,1]` and `v ∈ [0,1]` we have `u + v ∈ [−1,2]`.
+  - The bounds `1/4 + 1/4 < 1` hold in `ℝ≥0∞`.
+- **`tendsto_moving_shift_zero`.** The algebra is right.
+  - With `F_n(v) = h(t_n + v) − h(t_n)` and `G_n(v) = h(t_n + u_n + v) − h(t_n + u_n)`, we get `F_n(u_n + v) − G_n(v) = h(t_n + u_n) − h(t_n)`.
+  - `F_n → 0` pointwise because `t_n → ∞`, and `G_n → 0` because `t_n + u_n → ∞`, which holds once `u_n ∈ (−1,1)`.
+  - Eventually both bad volumes on `[−1,2]` and `[0,1]` are below `1/4` at threshold `ε/2`.
+  - The hypothesis uses fixed shifts `v ∈ ℝ`, including negative ones, which the `[−1,2]` window requires.
+- **`tendsto_converging_shift_zero`.** The splitting `h(t + v) − h(t) = [h(t + a + (v − a)) − h(t + a)] + [h(t + a) − h(t)]` is correct. The first term is a moving shift with base `t + a → ∞` and vanishing shift `v − a`. The second is a fixed shift.
+- **`eventually_uniform_abs_lt_of_compact_sequential`.** The contradiction argument is correct.
+  - It takes `t_n ≥ n` and `v_n ∈ K` with `ε ≤ |F|`, extracts a convergent subsequence by `IsCompact.tendsto_subseq`, applies the hypothesis along it, and gets a contradiction.
+  - No continuity or monotonicity of `F` is needed.
+- **`eventually_uniform_shift_zero`.** Argument order matches the hypothesis.
+- **`log_exp_fixed_shift_tendsto_zero`.** Writing `a = e^v`, the ratio `L(e^v e^t)/L(e^t) → 1` and its log tends to `0`.
+  - Eventual ratio `≠ 0` forces both `L` values nonzero via `div_ne_zero_iff`, which is exactly what `Real.log_div` needs.
+  - No positivity is assumed at this stage.
+- **`eventually_uniform_log_exp_ratio`.** The function `h = log ∘ L ∘ exp` is measurable. Measurability is explicit, and the ratio assumption is used only through the fixed-shift limit.
+- **`eventually_uniform_slowlyVarying_ratio`.** The argument is sound.
+  - Take `δ` from continuity of `exp` at `0` for `ε`, and `K = [log a, log b]`.
+  - Transfer along `x ↦ log x → ∞`. For `r ∈ [a,b]`, `log r ∈ K` needs `a > 0`, which is the stated hypothesis.
+  - `b` is unrestricted, and an empty interval is vacuous.
+  - Eventual positivity (`hpos`) gives `L x > 0` and `L(r x) > 0` because `r x ≥ a x ≥ N`. This is where `exp (log L) = L` and `exp_sub` are legitimate.
+- **`abs_sub_le_nat_mul_of_uniform_shift` and `abs_sub_le_linear_of_uniform_shift`.**
+  - The induction on unit steps starts from `t = x + n ≥ T`.
+  - The fractional step `r = y − x − ⌊y − x⌋ ∈ [0,1)` then gives `|h y − h x| ≤ ε(n + 1) ≤ ε(y − x + 1)`.
+  - The last inequality uses `ε ≥ 0` and `n ≤ y − x`.
+- **`exists_slowlyVarying_potter_upper`.**
+  - Take `K = [0,1]`, get `T` for tolerance `ε`, and set `B = max 1 (max (exp T) N)`.
+  - For `B ≤ x ≤ y`, `log x ≥ T` and both `L` values are positive.
+  - Then `log L y − log L x ≤ ε(log y − log x + 1)`, so `L y / L x ≤ e^ε (y/x)^ε` via `rpow_def_of_pos` and `log_div`.
+  - The constant `C = e^ε` is sharper than the textbook form, and `C > 0`, `B > 0` hold.
+  - There is no monotonicity of `L` and no hidden uniform-limit premise. The only inputs are measurability, eventual positivity and ratio convergence.
+- **Scope.** Only the upper one-sided Potter bound is stated. That is what the Karamata tail step needs: domination by `C (k/n)^{ε−2}`, summable for `ε < 1`. A lower bound is not stated, and the uniform ratio statement is available if one is needed.
+
+## 3. Actual evidence: PASS, relying on coordinator-confirmed runs
+
+- **Check status.** `local-cauchy-check-status.txt` records `lake build` (4234 jobs), the axioms run (421 closures) and the `LocalCauchyEvidence` run as exit 0.
+- **Build output.** `build-output.txt` shows "Build completed successfully (4234 jobs)".
+- **Axioms output.**
+  - It has 421 `depends on axioms` entries, matching the expectation.
+  - The four lines matching `error` are declaration names, such as `integral_scaledIntegerKernel_error_le`.
+  - There is no `sorryAx` and no `ofReduceBool`.
+  - I read the entries for all new targets (lines 519–549). Each depends only on `propext`, `Classical.choice` and `Quot.sound`.
+- **Source scan.** A grep over `CriticalTrees/` found no `sorry`, `axiom` or `native_decide`. The one `admit` hit is the word in a docstring in `ExchangeableVectors.lean`.
+- **Evidence file and types output.**
+  - The `#check` output for the Potter and UCT statements exactly matches the Lean text reviewed above.
+  - `#print IsLocalCauchy` matches the definition.
+  - The `example`s elaborate against the expected interfaces.
+- **Import closure.** `CriticalTrees.lean` imports `LocalCauchy`, `SlowVariationUniformity` and `SlowVariationPotter`, which pull in the whole ten-file chain.
+
+**Caveats on the evidence.**
+- I did not re-run any command. I did not confirm that the output files correspond to the current sources. That rests on the coordinator's "unchanged inputs" note.
+- I did not read all 421 axiom lines. I spot-checked the new ones and searched for `sorryAx` and `ofReduceBool`, which matched nothing. The full parse is the coordinator's.
+- `abs_sub_le_nat_mul_of_uniform_shift` has no separate `#print axioms` entry. It is covered transitively by `abs_sub_le_linear_of_uniform_shift`, so this is cosmetic.
+- I did not open `FORMALIZATION_REPORT.md` or `ROADMAP.md`. I could not verify that the "15/23 plus degrees" wording is unchanged. Nothing in the Lean or docstrings I read claims a count increment.
+
+## Gaps and notes
+- No source-fidelity, mathematical or evidence gap found.
+- **Not claimed, and correctly so:**
+  - Tail Karamata. The remaining ingredient is the Riemann-sum and dominated-convergence step, which uses the new UCT and Potter bound.
+  - First-moment tail and `ℓ⋆` asymptotics, `V` slow variation, quantiles, stable limits, KR19 and the Cauchy main theorem.
+- **Retained bypassed source obligations:** `lem:equiv` and `rk:anbn`, as above.
+- **Possible follow-up.** The floor-profile converse (real witness ⇒ `SlowlyVarying (localMassProfile μ)`) now looks reachable from `eventually_uniform_slowlyVarying_ratio`, using `⌊x⌋/x ∈ [1/2, 1]`. It stays unclaimed and is not needed for the interface.
+- **Housekeeping, carried over from the early review.** `StableTrees.IsCritical` and `Law.IsCritical` still coexist.
+- This review makes no publication, Comparator or Palomar claim.

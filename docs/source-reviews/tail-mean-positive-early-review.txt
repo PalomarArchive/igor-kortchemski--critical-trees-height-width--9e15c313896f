@@ -1,0 +1,46 @@
+# Review: revised early target 3 (positivity companion)
+
+**Verdict: PASS. The revision addresses my original finding, and you can proceed to the proof.** I have no correction to the statement. I made no edits, builds, agents or models, and I did not open the in-flight `TailMeanBasics.lean`. I read AGENTS.md, my earlier review, `cauchy_revision.tex:708–727`, `TailMeanDefinitions.lean`, `LocalCauchyDefinitions.lean`, `verification/TailMeanPositiveTarget.lean` and `tail-mean-positive-early-types-output.txt`. I also looked at the definitions of `IsCritical` and `SlowlyVarying`. I did not open `CriticalRealMean.lean` and did not read the `.json` file.
+
+## 1. Does it fix the original finding?
+
+My finding was that a zero denominator in `L(n)/tailFirstMoment μ n` gives `0` under Lean's totalized division. That would let the `Tendsto` conclusion hold without the source's implicit `ℓ⋆ > 0`.
+
+- The revised target has `(∀ x, 0 < tailFirstMoment μ x) ∧ Tendsto …`. Positivity is a conclusion, so no new hypothesis appears. `IsLocalCauchy` and `TailMeanDefinitions` are unchanged.
+- A junk value of `0` falsifies the positivity conjunct. Positivity can therefore only be proved through integrability, which also blocks the junk-integral bypass I flagged for targets 1 and 2.
+- Positivity at every real `x` also makes the denominator nonzero at every `n`, including `n = 0`. No `∀ᶠ` bookkeeping is needed.
+- The types output matches the `#check` text in `verification/TailMeanPositiveTarget.lean`. Both statements elaborate with the intended types: `localMassCoefficient μ n / tailFirstMoment μ ↑n → 𝓝 0` over `ℝ`.
+
+## 2. Is the all-real-`x` positivity true? Yes.
+
+- `IsLocalCauchy` gives a real `L` that is eventually positive, with `(μ k).toReal = L k / k²` for `k ≥ 1`.
+- For real `x`, pick `k` natural with `k ≥ max(⌈x⌉, N, 1)`, where `N` is a natural number beyond the point where `L` becomes positive. Then `x ≤ k` and `(μ k).toReal = L k / k² > 0`, so `μ k ≠ 0`.
+- Let `f j = if x ≤ j then j else 0`. Then `0 ≤ f j ≤ j`, and `f k = k ≥ 1`.
+- Integrability follows from criticality: `∑ j·μ j = 1 < ∞` in `ℝ≥0∞` makes `j` integrable under `μ.toMeasure`, and `f` is dominated by it.
+- Hence `∫ f ≥ f k · (μ k).toReal > 0`. This covers every `x`, including `x ≤ 0`, where `f j = j` and the integral is the mean `1`.
+
+So the stronger all-real form is valid, and your proof route is sound. Integrability must come from `CriticalRealMean.lean`, as you plan. I did not read that file, and the focused PASS and root-integration status are your records, not something I checked.
+
+## 3. Is the second conjunct true and faithful? Yes.
+
+- `localMassCoefficient μ n = n²·μ_n`, which equals `L n` for `n ≥ 1`. The `n = 0` value is irrelevant to the limit.
+- For `n ≥ 1`, `tailFirstMoment μ n = ∑_{k≥n} L(k)/k`, which is target 1 plus summability. The sum is at most `1`, and it is cut off at `n ≤ k` as in line 712.
+- The claim `L(n)/∑_{k≥n} L(k)/k → 0` is the source's `L = o(ℓ⋆)` (line 726, BGT 1.5.9b). It is stated directly for the actual tail mean, so it does not wait for `ℓ⋆ ∼ tailmean`.
+
+## 4. Proof-route suggestion (advisory, not a requirement)
+
+The second conjunct does not need BGT 1.5.9b, `ℓ⋆`, or integral–sum comparison. A direct dyadic-block argument suffices:
+
+- Fix `A > 1` and `ε`. By UCT or the existing moving-factor lemma on ratio bands, `L k ≥ (1−ε) L n` eventually for all `k ∈ [n, ⌊An⌋]`.
+- Then `E(n) ≥ ∑_{k=n}^{⌊An⌋} L(k)/k ≥ (1−ε) L(n) · ∑_{k=n}^{⌊An⌋} 1/k ≥ (1−ε) L(n) · log A`, using `∑ 1/k ≥ log((⌊An⌋+1)/n) ≥ log A`.
+- So `limsup L(n)/E(n) ≤ 1/((1−ε) log A)`. Let `A → ∞`.
+
+This needs `L n > 0` eventually, `E n > 0` (from the first conjunct, so the quotient bound is legitimate), and the identity `E n = ∑_{k≥n} L(k)/k` (target 1).
+
+## 5. Notes
+
+- **Statement scope.** The `#check` lines are Props, not theorems. The eventual theorem must use exactly this conjunction, with no extra hypotheses.
+- **Target 1 companion.** It still needs Summable, as in my previous review. You said it is in progress, and I did not inspect it.
+- **Target 4.** The new positivity gives target 4 the eventual positivity of `tailFirstMoment μ` that I listed as a derived lemma. Measurability of `tailFirstMoment μ` (it is antitone) is still a separate lemma.
+- **Not closed.** First-moment and `ℓ⋆` asymptotics, `V` slow variation, `lem:equiv`, quantiles and the final Cauchy theorem remain open. The count stays **15**. No publication, Comparator or Palomar claim.
+- **Not verified here.** No proof exists yet for the revised target 3, so this review covers the statement only. I did not run anything.

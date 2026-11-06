@@ -1,0 +1,77 @@
+I've finished reading the source and Lean files, and I'm now writing up the review. I haven't edited or built anything.
+
+# Early statement review: survival definitions and targets
+
+## Verdict
+
+| Item | Verdict |
+|---|---|
+| Definitions (`pgf`, `survival`, `ell`, `tailCoefficient`) | **PASS** |
+| Target (1): series for `ell` on [0,1] | **PASS**, true as stated |
+| Target (2): survival recurrence | **PASS**, true as stated; the criticality hypothesis is unnecessary |
+| Target (3): uniform helper, all n including 0 | **PASS**, true as stated |
+| Proposed route (monotone `ell(s)/s`, then bound by `1 + C·ell`) | **PASS**, and it is the printed argument without calculus |
+| Link to the manuscript's `Q_n = P(H ≥ n)` and `ℓ_⋆` | **Incomplete**, two bridges are still needed (below) |
+
+## Definitions
+
+- **Depth convention.** `extinctBy n` means every present address has length `< n`. The docstring at `Extinction.lean:16-19` and the lemmas `extinctBy_zero` (`:40`) and `extinctBy_one` (`:44`) give `extinctBy 0 = ∅` and `extinctBy 1 = {leaf}`.
+  - So `survival 0 = 1` and `survival 1 = 1 − μ₀`.
+  - This matches the root-height-0 convention (`PlaneTree.height_leaf`, `Geometry.lean:34`) and the printed `Q_{n+1} = 1 − G(1 − Q_n)` at n = 0 (`cauchy_revision.tex:815`).
+- **`survival` is the right measure.** `bienaymeLaw` is a probability measure on `LocallyFinite.Tree` (`Law.lean:46`), and `bienaymeLaw_extinctBy_succ` (`Extinction.lean:164`) holds for every offspring law. Infinite trees fall in the complement.
+- **`pgf`.** `ofReal` and `toReal` are exact on [0,1], since `offspringGF ≤ 1` there. `offspringGF` has `0^0 = 1` (`GeneratingFunction.lean:21,39`), so `pgf μ 0 = μ₀` and `ell μ 1 = μ₀`.
+- **`ell`.** The `/s` totalizes to 0 at s = 0. That is harmless, because the numerator is also 0 there (`pgf 1 = 1`). The Lean `ell` is the manuscript's `ℓ(s)` through `G(s) = s + (1−s)ℓ(1−s)` (`tex:804`, `tex:810`).
+- **`tailCoefficient`.** `μ([k+2,∞))` at index k matches the printed `μ([k+1,∞))` at index k+1.
+
+## Targets
+
+**(1) Series for `ell`.**
+- **Identity.** Hand check of the printed derivation (`tex:809-814`): `ell(s) = μ₀ − Σ_{i≥1} μ([i+1,∞))(1−s)^i`. Criticality gives `Σ_k tailCoefficient k = E[(X−1)⁺] = E[X] − 1 + μ₀ = μ₀`. That turns the identity into `Σ tail_k (1 − (1−s)^{k+1})`.
+- **Endpoints.** At s = 0 both sides are 0. At s = 1 both sides are `μ₀`.
+- **Unary law.** For δ₁ both sides are 0, so the statement holds for every critical law.
+- **Proof obligation.** Lean's `tsum` returns 0 for a non-summable series. The proof must therefore establish summability first, by comparing with `tail_k`, whose sum is `μ₀`.
+
+**(2) Recurrence.**
+- **Why it holds.** Set `ofReal(1 − Q_n) = P(extinctBy n)`; this is valid because `Q_n ∈ [0,1]`. Then `bienaymeLaw_extinctBy_succ` gives `pgf(1 − Q_n) = 1 − Q_{n+1}`. For `Q_n ≠ 0`, `Q_n(1 − ell(Q_n)) = Q_n − (pgf(1−Q_n) − (1−Q_n)) = Q_{n+1}`.
+- **Zero case.** For `Q_n = 0`, both sides are 0, since `1 − G(1) = 0`.
+- **Criticality is not used.** The `Law.IsCritical μ →` hypothesis is superfluous, and the recurrence also holds for unary laws. Keeping it as an interface hypothesis is harmless. It would be more accurate to drop it or document it as unused.
+
+**(3) Uniform helper.** I re-derived the argument and it holds.
+- **(a) Positivity.** `ell(s) ≥ tail_0·s > 0` on (0,1]. `tail_0 = μ([2,∞)) > 0` comes from `exists_higher_atom_of_critical` (`CriticalSupport.lean:34`).
+- **(b) Monotonicity.** `ell` is increasing, so `ell(Q_n) ≤ ell(1) = μ₀`. Also `μ₀ < 1`, since `μ₀ = 1` would force mean 0.
+- **(c) Positivity of Q.** From the recurrence, `Q_{n+1} ≥ (1 − μ₀)·Q_n`, so every `Q_n > 0` by induction from `Q₀ = 1`. This needs no extra survival argument.
+- **(d) Antitone ratio.** `ell(s)/s = Σ tail_k · Σ_{i≤k}(1−s)^i` is termwise nonincreasing in s on (0,1]. This is the same as the concavity inequality `ell(x) ≥ (x/y)·ell(y)`, but it needs only finite geometric sums, with no concavity and no derivative.
+- **(e) Conclusion.** Take x = `Q_{n+1}` and y = `Q_n`. Then `ell(Q_{n+1}) ≥ (1 − t)·t` with `t = ell(Q_n) ∈ (0, μ₀]`. So the LHS is `≤ (1−t)^{-2}`. Since `(1−t)^{-2} − 1 = t(2−t)/(1−t)² ≤ 2t/(1−μ₀)²`, `C = 2/(1−μ₀)²` works. It is positive, independent of n, and covers n = 0.
+
+The printed route (`tex:830-838`) is the same inequality, `ℓ(y)/y < ℓ(x)/x`, obtained via a strict derivative bound. Your route is a valid replacement and avoids differentiating infinite series.
+
+## Boundaries and zero quotients
+
+- **Non-unary case.** With the proof above, `ell(Q_n) > 0` and `ell(Q_{n+1}) > 0` for all n, so no Lean division by zero occurs. The n = 0 case reads `μ₀ / ((1−μ₀)·ell(1−μ₀)) ≤ 1 + C·μ₀`. It is covered by the same argument.
+- **Unary case.** `ell ≡ 0` and `Q_n ≡ 1`. With Lean's `0/0 = 0` the inequality would even hold trivially (`0 ≤ 1`), but that is a totalization artifact. The hypothesis `μ 1 ≠ 1` is correct to keep. The source does not treat this case, since the quotient is meaningless there.
+- **Index range.** The source states `n ≥ 1`. The Lean version is strictly stronger, so it is fine.
+
+## Required semantic bridges
+
+These do not affect targets (1)–(3). They matter for using them in the manuscript.
+
+1. **`survival` versus `P(H ≥ n)`.** The source's `Q_n` is a tail of the height of a finite tree.
+   - **A.s. finiteness is available.** For non-unary critical `μ`, `bienaymeLaw_finiteVertices_eq_one` (`Normalization.lean:33`) shows the infinite-tree part of the complement is null. Its hypothesis `∫⁻ k ∂μ ≤ 1` converts from `IsCritical` as in `CriticalSupport.lean:25-26`.
+   - **Atom decomposition is available.** `bienaymeLaw_toLocallyFinite` (`Atoms.lean:37`) and `bienaymeLaw_finiteVertices` (`:87`) give the sum over finite plane trees.
+   - **Missing lemma.** I found no lemma `t.toLocallyFinite ∈ extinctBy n ↔ t.height < n`. It should follow from `present_toLocallyFinite` (`Tree/LocallyFinite.lean:96`), the fact that `positiveAddress` preserves length (it is `List.map`), and `PlaneTree.height = sup of vertex lengths` (`Geometry.lean:24`). I searched for it and did not find it.
+2. **`ell` versus `ℓ_⋆`.** `ℓ_⋆` is introduced through the Cauchy-domain hypothesis (`tex:694`, `tex:712`). The Lean `ell` is defined from the PGF. Equality `ell(s) = ℓ_⋆(1/s)` holds by the printed identity `G_μ(s) = s + (1−s)ℓ_⋆(1/(1−s))`, which is a definition-level fact. It is not a Cauchy property, but any later use of `V_⋆` or the integral must record it. The H_μ-to-non-unary-criticality bridge stays separate, as you said.
+
+## Risks to carry into the proofs
+
+- Summability of the tail series (target 1) must be proved explicitly.
+- The ENNReal-to-real conversion in target (2) needs `prob_compl_eq_one_sub` with `measurableSet_extinctBy`, and `ofReal(toReal P) = P` for finite P.
+- State the helper's constant explicitly, `C = 2/(1−μ₀)²`, or an equivalent, so it is visibly uniform in n.
+
+## Evidence read
+
+- **Manuscript.** `cauchy_revision.tex` 725–844, plus targeted greps at `tex:694-716` and `tex:804`.
+- **Proposed files.** `CriticalTrees/Cauchy/SurvivalDefinitions.lean` and `verification/SurvivalTarget.lean`, in full. Also `docs/source-reviews/survival-early-types-output.txt`, in full; its three `Prop`s and `#print` output match the sources.
+- **Existing Lean (full read).** `LocallyFinite/Extinction.lean`, `LocallyFinite/Normalization.lean`, `Law/CriticalSupport.lean`, and `GeneratingFunction.lean` lines 1–120.
+- **Existing Lean (partial read).** `Tree/LocallyFinite.lean` lines 20–130, and `AGENTS.md` lines 60–85, for the review authorization.
+- **Declaration greps.** `Present`, `Tree`, `bienaymeLaw` and its probability instance, `PlaneTree.height`.
+- **Not read or run.** I did not read `/tmp/critical-trees-survival-definitions.log`; I took the focused-build pass from your message. I ran no builds. Nothing here was proved in Lean, and no Lean was edited.

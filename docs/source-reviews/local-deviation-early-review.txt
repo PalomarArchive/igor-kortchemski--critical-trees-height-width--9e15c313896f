@@ -1,0 +1,85 @@
+# O02 early review: `lem:localLDP`
+
+## 1. Statement fidelity
+
+**Verdict: PASS for statement fidelity only.** The elaborated `#check` target together with the actual `unaryPerturbationLaw` faithfully encodes the full source lemma, including bounded positive integer gaps. The target is an unproved `Prop`. This is not a completion pass, and I did not recompile anything. I read the saved `local-deviation-target-output.txt`, and its text matches `verification/LocalDeviationTarget.lean`.
+
+I reconstructed the source from `cauchy_revision.tex` 1349–1360 and 1483–1548 before reading the Lean.
+
+**Premises**
+- `ν : Fin (K+1) → ℝ≥0` with `0 < ν 0` is the source's `ν₀>0`. The two witnesses encode `ν₁>0` and `max_{i>1} ν_i>0`.
+- `K=0,1` stay in the quantified type but have impossible premises, as in the source.
+- `0<ε` and `0<δ` are exactly the source's `1-ε<1` and `1-δ<1`.
+- The two sum equations match the source. The `i=0` term vanishes in `∑ i ν_i`.
+- The premises are jointly satisfiable. For example, `K=2`, `ν=(1/2,1/4,1/8)` gives `ε=1/8`, `δ=3/8`, and `∑(i-1)ν_i=-δ`. Taking `s=0`, `r=δ`, `m` a multiple of 8 gives integer targets.
+
+**The law**
+- The law adds `c` at index 1, normalizes by `∑ν+c = 1-ε+c`, and maps index `i` to the integer `i-1`.
+- It is a genuine `PMF.map` of `PMF.normalize`.
+- `unaryPerturbationLaw_atom` gives `ν_{k+1}/(1-ε+c)` for `k≠0` and `(ν₁+c)/(1-ε+c)` at `k=0`, matching the source exactly. This holds for `K≥1`, which the premises force.
+- The support lies in `{-1,…,K-1}` by `PMF.map` itself. Atoms outside the image are zero.
+- Index 1 exists when `K≥1`, so the bump `if i.val=1` is never lost under the premises.
+
+**Quantifier order and scope**
+- The order is `K, ν, ε, δ`, then `∃ q`, then `∃ N`, then `m>N`, then `c, s, r, k, ℓ`. This matches the source. `λ` and `N` are uniform in `c, s, r`, and `q`/`N` depend only on the fixed data.
+- `c : ℝ≥0` with `c ≤ ε` is exactly `c∈[0,ε]`.
+- The ranges `0≤s<δ`, `max s (δ/2)<r≤δ` are verbatim.
+- The `k, ℓ` equalities are equivalent to "the targets are integers", since each integer is determined by the equation.
+- `r>s` with `k-ℓ=(r-s)m∈ℤ` forces `d=(r-s)m≥1`. Nothing separates `r-s` from `1/m`, so bounded gaps such as `d=1` are inside the statement.
+- `q>0` only strengthens the witness. The source's `λ^{real}` is meaningful only for `λ≥0`, and any `λ∈[0,1)` can be raised to a positive one.
+- The exponent `q^((r-s)*m)` is a real power with `q>0`, so it is well defined.
+- `Measure.pi` over countable discrete `ℤ` evaluates the countable set `{∑=k}` as its true product mass.
+
+**Denominator positivity.** This is not a statement defect, but it must be recorded. The target neither assumes nor concludes that the denominator is positive. It is nonetheless positive on every instance the premises allow, so Lean's `x/0=0` convention never fires.
+- The premises force `δ<1`, since `1-δ=∑iν_i+ε>0`.
+- Then `ℓ=-(δ-s)m>-m`, so the integer `ℓ` lies in `[-(m-1),0]`.
+- The atoms at `-1` and `0` are positive, so `ℓ` is reachable with `m-1` steps.
+
+The actual proof should derive positivity from the LLT lower bound, as you intend. The route below does this: the exact identity `ratio = M·e^{-θd}·(P̂ ratio)` has a denominator `P̂>0`. Document it as a companion fact. It is not a missing characterization for the statement.
+
+**Remaining characterization required for fidelity:** none found.
+
+## 2. Assessment of the repaired route
+
+**Verdict: no mathematical gap found.** I checked signs, boundaries, integer gaps and uniformity.
+
+**Checked and correct**
+- **Upper tilt.** `Z'(c,θ)=∑ν_i x_i e^{θx_i}` does not depend on `c`, because the `c` atom has `x=0`.
+  - At `L=ν₀/a+1`: `Z' ≥ a·e^{L(j-1)} − ν₀e^{−L} ≥ a(1+L) − ν₀ = 2a > 0`. The `x_i≥1` terms are nonnegative.
+  - `F(c,0)=-δ/(1-ε+c) ≤ -δ` since `1-ε+c ≤ 1`.
+  - `F(c,L)>0 ≥ -δ+s`, so the IVT gives `θ∈[0,L]` for every `s∈[0,δ]` uniformly in `c`. Uniqueness is not needed, because any solution works.
+- **Atom bounds.** `Z ≤ e^{(K-1)L}(1-ε+c) ≤ e^{KL}`. Atom `-1` is at least `ν₀e^{-KL}` and atom `0` is at least `ν₁e^{-(K-1)L}`. The support lies in `[-1,K-1]`.
+- **`θ(c,s) ≥ s/H²`.** `F(θ)−F(0) ≥ −δ+s+δ = s` and `F' = Var ≤ H²`, which gives `θ ≥ s/H²`. For `u=(r+s)/2>δ/4`, this yields `θ_u > δ/(4H²)`. It needs `θ ≥ 0` and no `c`-monotonicity.
+- **Minimization.** `R_x(η)/R_x(θ)=E_θ[e^{(η−θ)(X−x)}] ≥ 1+(η−θ)(E_θ X−x) = 1`. So `θ` is a global minimizer. For `x≤0` and `θ≥0`, `M(θ) ≤ R_x(θ) ≤ R_x(0)=1`.
+- **Rate comparison.** The chain is `R_r(θ_r) ≤ R_r(θ_u) = R_u(θ_u)e^{−θ_u(r−u)}` and `R_u(θ_u) ≤ R_u(θ_s) ≤ R_s(θ_s)`. The last step uses `θ_s≥0` and `x_u>x_s`. This gives `R_r(θ_r) ≤ R_s(θ_s)e^{−θ_u(r−s)/2}`, with no inverse derivative.
+  - Your summary compresses this, so write out that `θ_s≥0` is what the last step uses.
+- **Large gap.** The identity is `P(S_m=k)/P(S_{m-1}=ℓ) = M_s·(R_r/R_s)^m·P̂_r/P̂_s`. Here `k=mx_r` and `ℓ=mx_s` exactly. This is at most `C₀·exp(−θ_min d/2)`. The residuals are `0` and `−(δ−s)∈[−δ,0)`, which are bounded. So the near-mean upper and lower bounds `≍1/√n` hold uniformly. `q₀=exp(−δ/(8H²))` is correct.
+- **Bounded gap, same midpoint tilt.**
+  - The ratio equals `M_u e^{−θ_u d}·P̂_u(S_m=k)/P̂_u(S_{m-1}=ℓ)`.
+  - The residuals are `d/2` and `−d/2−(δ−u)`, as stated, and are bounded for `d<D`.
+  - `σ` cancels exactly: `P̂=A_n/(σ√n)` with `A_n=g(x)+O(1/√n)`.
+  - So the ratio is `√((m−1)/m)·A_m/A_{m−1}=1+O_D(1/√m)`. You need `σ ≥ √(γ/2)` so that `x=O(1/√m)`. Your constants give this.
+  - No variance-continuity theorem is needed.
+
+**Points to preserve in the proof**
+1. **Constant order.** Choose `q>max(q₀,e^{−θ_min})` first, then `D` from `(q/q₀)^D ≥ C₀`, then `η` with `1+η ≤ q·e^{θ_min}`, then `N`. This is the exact place where the original `C·λ^d` argument failed. At `d=1` the bounded-gap factor must be `1+η` with `η` small. A crude constant `2b²` would not be absorbed. Your same-law ratio `→1` fixes this, but the proof must state the `η` condition.
+2. **LLT hypotheses.** They are strict, `γ<1/2`, with `α` and `β` chosen strictly larger than the tilted-law moments. Use the same `p̂_u` for `n=m` and `n=m−1`, so `N_LLT<m−1`.
+3. **Lean-level obligations.**
+   - **Derivative:** `F'=Var` as a finite-sum `HasDerivAt`.
+   - **Tilted law:** build it with `finiteWeightLaw`, with weights `(ν_i+c·1_{i=1})e^{θx_i}` as `NNReal`. Identify its mean, variance, atoms and moments.
+   - **Change of measure:** prove `P(S_n=k)=M^n e^{−θk}P̂(S_n=k)` for `Measure.pi` over `Fin n → ℤ`. Here `M=Z/(1−ε+c)`. This is the largest routine-but-nontrivial piece.
+   - **Real power:** convert `q^((r−s)m)` from `rpow` to `q^d` with `d=k−ℓ∈ℕ`.
+   - **Positivity:** record `P̂>0`, hence `P(S_{m−1}=ℓ)>0`, as a by-product.
+
+**Genuine remaining proof obligations**
+- The finite-sum analytic setup: `Z, Z', Z''`, the IVT, `θ∈[0,L]`, `θ≥s/H²`, and the `M≤1` and rate inequalities.
+- The tilted-law construction and the product-measure change of measure.
+- The two LLT corollaries, which need only `e^{−x²/2} ≥ 1−x²/2`:
+  - the near-mean `P̂ ≍ 1/√n` bounds for bounded residual;
+  - the same-law ratio `1+O_D(1/√m)`.
+- The large/bounded split with the constant order above.
+
+**Record-keeping.**
+- This is an alternative route. It bypasses the source's `c`-monotonicity claim, variance continuity, the derivative of the rate function, and `b_{ε,δ/4}`.
+- R5, the Laurent-polynomial issue and the reversed monotonicity remain recorded, and the manuscript is unchanged.
+- This is an assessment only. It makes no whole-optimality, Cauchy, coverage, publication, Comparator or Palomar claim.

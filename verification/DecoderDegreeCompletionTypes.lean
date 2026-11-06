@@ -1,0 +1,26 @@
+module
+
+import CriticalTrees
+
+#check CriticalTrees.FoataFuchs.stepTarget_total
+#check CriticalTrees.FoataFuchs.attachment_injective
+#check CriticalTrees.FoataFuchs.scanParent_reachesRoot
+#check CriticalTrees.FoataFuchs.scanTree_degree
+#check CriticalTrees.FoataFuchs.existsUnique_decodes
+#check CriticalTrees.FoataFuchs.decode_decodes
+#check CriticalTrees.FoataFuchs.decode_unique
+#check CriticalTrees.FoataFuchs.firstOccurrence_block_depth
+#check CriticalTrees.FoataFuchs.firstOccurrence_block_height
+#check CriticalTrees.FoataFuchs.terminal_path_height_bound
+#check CriticalTrees.LabeledPlaneTree.degree_multiset_eq
+#check CriticalTrees.Law.map_labeledTreeLaw_degreeSum
+#check CriticalTrees.Law.labeledTreeLaw_degree_multiset_law
+#check CriticalTrees.Law.map_labeledTreeLaw_relabel
+#check CriticalTrees.Probability.eq_of_finite_fibers_of_constant_atoms
+#check CriticalTrees.Probability.exists_perm_of_vector_multiset_eq
+#check CriticalTrees.Law.map_labeledTreeLaw_degree
+#check CriticalTrees.Law.degreeFinset_nonempty_of_valid
+#check CriticalTrees.Law.compression_probability_coupling
+#check CriticalTrees.Law.uniform_degree_height_event_compression
+#check CriticalTrees.FoataFuchs.decodes_attachmentEquiv
+#check CriticalTrees.FoataFuchs.stepTarget_compressed_leaf

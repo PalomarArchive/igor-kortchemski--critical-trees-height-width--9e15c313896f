@@ -1,0 +1,199 @@
+version: v0.4
+project:
+  name: 'Critical trees are neither too short nor too fat'
+  description: >-
+    Lean 4 proofs of the main results of Addario-Berry, Donderwinkel and Kortchemski, "Critical
+    trees are neither too short nor too fat" (arXiv:2311.06163). For every critical offspring law,
+    the height of the size-conditioned Bienaymé tree divided by log n tends to infinity and its width
+    divided by n tends to zero in probability, along admissible sizes. These bounds are
+    sharp: for every function f tending to infinity, a single critical offspring law has
+    limsup P(height < f(n) log n) = 1 and limsup P(width > n/f(n)) = 1. For critical offspring laws in the local domain of attraction of the asymmetric
+    Cauchy law (mu_n = L(n)/n^2 with L slowly varying), the height divided by an explicit scale h_n
+    and the width divided by n E[Y 1{Y >= a_n}] both converge to 1 in probability,
+    and height times width is O_P(n log n). The entry also includes the stochastic
+    ordering of heights of uniform labelled trees with given degree sequences (Addario-Berry and
+    Donderwinkel, Theorem 9), used in the paper. All 23 named results of the paper (its theorem, proposition,
+    lemma and corollary environments) are proved in the repository; this Palomar entry compares the headline
+    results.
+  authors:
+  - Igor Kortchemski
+  responsible_maintainers:
+  - Igor Kortchemski
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.PR
+  - math.CO
+  msc2020:
+  - 60J80
+  - 60C05
+  - 05C05
+  - 60F05
+sources:
+- title: Critical trees are neither too short nor too fat
+  authors:
+  - Louigi Addario-Berry
+  - Serte Donderwinkel
+  - Igor Kortchemski
+  type: paper
+  relationship: formalizes
+  id: arXiv:2311.06163
+  location: https://arxiv.org/abs/2311.06163
+  author_endorsement: participated
+  note: >-
+    The formalization follows arXiv:2311.06163v2. The manuscript is not redistributed in this
+    repository. Full inventory, line locators, source findings (R1-R14) and proof-route
+    correspondence are in FORMALIZATION_REPORT.md.
+- title: Random trees have height O(sqrt(n))
+  authors:
+  - Louigi Addario-Berry
+  - Serte Donderwinkel
+  type: paper
+  relationship: formalizes
+  id: arXiv:2201.11773
+  location: https://arxiv.org/abs/2201.11773
+  note: >-
+    Theorem 9 (stochastic order of heights for degree sequences), cited by the paper, is formalized
+    following its Section 4, with a corrected class-multiplicity count.
+- title: Condensation in critical Cauchy Bienaymé-Galton-Watson trees
+  authors:
+  - Igor Kortchemski
+  - Loïc Richier
+  type: paper
+  relationship: independently-proves
+  id: arXiv:1804.10183
+  location: https://arxiv.org/abs/1804.10183
+  note: >-
+    Theorem 21 (total-variation approximation of the exploration processes) and Proposition 24
+    (Skorokhod limit), cited by the paper, are reproved by a different route: a self-contained local
+    one-big-jump estimate replacing Berger's theorem, an explicit deletion density, and a maximal weak
+    law; the breadth-first case follows from equality of exploration laws.
+related_formalizations: []
+status:
+  scope: >-
+    The compared targets are listed in comparator.json: the four headline results of the paper's
+    Introduction (thm:height_critical0, thm:critical_short_trees0,
+    thm:heightCauchy0, cor:hw) and the cited stochastic-order theorem, plus four supporting targets:
+    two statements used inside compared definitions (LabeledTree.instFinite, Law.ennreal_isScalarTower)
+    and two meaning-fixing facts (Law.isProbabilityMeasure_sizeLaw,
+    Cauchy.IsLocalCauchy.admissibleAtTop_eq_atTop). The Challenge has one deliberate sorry per target;
+    the counts below refer to the Solution and the whole development. The repository additionally proves all
+    other named results of the paper (lem:equiv, rk:anbn, lem:cvproba, thm:dTVLoc, prop:W, cor:width,
+    prop:GWRW and the universal and optimality lemmas) and further unnamed assertions; remaining
+    unnamed background assertions are listed in FORMALIZATION_REPORT.md.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+  main_results:
+  - declaration: CriticalTrees.Universal.critical_height_width
+    file: CriticalTrees/Universal/Main.lean
+    comparator_config: comparator.json
+  - declaration: CriticalTrees.Optimality.critical_short_wide
+    file: CriticalTrees/Optimality/Main.lean
+    comparator_config: comparator.json
+  - declaration: CriticalTrees.Cauchy.cauchy_height_width
+    file: CriticalTrees/MainResults.lean
+    comparator_config: comparator.json
+  - declaration: CriticalTrees.Cauchy.cauchy_height_mul_width
+    file: CriticalTrees/MainResults.lean
+    comparator_config: comparator.json
+  - declaration: CriticalTrees.Optimality.stochastic_order_height
+    file: CriticalTrees/Optimality/StochasticOrder.lean
+    comparator_config: comparator.json
+automation:
+  methods:
+  - method: agent
+    models:
+    - gpt-6-luna
+    - gpt-6.1-sol
+    framework: Codex (coordinator, 1-3 November 2026)
+    tool_setup: >-
+      Local Lean and Mathlib v4.35.0; Codex coordinator with proof workers and automated Claude
+      statement reviewers (lean-autoformalization-skills, Codex-orchestrator edition).
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local macOS machine (4-core iMac, 24 GB)
+  - method: agent
+    models:
+    - claude-opus-5-5
+    - claude-sonnet-5-5
+    - gpt-6.1-sol
+    - gpt-6-astra
+    - moonshotai/kimi-k3.1-pro
+    framework: Claude Code (coordinator, 6 November 2026) with background Codex workers
+    tool_setup: >-
+      Claude Opus coordinator; GPT 6.1 Sol and Kimi K3.1 Pro (via Open Math OS) proof workers in Git
+      worktrees; GPT 6 Astra research and statement-approval review; Claude Sonnet workers and
+      independent statement/sealing auditors (lean-autoformalization-skills-orchestrator-claude).
+      Frozen key statements were sealed only after compilation, axiom checks and an independent
+      re-audit. No native evaluation proof axioms used.
+    cost:
+      wall_time: about one day of campaign time
+      spend_usd: not tracked
+      hardware: local macOS machine (4-core iMac, 24 GB)
+    prompting_notes: >-
+      Formalize every named result and substantive assertion of the paper, preserve source findings
+      as explicit corrected statements, record proof-route departures, never weaken statements.
+  spend_usd: not tracked
+  notes: >-
+    Igor Kortchemski, a coauthor of the paper, is the responsible maintainer and approved the exact
+    key statements of the Cauchy results and the stochastic order, conditionally on an independent
+    GPT 6 Astra (effort ultra) statement review, which approved all of them.
+fidelity:
+  divergences: >-
+    Proof routes differ from the paper in several places (all recorded in FORMALIZATION_REPORT.md):
+    thm:critical_short_trees0 is proved both by a direct parent-path counting argument and by the paper's own
+    stochastic-order route; KR19 Theorem 21 and Proposition 24 are reproved (see sources); the
+    hub depth is controlled by weak records and a total-progeny bound instead of KR19 Theorem 2; the
+    survival estimates use corrected inequalities (lem:2 for n >= 1). Statements follow the paper
+    with documented conventions: limits along admissible sizes in thm:height_critical0 and
+    thm:critical_short_trees0 (the law
+    delta_1 has no admissible size); in the Cauchy results the paper's single symbol a_n is
+    instantiated by the introduction's quantile n P(Y >= a_n) -> 1, and slow variation includes
+    measurability, with positivity of L required only eventually. Source findings that change printed claims (false Vervaat/width identities,
+    missing LLT normalization, the scalar Cauchy centering, the third example's equivalents) concern
+    supporting statements, not the compared headline results.
+review:
+  status: agent-reviewed
+  reviewers:
+  - Claude Sonnet independent statement and sealing auditors
+  - Claude Opus research auditor
+  - GPT 6 Astra (effort ultra) statement-approval reviewer
+  notes: >-
+    Every compared statement passed an independent early statement review and, after its proof,
+    an independent sealing re-audit; records are in docs/source-reviews/. The responsible maintainer
+    approved the key statements conditionally on the Astra review. No human line-by-line review of
+    the Lean proofs is claimed.
+alignment:
+  namespace: CriticalTrees
+  statements:
+  - source: thm:height_critical0, lines 264-271
+    lean: CriticalTrees.Universal.critical_height_width
+    meaning: >-
+      For every critical offspring law, along admissible sizes, P(Height(T_n)/log n <= M) -> 0 for
+      every M, and P(Width(T_n)/n >= eps) -> 0 for every eps > 0.
+  - source: thm:critical_short_trees0, lines 282-289
+    lean: CriticalTrees.Optimality.critical_short_wide
+    meaning: >-
+      For every f tending to infinity there is a critical offspring law such that both
+      limsup P(Height(T_n) < f(n) log n) and limsup P(Width(T_n) > n/f(n)) equal 1 along admissible sizes.
+  - source: thm:heightCauchy0, lines 306-322
+    lean: CriticalTrees.Cauchy.cauchy_height_width
+    meaning: >-
+      If mu is critical with mu_n = L(n)/n^2 (L measurable, eventually positive, slowly varying), then
+      for every sequence a with n P(Y >= a_n) -> 1, Height(T_n)/h_n -> 1 and
+      Width(T_n)/(n E[Y 1{Y >= a_n}]) -> 1 in probability, where
+      h_n = integral from 1 to n E[Y 1{Y >= a_n}] of dx/(x E[Y 1{Y >= x}]).
+  - source: cor:hw, lines 324-327
+    lean: CriticalTrees.Cauchy.cauchy_height_mul_width
+    meaning: Under the same hypothesis, Height(T_n) * Width(T_n) = O_P(n log n).
+  - source: thm:stochastic_order (AD22 Theorem 9), lines 1285-1290
+    lean: CriticalTrees.Optimality.stochastic_order_height
+    meaning: >-
+      If the degree sequence d is obtained from d' by a finite chain of skewing steps (moving a child
+      from a vertex of smaller degree to one of larger degree), the height of a uniform labelled tree
+      with degree sequence d is stochastically dominated by that for d'.

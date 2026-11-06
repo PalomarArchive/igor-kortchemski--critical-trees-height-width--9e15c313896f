@@ -1,0 +1,67 @@
+Optimality.critical_short_wide : ∀ (f : ℕ → ℝ),
+  Tendsto f atTop atTop →
+    ∃ (μ : PMF ℕ),
+      Law.IsCritical μ ∧
+        limsup (fun (n : ℕ) => ((Law.sizeLaw μ n) {t : PlaneTree | ↑t.height < f n * Real.log ↑n}).toReal)
+              (Law.admissibleAtTop μ) =
+            1 ∧
+          limsup (fun (n : ℕ) => ((Law.sizeLaw μ n) {t : PlaneTree | ↑n / f n < ↑t.width}).toReal)
+              (Law.admissibleAtTop μ) =
+            1
+@Optimality.fixed_degree_height_upper_tail : ∀ {n : ℕ},
+  2 ≤ n →
+    ∀ (d : Fin n → ℕ),
+      FoataFuchs.ValidDegree d →
+        ∀ (a : Fin n) (L : ℕ),
+          ((Measure.uniformOfFinset (Law.degreeFinset d)) {T : LabeledTree n | 2 * L + 1 < T.height}).toReal ≤
+            ↑n ^ 2 * Real.exp (-↑(d a) * ↑L / (↑n - 1))
+Optimality.height_tail_le_degree_tail : ∀ (μ : PMF ℕ) (n : ℕ),
+  2 ≤ n →
+    Law.Admissible μ n →
+      ∀ (g : ℝ),
+        0 < g →
+          ((Law.sizeLaw μ n) {t : PlaneTree | 6 * g * Real.log ↑n + 3 ≤ ↑t.height}).toReal ≤
+            ((Law.sizeLaw μ n) {t : PlaneTree | ↑t.maxDegree ≤ ↑n / g}).toReal + 1 / ↑n
+Optimality.short_height_ge_large_degree_sub : ∀ (μ : PMF ℕ) (n : ℕ),
+  2 ≤ n →
+    Law.Admissible μ n →
+      ∀ (g H : ℝ),
+        0 < g →
+          6 * g * Real.log ↑n + 3 ≤ H →
+            ((Law.sizeLaw μ n) {t : PlaneTree | ↑n / g < ↑t.maxDegree}).toReal - 1 / ↑n ≤
+              ((Law.sizeLaw μ n) {t : PlaneTree | ↑t.height < H}).toReal
+Optimality.short_wide_subsequence_of_large_degree : ∀ (μ : PMF ℕ) (m : ℕ → ℕ),
+  StrictMono m →
+    (∀ (i : ℕ), Law.Admissible μ (m i)) →
+      ∀ (f g : ℕ → ℝ),
+        (∀ᶠ (i : ℕ) in atTop, 2 ≤ m i ∧ 0 < g (m i) ∧ 6 * g (m i) * Real.log ↑(m i) + 3 ≤ f (m i) * Real.log ↑(m i)) →
+          (∀ᶠ (i : ℕ) in atTop, ↑(m i) / f (m i) ≤ ↑(m i) / g (m i)) →
+            Tendsto (fun (i : ℕ) => ((Law.sizeLaw μ (m i)) {t : PlaneTree | ↑(m i) / g (m i) < ↑t.maxDegree}).toReal)
+                atTop (𝓝 1) →
+              Tendsto
+                  (fun (i : ℕ) =>
+                    ((Law.sizeLaw μ (m i)) {t : PlaneTree | ↑t.height < f (m i) * Real.log ↑(m i)}).toReal)
+                  atTop (𝓝 1) ∧
+                Tendsto (fun (i : ℕ) => ((Law.sizeLaw μ (m i)) {t : PlaneTree | ↑(m i) / f (m i) < ↑t.width}).toReal)
+                  atTop (𝓝 1)
+Law.labeledTreeLaw_maxDegree_event : ∀ (μ : PMF ℕ) (n : ℕ) (A : Set ℕ),
+  (Law.labeledTreeLaw μ n) {T : LabeledTree n | T.maxDegree ∈ A} = (Law.sizeLaw μ n) {t : PlaneTree | t.maxDegree ∈ A}
+def CriticalTrees.Law.IsCritical : PMF ℕ → Prop :=
+fun (μ : PMF ℕ) => ∑' (k : ℕ), ↑k * μ k = 1
+def CriticalTrees.Law.admissibleAtTop : PMF ℕ → Filter ℕ :=
+fun (μ : PMF ℕ) => atTop ⊓ 𝓟 {n : ℕ | Law.Admissible μ n}
+def CriticalTrees.Law.sizeLaw : PMF ℕ → ℕ → Measure PlaneTree :=
+fun (μ : PMF ℕ) (n : ℕ) => (Law.sizeMass μ n)⁻¹ • Law.finiteSizeMeasure μ n
+def CriticalTrees.Law.degreeFinset : {n : ℕ} → (Fin n → ℕ) → Finset (LabeledTree n) :=
+fun {n : ℕ} (d : Fin n → ℕ) => {T : LabeledTree n | T.degree = d}
+def CriticalTrees.LabeledTree.degree : {n : ℕ} → LabeledTree n → Fin n → ℕ :=
+fun {n : ℕ} (t : LabeledTree n) (v : Fin n) => {w : Fin n | w ≠ t.root ∧ t.parent w = v}.card
+def CriticalTrees.FoataFuchs.ValidDegree : {n : ℕ} → (Fin n → ℕ) → Prop :=
+fun {n : ℕ} (d : Fin n → ℕ) => ∑ i : Fin n, d i + 1 = n
+def CriticalTrees.PlaneTree.height : PlaneTree → ℕ :=
+fun (t : PlaneTree) => t.vertices.toFinset.sup List.length
+def CriticalTrees.PlaneTree.width : PlaneTree → ℕ :=
+fun (t : PlaneTree) => (Finset.range (t.height + 1)).sup t.generationSize
+def CriticalTrees.PlaneTree.maxDegree : PlaneTree → ℕ :=
+fun (t : PlaneTree) =>
+  t.vertices.toFinset.sup fun (u : List ℕ) => (Option.map PlaneTree.rootDegree (t.fringe? u)).getD 0

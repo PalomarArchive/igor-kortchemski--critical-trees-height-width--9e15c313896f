@@ -1,0 +1,52 @@
+def CriticalTrees.Optimality.unaryTiltLaw : {K : ℕ} → (ν : Fin (K + 1) → NNReal) → 0 < ν 0 → NNReal → ℝ → PMF ℤ :=
+fun {K} ν h0 c θ =>
+  PMF.map (fun i => ↑↑i - 1)
+    (CriticalTrees.Probability.finiteExponentialLaw (CriticalTrees.Optimality.unaryWeights ν c) ⋯ (fun i => ↑(↑↑i - 1))
+      θ)
+@CriticalTrees.Optimality.unaryTiltLaw_atom : ∀ {K : ℕ} (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0) (c : NNReal) (θ : ℝ)
+  (j : Fin (K + 1)),
+  ((CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ) (↑↑j - 1)).toReal =
+    ↑(CriticalTrees.Optimality.unaryWeights ν c j) * Real.exp (θ * ↑(↑↑j - 1)) /
+      CriticalTrees.Probability.finiteExpPartition (CriticalTrees.Optimality.unaryWeights ν c) (fun i => ↑(↑↑i - 1)) θ
+@CriticalTrees.Optimality.integrable_unaryTiltLaw : ∀ {K : ℕ} (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0) (c : NNReal)
+  (θ : ℝ) (f : ℤ → ℝ), MeasureTheory.Integrable f (CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ).toMeasure
+@CriticalTrees.Optimality.unaryTiltLaw_mean : ∀ {K : ℕ} (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0) (c : NNReal) (θ : ℝ),
+  ∫ (z : ℤ), ↑z ∂(CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ).toMeasure =
+    CriticalTrees.Probability.finiteExpMean (CriticalTrees.Optimality.unaryWeights ν c) (fun i => ↑(↑↑i - 1)) θ
+@CriticalTrees.Optimality.unaryTiltLaw_abs_moment_le : ∀ {K : ℕ} (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0) (c : NNReal)
+  (θ : ℝ) (j : ℕ), ∫ (z : ℤ), |↑z| ^ j ∂(CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ).toMeasure ≤ (↑K + 1) ^ j
+@CriticalTrees.Optimality.unaryTiltLaw_change_sum : ∀ {K : ℕ} (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0) (c : NNReal)
+  (θ : ℝ) (n : ℕ) (k : ℤ),
+  (MeasureTheory.Measure.pi fun x => (CriticalTrees.Optimality.unaryPerturbationLaw ν h0 c).toMeasure).real
+      {ω | ∑ i, ω i = k} =
+    (CriticalTrees.Probability.finiteExpPartition (CriticalTrees.Optimality.unaryWeights ν c) (fun i => ↑(↑↑i - 1)) θ /
+            ∑ j, ↑(CriticalTrees.Optimality.unaryWeights ν c j)) ^
+          n *
+        Real.exp (-θ * ↑k) *
+      (MeasureTheory.Measure.pi fun x => (CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ).toMeasure).real
+        {ω | ∑ i, ω i = k}
+@CriticalTrees.Probability.hasDerivAt_finiteExpMean_actual_variance : ∀ {α : Type u_1} [inst : Fintype α]
+  [inst_1 : MeasurableSpace α] [MeasurableSingletonClass α] (w : α → NNReal) (hw : ∑ i, w i ≠ 0) (x : α → ℝ) (θ : ℝ),
+  HasDerivAt (CriticalTrees.Probability.finiteExpMean w x)
+    (∫ (i : α),
+      (x i - ∫ (j : α), x j ∂(CriticalTrees.Probability.finiteExponentialLaw w hw x θ).toMeasure) ^
+        2 ∂(CriticalTrees.Probability.finiteExponentialLaw w hw x θ).toMeasure)
+    θ
+@CriticalTrees.Probability.finiteExpVariance_pos_of_two_weights : ∀ {α : Type u_1} [inst : Fintype α] (w : α → NNReal),
+  ∑ i, w i ≠ 0 →
+    ∀ (x : α → ℝ) (i j : α),
+      0 < w i → 0 < w j → x i ≠ x j → ∀ (θ : ℝ), 0 < CriticalTrees.Probability.finiteExpVariance w x θ
+@CriticalTrees.Probability.strictMono_finiteExpMean : ∀ {α : Type u_1} [inst : Fintype α] (w : α → NNReal),
+  ∑ i, w i ≠ 0 →
+    ∀ (x : α → ℝ) (i j : α), 0 < w i → 0 < w j → x i ≠ x j → StrictMono (CriticalTrees.Probability.finiteExpMean w x)
+'CriticalTrees.Optimality.unaryTiltLaw_atom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_abs_moment_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_change_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.hasDerivAt_finiteExpMean_actual_variance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.finiteExpVariance_pos_of_two_weights' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.strictMono_finiteExpMean' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+∀ (μ : PMF ℕ), Cauchy.IsLocalCauchy μ → ∀ (x : ℝ), 0 < Cauchy.tailFirstMoment μ x : Prop
+∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ →
+    (∀ (x : ℝ), 0 < Cauchy.tailFirstMoment μ x) ∧
+      Tendsto (fun (n : ℕ) => Cauchy.localMassCoefficient μ n / Cauchy.tailFirstMoment μ ↑n) atTop (𝓝 0) : Prop

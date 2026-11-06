@@ -1,0 +1,120 @@
+# Review: tail Karamata completion and tail-mean early statements
+
+I made no edits, builds, agents or models. I did not re-run any command.
+
+## Verdicts
+
+| Item | Verdict |
+|---|---|
+| Actual `local_tail_karamata` / `tail_probability_ratio_tendsto_one` (statement, source correspondence, proof) | **PASS** |
+| Mechanical evidence (4241 jobs, 431 closures, no-hole file, types output) | **PASS**, relying on the coordinator's run records (see caveats) |
+| Early target 1: critical series identity | **PASS** as a statement, with a required companion (summability) |
+| Early target 2: critical `tailFirstMoment → 0` | **PASS** as a statement; the proof must go through integrability |
+| Early target 3: `L(n)/tailFirstMoment(n) → 0` | **INCOMPLETE** as stated; it needs a positivity companion |
+| Early target 4: `SlowlyVarying (tailFirstMoment μ)` on real `x` | **PASS** as a statement, with a note on derived regularity |
+
+## 1. Tail Karamata: PASS
+
+**Source correspondence (lines 306–316, 714).**
+- The source asserts `μ[n,∞) ~ L(n)/n` with `μ_n = L(n)/n²`.
+- The Lean conclusion is `n·(μ.toMeasure {k | n ≤ k}).toReal / localMassCoefficient μ n → 1` (`TailKaramata.lean:32`).
+- The cutoff `n ≤ k` is the inclusive `[n,∞)`.
+- The probabilities come from the actual `PMF ℕ`.
+- `localMassCoefficient μ n = n²·(μ n).toReal` equals `L n` for `n ≥ 1` (`TailKaramata.lean:39-41`). This replacement is exact, not an approximation.
+- Because `L` is eventually positive, the ratio form is equivalent to `P(Y≥n) ~ L(n)/n`.
+- The underlying `tail_probability_ratio_tendsto_one` is stated with the source's own `L`. It takes no criticality, as you said.
+
+**Hypotheses.**
+- `IsLocalCauchy` is critical, plus a measurable, eventually positive, `SlowlyVarying` `L`, plus the mass identity for `n ≥ 1` (`LocalCauchyDefinitions.lean:30`).
+- This matches the early-review PASS.
+- Criticality is carried but unused in the proof (`obtain ⟨_, …⟩`).
+- Nothing analytic is bundled: there is no normalized domination and no monotonicity.
+
+**Proof route, checked step by step.**
+- **Floor identity** (`FloorIntegral.lean`). `lintegral_nat_floor` uses the disjoint `Ico n (n+1)` partition, `lintegral_iUnion` and the unit volume. It is valid for `ℝ≥0∞` with no finiteness assumption. `_tail` uses the indicator with `n ≤ ⌊x⌋₊ ↔ n ≤ x`.
+- **Atom tail** (`TailKernelIntegral.lean:22`). Conversion goes via `integral_eq_lintegral_of_nonneg_ae` and `ofReal_toReal` (the atoms are finite), then `toMeasure_apply` on the countable set. This gives exactly `(μ.toMeasure {j | n ≤ j}).toReal`, including `n = 0`.
+- **Scaling** (`:47`). `integral_comp_mul_right_Ioi` gives `n⁻¹ • ∫_{Ioi n}`, and `Ioi` and `Ici` differ by a null set. The algebra `n²·n⁻¹·T/z = n·T/z` holds for any real `z`, including `0` under totalized division. The integral over `Ioi 1` therefore equals `n·P(Y≥n)/L(n)` for every `n ≥ 1`.
+- **Pointwise limit** (`TailKernelLimit.lean`).
+  - `r_n = ⌊tn⌋/n → t`, and the moving-factor lemma gives `L(r_n n)/L(n) → 1`. It uses UCT on compact ratio bands, and `a/2 < r_n < a+1` eventually.
+  - `L(k)/k² · n²/L(n) = (L k/L n)·(n/k)²`, which tends to `t⁻²`. The case `L n = 0` is harmless because both sides are totalized to 0.
+  - `1 ≤ ⌊tn⌋` holds for `n ≥ 1`, `t ≥ 1`, so `hmass` applies.
+- **Bound** (`TailKernelBound.lean`).
+  - Potter with `ε = 1/2` gives `L k/L n ≤ A (k/n)^{1/2} ≤ A t^{1/2}`, since `n ≤ k ≤ tn`.
+  - Because `⌊tn⌋ ≥ tn/2` (from `k ≥ n ≥ 1` and `tn < k+1`), `(n/k)² ≤ (2/t)²`.
+  - The product is `4A·t^{-3/2}`, with `C = 4A > 0`.
+  - The bound holds eventually in `n`, uniformly in `t ≥ 1`, with the finite prefix handled by `filter_upwards`. Nonnegativity uses `L n > 0` eventually.
+- **DCT** (`TailKernelConvergence.lean`).
+  - Measurability of each `F_n` is explicit: a countable-domain function composed with `Nat.floor`, with a constant divisor. It does not use measurability of `L`.
+  - The dominating function `C·t^{-3/2}` is integrable on `Ioi 1` via `integrableOn_Ioi_rpow_of_lt`.
+  - The a.e. limit is `t⁻²`, and `∫_{Ioi 1} t⁻² = 1` is computed explicitly.
+  - Hence `∫F_n → 1`, and by the identity above this equals `n·P(Y≥n)/L(n)` for `n ≥ 1`.
+- **Wrapper** (`TailKaramata.lean:20-28, 32-42`). It uses `congr'` on `eventually_ge_atTop 1`, then `hcoeff` by `field_simp` with `n ≠ 0`.
+
+I found no mathematical or fidelity gap.
+
+**Scope notes (not defects).**
+- The theorem is over integer `n`. Line 714 itself, and the real-`a_n` uses at 710 and 720, are not claimed here. The ones I found are `P(Y ≥ a_n+2) ~ P(Y ≥ a_n)` and the real-`x` tail. They need `P(Y≥x) = P(Y≥⌈x⌉)` and `L(m+2)/L(m) → 1`. The latter follows from the moving-ratio lemma, but it is a later step.
+- The source's "`|X| > a_n` ⇔ `Y ≥ a_n+2`" (line 710) is exact only for integer `a_n`. This is a minor source looseness, and it matters when the `b_n` step is formalized.
+- The first-moment asymptotic `E[Y 1{Y≥n}] ~ ℓ⋆(n)` in line 714 is not closed by this result.
+- **Retained, not closed:** first-moment/`ℓ⋆` asymptotics, `V` slow variation, `lem:equiv`, `rk:anbn`, quantiles, stable limits, KR19 and the main Cauchy theorem. The named count stays 15/23 plus degrees. I found no claim in any file I read that it increased. I did not open `FORMALIZATION_REPORT.md` or `ROADMAP.md`.
+
+## 2. Evidence: PASS (relying on coordinator run records)
+
+- **`build-output.txt`:** "Build completed successfully (4241 jobs)". The status file records exit 0.
+- **`axioms-output.txt`:**
+  - Grep for `depends on axioms` gives exactly **431** entries.
+  - There is no `sorryAx` or `ofReduceBool`.
+  - The four "error" hits are declaration names (`integral_scaledIntegerKernel_error_le`, `scaled_local_error_le_constant`, `mass_ratio_le_of_scaled_errors`, `mass_ratio_le_of_two_scaled_half_errors`).
+  - The ten new declarations appear (lines 550–561), each depending only on `propext`, `Classical.choice` and `Quot.sound`. `verification/Axioms.lean:432-441` requests exactly those ten.
+- **Source scan:** no `sorry`, `axiom` or `native_decide` under `CriticalTrees/`. The only `admit` hit is the word in a docstring in `ExchangeableVectors.lean`.
+- **Types output:** matches the Lean text I read. `local_tail_karamata` is stated over `IsLocalCauchy` and `localMassCoefficient`, with `⌊t·n⌋₊` and `Ioi 1` as reviewed.
+- **Import closure:** `CriticalTrees.lean:3` imports `TailKaramata`, which imports `TailKernelConvergence` and `TailKernelIntegral`, so it pulls in the other four new files.
+- **Not in the closure, as expected:** a grep shows `TailKernelBand` is not referenced by any `.lean` or `.toml` file, so it is outside the build. I did not open it. `TailMeanDefinitions` is imported only by `verification/TailMeanTarget.lean`.
+
+**Caveats.**
+- I did not re-run anything. That the outputs correspond to the current sources rests on the "unchanged inputs" note in `tail-karamata-check-status.txt` and on Glob modification-time ordering. That ordering is a weak inference, and I didn't confirm its sort direction.
+- The status file is the coordinator's text, not raw terminal logs.
+- I did not read the 420 older axiom lines individually. A grep found no forbidden names in the file.
+
+## 3. EARLY STATEMENT checkpoint (not counted as proved)
+
+**Definition** (`TailMeanDefinitions.lean:18`):
+`tailFirstMoment μ x = ∫ k:ℕ, (if x ≤ (k:ℝ) then (k:ℝ) else 0) ∂μ.toMeasure`.
+
+- It is the actual Bochner expectation `E[Y·1{Y≥x}]` over the actual PMF measure.
+- The cutoff is inclusive, as in lines 316 and 712.
+- The normalization is the raw first moment with no scaling.
+- It hides no tail estimate and no regularity.
+- `#print` in the types output matches the source file.
+- The real integral returns `0` on non-integrable functions. For heavy-tailed non-critical laws it therefore gives junk `0` for every `x`. All four targets avoid relying on that (see below), but proofs must respect it.
+
+**Target 1: critical series identity.** For `Law.IsCritical μ` and all `x`, `tailFirstMoment μ x = ∑' k, if x ≤ k then k·(μ k).toReal else 0`.
+- **PASS** as a statement.
+- Criticality is the ENNReal series `∑ k·μ k = 1`, so `lintegral (k) = 1 < ∞`. That gives integrability from the hypothesis, and the identity is then true and non-vacuous.
+- **Required companion:** the real `tsum` is also totalized (non-summable gives `0`), so `0 = 0` could satisfy the identity. Prove integrability and `Summable` separately, or state `Summable` as a conjunct. Do not let the identity stand alone.
+
+**Target 2: critical `tailFirstMoment μ → 0` at `atTop`.**
+- **PASS** as a statement.
+- It holds for every critical `μ`, including unary. For `μ 1 = 1` the value is `0` once `x > 1`.
+- This is the target most exposed to the junk `0`: a non-integrable integrand would satisfy it trivially. The proof must go through target 1's integrability and a dominated or tail-of-series argument. Using the totalization would be a bypass, not a proof.
+
+**Target 3: `IsLocalCauchy μ → localMassCoefficient μ n / tailFirstMoment μ n → 0`.**
+- **INCOMPLETE** as stated (not false).
+- The source (`rk:anbn`, line 726, with 712) states `L(n) = o(ℓ⋆(n))` with `ℓ⋆ > 0` implicit. In Lean, the real division sends a zero denominator to `0`, so the `Tendsto` conclusion would hold even where `tailFirstMoment μ n = 0`. It is therefore weaker than the source claim.
+- Fix: also assert `∀ᶠ n, 0 < tailFirstMoment μ n`, derived from eventual positivity of `L` plus integrability. Alternatively, state it as `IsLittleO atTop (localMassCoefficient μ ·) (fun n => tailFirstMoment μ n)`. That form forces `E n = 0 ⇒ L n = 0`, and `L n > 0` eventually, so it implies positivity.
+- Fidelity is otherwise fine: `n²μ_n = L(n)`, and the cutoff `n ≤ k` gives `∑_{k≥n} L(k)/k`. The statement also needs the series identity from target 1.
+
+**Target 4: `IsLocalCauchy μ → SlowlyVarying (tailFirstMoment μ)` on real `x`.**
+- **PASS** as a statement.
+- The real-`x` form is the right one. Lines 716–720 use real `x` and real `a_n`, and `tailFirstMoment μ x = tailFirstMoment μ ⌈x⌉`.
+- The repository's `SlowlyVarying` is the ratio form only. It is not hollow: `0/0 = 0 ≠ 1`, so `E(ax)/E(x) → 1` forces `E ≠ 0` eventually.
+- Downstream use, such as Potter on `V`, will need measurability and eventual positivity of `tailFirstMoment μ`. Both are derivable (it is antitone, so measurable, and positive eventually). Record them as explicit lemmas rather than assuming them.
+- The claim is true: `E(n) = ∑_{k≥n} L(k)/k` with `∑ L(k)/k < ∞` from criticality, and BGT 1.5.9 gives slow variation.
+- This is stronger than the sequence claim at line 714, and so is no weaker than the source.
+
+**Common requirements.**
+- Eventual positivity and finiteness of the first moment must be proved from criticality and the local mass. Hypotheses on the tail, the moment or its asymptotics must not be added.
+- `Law.IsCritical` is used consistently with `IsLocalCauchy`. `StableTrees.IsCritical` still coexists as a duplicate definition (housekeeping only).
+- Full real quantiles and `ℓ⋆ ∼ tailmean` remain later work.
+
+No publication, Comparator or Palomar claim is made.

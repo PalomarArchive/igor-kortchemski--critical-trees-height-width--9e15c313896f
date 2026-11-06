@@ -1,0 +1,6 @@
+∀ {n : ℕ} (d : Fin n → ℕ), WordSpace d = { w // ∀ (i : Fin n), {k | w k = i}.card = d i } : Prop
+∀ {n : ℕ} (d : Fin n → ℕ), ValidDegree d → Nonempty (WordSpace d) : Prop
+∀ {n : ℕ} (d : Fin n → ℕ), ValidDegree d → ∀ (w : WordSpace d), supportCount ↑w = Compression.positiveCount d : Prop
+∀ {n : ℕ} (d : Fin n → ℕ),
+  ValidDegree d → ∀ (w : WordSpace d), repeatCount ↑w = n - Compression.positiveCount d - 1 : Prop
+∀ {n : ℕ} (d : Fin n → ℕ) (w : WordSpace d) (i : Fin n), {k | ↑w k = i}.card = d i : Prop

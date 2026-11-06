@@ -1,0 +1,25 @@
+∀ {n : ℕ} (T : LabeledTree n) (v : Fin n),
+  (rootPath T v).length = T.depth v + 1 ∧ (rootPath T v).head? = some T.root ∧ (rootPath T v).getLast? = some v : Prop
+∀ {n : ℕ} (T : LabeledTree n) (leaf u v : Fin n),
+  (u, v) ∈ (rootPath T leaf).zip (rootPath T leaf).tail → v ≠ T.root ∧ T.parent v = u : Prop
+∀ {n : ℕ} (T : LabeledTree n),
+  2 ≤ n →
+    ∀ (i : ℕ) (leaf : Fin n),
+      (Compression.zeroLabels T.degree)[i]? = some leaf →
+        ∃ a Q R,
+          encoderPath? T i = some (a :: Q) ∧
+            a ∈ encoderSeenBefore T i ∧
+              (∀ v ∈ Q, v ∉ encoderSeenBefore T i) ∧
+                (a :: Q).getLast? = some leaf ∧ rootPath T leaf = R ++ a :: Q : Prop
+∀ {n : ℕ} (T : LabeledTree n), (encodeList T).length = n - 1 : Prop
+∀ {n : ℕ} (T : LabeledTree n) (v : Fin n), List.count v (encodeList T) = T.degree v : Prop
+∀ {n : ℕ} (d : Fin n → ℕ), ValidDegree d → ∀ (T : Compression.DegreeFiber d), ∃! w, Encodes T w : Prop
+∀ {n : ℕ} (d : Fin n → ℕ) (hd : ValidDegree d) (T : Compression.DegreeFiber d) (w : WordSpace d),
+  Encodes T w → decode d hd w = T : Prop
+∀ {n : ℕ} (d : Fin n → ℕ) (hd : ValidDegree d) (w : WordSpace d), Encodes (decode d hd w) w : Prop
+∀ {n : ℕ} (d : Fin n → ℕ) (hd : ValidDegree d),
+  ∃ e, (∀ (w : WordSpace d), e w = decode d hd w) ∧ ∀ (T : Compression.DegreeFiber d), Encodes T (e.symm T) : Prop
+∀ {n : ℕ} (d : Fin n → ℕ) (hd : ValidDegree d),
+  IsCompressed d →
+    Measure.map (fun w => ↑(decode d hd w)) (Measure.uniformOfFinset Finset.univ) =
+      Measure.uniformOfFinset (Law.degreeFinset d) : Prop

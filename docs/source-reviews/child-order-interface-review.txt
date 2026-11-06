@@ -1,0 +1,138 @@
+INDEPENDENT EARLY U05 A3 RECURSIVE-CONSTRUCTION INGREDIENT REVIEW
+Reviewer: /root/tree_interface_review
+Date: 1 November2026
+Source: cauchy_revision.tex1165–1213, nonplane labelled trees, forgetting plane
+order in prop:planetrees, and the later rooted-path representation. Project
+AGENTS.md and lean-statement-audit applied. No builds or library edits; this
+review owns only this record.
+
+VERDICT
+PASS for the two exact elaborated proposed ingredient targets and definitions
+in verification/ChildOrderInterface.lean. The coordinator reports the exact
+probe exited0. This is a sound finite representation/reconstruction ingredient,
+not a source fiber-count, uniform-law, or Foata–Fuchs completion claim.
+No implementation proof of this recursive construction is certified yet.
+
+REVIEWED IDENTITIES (SHA256)
+  cauchy_revision.tex: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+  verification/ChildOrderInterface.lean: ca7c5ad7bccdf1b47f63908d4c70abd67f1998ecb878e609d979b76f2d7c7e45
+  CriticalTrees/Tree/Labeled.lean: 709af93c72f37e853da2aa3f5711923d63c8498fb6faa8b6d347e722d7774e04
+The earlier independent labelled carrier/geometry statement and correspondence
+reviews are reused. Their current integrated75-export gate is bound in
+labeled-tree-interface-review.txt. Child and ChildOrder are transparent abbrevs;
+the earlier probe correction from opaque aliases affects inference, not meaning.
+
+SOURCE MEANING AND PROPOSED DEFINITIONS
+The source forgets sibling order while retaining distinct labels and all rooted
+parent/child edges. To reconstruct a plane realization of a nonplane labelled
+tree, each vertex must have an ordering of precisely its actual child labels.
+Forgetting the labels after that construction gives an actual finite ordered
+PlaneTree shape. Keeping the labels as well is needed for the full fiber.
+
+Child T v is EXACTLY {w:Fin n | w!=T.root and T.parent w=v}. It excludes the
+artificial root self-parent and includes all actual children, without a chosen
+subcollection. ChildOrder T v is an actual equivalence
+  Fin(T.degree v) equiv Child T v.
+Thus an input O enumerates every child once, distinguishing labels even when
+two resulting child subtree shapes happen to coincide. It supplies only an
+ordering, not an inverse construction, counting identity or uniformity theorem.
+The second target card(Child T v)=T.degree v is exactly the definition's child
+fiber cardinality, so each vertex admits such an order. No impossible order
+existence premise is being used to make the first target vacuous on valid T.
+
+EXACT RECURSIVE TARGET
+For every genuine LabeledTree T and every family of child-order equivalences O,
+the target asserts there exists a UNIQUE function f:Fin n->PlaneTree such that
+  f(v)=node(ofFn(i |-> f((O(v)(i)).val)))
+for every v. Each child position belongs to Fin(T.degree v), and the child list
+is the real ordered list of all child subtrees. It is not a multiset or set that
+would collapse identical child shapes. The asserted f is derived; no field of
+T or premise O supplies these subtree values or the desired recursion equation.
+
+WELL-FOUNDEDNESS AND UNIQUENESS
+If w belongs to Child T v, w!=root and parent(w)=v. The proved ordinary depth
+recurrence gives depth(w)=depth(v)+1, while depth(w)<n. Therefore n-depth(w)
+is strictly smaller than n-depth(v). Well-founded recursion on this natural
+measure constructs f. The same induction proves any two solutions coincide at
+every vertex after their child values coincide. These are genuine elementary
+finite tree facts supplied by the reviewed parent carrier, not convergence,
+acyclicity or depth-bound assumptions added to the source-facing theorem.
+
+The strict root exclusion in Child is essential: if the artificial root
+self-parent were retained, even a singleton would demand f(root)=node[f(root)],
+which has no finite PlaneTree solution. The current definition correctly avoids
+that error. Reachability also excludes every other parent cycle.
+
+BOUNDARY AND UNIFORMITY CHECKS
+- For n=0 there is no LabeledTree input; the universal assertion is vacuous,
+  and it does not assert a rooted empty plane tree exists.
+- A vertex with degree0 has empty child subtype and Fin0 index. ofFn is empty
+  and the equation forces f(v)=node[]=leaf. The singleton therefore gives the
+  unique root leaf, with no nonempty-word/default-root issue.
+- Quantification over all n,T,O is correct. No probability parameters or
+  source estimates are assumed. A family of child permutations is a legitimate
+  deterministic reconstruction input, not the desired plane-fiber conclusion.
+- The output is an actual WType/list-child PlaneTree at every vertex. It is
+  structurally finite, not an arbitrary solution in an infinite-tree carrier.
+
+NECESSARY LATER A3 BRIDGES / NONCLAIMS
+1. The root shape f(root) alone is insufficient for the full fiber equivalence:
+   changing the order of isomorphic child shapes may leave that unlabelled
+   PlaneTree shape unchanged. Reconstruct and preserve the bijective actual
+   vertex-address labelling as part of LabeledPlaneTree, so those distinct
+   child orders remain distinct labelled plane realizations.
+2. Prove every genuine labelled vertex appears exactly once in the reconstructed
+   root tree, equivalently a precise address-to-descendant/label bijection.
+   In particular size(f(root))=n, exact depth/parent correspondence, and actual
+   forgetting returns T must be PROVED; they are not conclusions explicitly
+   included in this ingredient target and cannot be counted supplied by it.
+3. Starting from a genuine labelled plane tree, recover each actual child-order
+   equivalence and prove both inverses against that reconstructed labelling.
+   Only then does the exact forget-plane fiber equivalence follow.
+4. The product_v(degree v)! cardinality, actual uniform random labelling law,
+   degree-conditioned uniformity, and labelled degree-vector law require
+   their separate counting/measure arguments. No factorial count is asserted
+   or assumed in this target. Its use in a future Foata–Fuchs argument likewise
+   does not prove either of that paper construction's inverse identities.
+
+EVIDENCE
+The coordinator reports the exact ChildOrderInterface probe passed elaboration
+exit0 after replacing aliases by abbrev for subtype/equivalence inference.
+This reviewer read the full final probe and the actual relevant parent-depth
+implementation and ran no Lean command. Early exact-statement checkpoint PASS;
+the recursive proof, full A3 fiber and later source probability results remain
+outside this review's completion scope.
+
+ACTUAL RECURSIVE INGREDIENT CORRESPONDENCE ADDENDUM
+This reviewer subsequently read all of Tree/ChildOrder.lean, SHA256
+3acc25ac0da4490bcbf89dbade11a4ee377067bf806f4c897be04937b292e309.
+Mathematical proof correspondence PASSES for its implemented ordinary
+ingredient: card_child is actual subtype cardinality; defaultChildOrder is
+derived from that equality; card_childOrder/card_childOrders correctly count
+the finite equivalences as factorials and their actual product. These are
+counts of CHILD ORDERS, not yet counts of the actual forget-plane fiber.
+depth_child uses the real nonroot parent-depth recurrence, and child_remaining_lt
+proves the strictly decreasing n-depth measure. buildSubtree performs genuine
+well-founded recursion with exactly those ordered child calls. Its recursion
+equation and uniqueness are proved by that same induction, hence the final
+exists_unique_recursive_subtree matches the exact early target. The ordinary
+rootDegree_buildSubtree corollary is the actual length of that child list.
+No hidden tree-labelling, size-n root count, full fiber equivalence or probability
+law has been inserted into the implementation. Coordinator reports focused
+compilation passed; the reviewed86-export saved axiom output already contains
+card_childOrders and exists_unique_recursive_subtree with only the allowed
+three axioms. The current full gate will be bound in a later addendum.
+
+COMPLETED CURRENT RECURSIVE-INGREDIENT GATE
+Coordinator reports default `lake build` passed3450jobs with no warnings and
+the subsequent verification/Axioms.lean probe exited0. This reviewer parsed
+the current86-export saved output and found only propext,Classical.choice,
+Quot.sound throughout, including the actual card_childOrders and
+exists_unique_recursive_subtree exports. The actual ChildOrder.lean retained
+reviewed SHA2563acc25ac0da4490bcbf89dbade11a4ee377067bf806f4c897be04937b292e309.
+Probe SHA2567ff9f30ea177436165a29038204fe1c04f14200177cfa3c41e05618835bc68d0;
+saved output SHA256058e33cc634a218033a5ff28e7ce96c8324974c4326133d1b7807910a81c35f6;
+entrypoint SHA256b6eecb4898f949ecc1b21875ac836cb11a26676aab7236fe8accc65e152d5f9a.
+Together with the actual proof inspection above, scoped recursive-ingredient
+proof completion PASSES. This is not the full actual plane-realization fiber
+or its count, and no uniform-law, Foata–Fuchs or main height result is claimed.

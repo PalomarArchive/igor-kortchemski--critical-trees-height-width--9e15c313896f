@@ -1,0 +1,4 @@
+module
+
+import CriticalTrees.Optimality.KeyStochasticOrder
+#print axioms CriticalTrees.Optimality.key_thm_stochastic_order

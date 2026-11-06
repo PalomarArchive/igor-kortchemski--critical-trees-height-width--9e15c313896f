@@ -1,0 +1,126 @@
+INDEPENDENT BFS / CONDITIONING INTEGRATION REVIEW
+Reviewer: /root/forest_helpers
+Date: 1 November 2026
+Project: arXiv-2311.06163v2
+Source: cauchy_revision.tex, SHA-256 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+
+Scope and evidence
+I reconstructed the finite BFS and size-conditioning mathematics from source
+lines 376–425, 543–575 and the admissibility convention in the introduction,
+then inspected the declarations and the semantic definitions listed below.
+I did not author the reviewed BFS, geometry, law or admissibility declarations.
+Root reports that the integrated default build passed (3155 jobs); I did not
+run another build. Root is separately checking the axiom closure. This report
+is a source/statement and proof-route review, not independent kernel replay or
+full publication certification.
+
+VERDICT: PASS FOR THE SCOPED CORRECTED DETERMINISTIC BFS ESTIMATES,
+THE FINITE-CONDITIONED-LAW PUSHFORWARD, AND THE SUPPORT-BASED ADMISSIBILITY
+WITNESSES. No source mismatch or hidden mathematical assumption was found in
+those declarations. The limitations below remain explicit.
+
+1. Actual queue and breadth-first traversal
+PlaneForest.queueStep removes the head fringe tree and appends its ordered
+children at the back of the remaining queue. This is a FIFO exploration, with
+one pending occurrence per unprocessed vertex, including equal-valued fringe
+trees at distinct occurrences. It is not a definition built from width or
+from the desired inequality. breadthFirst uses this same step and terminates
+because size_queueStep_add_one proves removal of precisely one vertex.
+length_breadthFirst and size_queueAfter correctly count vertex occurrences.
+A queue initially containing [t] has length 1 and is empty after t.size steps,
+while queueAfter_ne_nil proves it is nonempty before that time.
+
+queue_length_eq proves that actual queue length is its initial length plus
+the sum of the degrees-minus-one increments of processed roots. Therefore
+breadthFirstWalk = queue length - 1 starts at 0, is nonnegative at each strict
+preterminal index, and is -1 at the terminal index. The walk is totalized to
+-1 after exhaustion; all maximum and recurrence statements used for the source
+are restricted to the correct preterminal or terminal domain. The successor
+recurrence uses integer subtraction, not truncated natural subtraction.
+
+2. Generation boundaries and corrected source width bound
+nextGeneration concatenates ordered children of roots; generationSize is the
+sum of the actual finite trees' generation counts. generationSize_node_succ
+and generationSize_succ identify successive generations without an assumed
+width estimate. queueAfter_length_append verifies that processing the current
+roots leaves their children after any previously queued suffix. Thus
+queueAfter_generationStart, length_frontier and generationStart_lt_size
+correctly identify each nonempty generation as the whole queue at a genuine
+preterminal processing time.
+
+The resulting generationSize_le_maxBreadthFirstQueue and
+width_le_maxBreadthFirstQueue have the intended meaning. Before exhaustion,
+queue length = (breadthFirstWalk).toNat + 1; nonnegativity justifies the toNat.
+Consequently width_le_maxBreadthFirstWalk_add_one and
+maxDegree_le_width_le_breadthFirst match the corrected source inequality
+Delta(t) <= Width(t) <= 1 + max_{0<=i<|t|} W_bfs_i(t).
+The source's missing +1 is genuinely necessary: the singleton has width 1
+and maximum walk 0. source_width_bound_fails encodes that counterexample.
+The lower maximum-degree bound uses actual child counts and generation sizes.
+
+3. Normalized finite-tree law and actual Bienayme conditioning
+PlaneTree.weight is the product of offspring masses over the genuine DFS
+outdegrees with every occurrence counted. treeMass restricts this weight to
+size n, finiteSizeMeasure is the corresponding atomic measure, and sizeMass
+is its total mass. sizeLaw normalizes by the actual total mass. No theorem
+assumes the finite tree has probability one unconditionally, and no criticality
+or extinction premise is hidden in this definition.
+
+The inspected LocallyFinite.bienaymeLaw is constructed from an independent
+potential-offspring field by pruning. sizeEvent explicitly requires finitely
+many present addresses AND ncard = n; it does not mistake an infinite address
+set's default ncard 0 for a size-zero finite tree. The positive-address bridge
+preserves finite vertex membership and cardinality. The atom/restriction
+results identify the finite-tree product weights with this constructed law.
+
+map_finiteSizeMeasure proves equality on arbitrary measurable events after the
+finite embedding, not only agreement of a few atoms or total mass. map_sizeLaw
+then proves exact pushforward equality with ProbabilityTheory.cond of the
+constructed Bienayme law on sizeEvent n. This statement is valid for every
+PMF offspring law and every n: it includes the zero conditioned measure at an
+inadmissible size. isProbabilityMeasure_sizeLaw requires Admissible mu n;
+sizeLaw_eq_zero and admissible_pos handle the excluded/zero-size cases.
+There is no arbitrary default tree, opaque assumed law or extra probability
+estimate hidden in the public law.
+
+4. Admissibility witnesses
+comb k h has h internal spine vertices, each of degree k, and all other
+vertices leaves, provided 0<k. The exact size is 1+h*k, including k=1.
+weight_comb_ne_zero uses precisely mu 0 != 0 and mu k != 0; it does not add a
+mean or regularity hypothesis. admissible_comb therefore gives genuinely
+positive size mass at 1+h*k. exists_admissible_ge supplies an explicit witness
+above every N, and admissibleAtTop_neBot correctly turns this into nontriviality
+of the admissible-size filter, including periodic support. These are sufficient
+support conditions, not a claim that all offspring laws have unbounded finite
+admissible sizes. In particular they do not apply to delta_1, whose zero atom
+is absent.
+
+LIMITATIONS / REMAINING SOURCE OBLIGATIONS
+- This pass does not certify full prop:GWRW or rk:degrees, the BFS decoding
+  bijection, the stopped-walk law, conditioned iid degree-multiset identity,
+  or law transport under the Vervaat transformation.
+- The exact Neveu-address predecessor/successor formula in source 395–398 and
+  formal equality of FIFO occurrence order with the paper's lexicographic
+  tie-breaking address order are not exported as such here. The generation
+  boundary invariant suffices for the corrected deterministic width bound;
+  do not mark the whole source prose group D02 complete on this basis alone.
+- The support witness theorem is not yet the derivation of its hypotheses
+  from nondegenerate criticality. Preserve that link and the delta_1 branch
+  as separate obligations before a universal asymptotic theorem is claimed.
+- I checked the constructed-law and atom-identification definitions relevant
+  to these statements, not an independent audit of every upstream proof body.
+  Root's exact build/axiom output and applicable earlier source reviews remain
+  necessary. This review adds no Comparator or Palomar verification.
+- Definitions changed after this snapshot require a scoped review update.
+  Additions unrelated to the reviewed semantic closure need not invalidate it.
+
+Snapshot hashes (SHA-256)
+CriticalTrees/Tree/BreadthFirst.lean 3345cbfe2d9d1aaa1dcbb0b56c9a9334790378f99edfae05f9680aeff4d0ca5d
+CriticalTrees/Tree/Geometry.lean 3ab93836e682805380f25c7862dd3b69b21a94448f131232f906225f97f9464e
+CriticalTrees/Tree/DFS.lean ed3d82a274c721e83960a9a33519dd0d97cb063939c6f4ed960af4f55975ae80
+CriticalTrees/Tree/Weight.lean bd8223ab24dbca221fce15a495140d8afe73fbfd41f59f8517a9a60fe415392f
+CriticalTrees/Tree/LocallyFinite.lean 17a45d91facc0c23e07a2b82337f620678b7852aa16d90c01f3a4dbedd37e8b4
+CriticalTrees/Law/Admissible.lean 2764676682daff3dce388af36e648d02bf4fbad1bc944dc450f1553bb04e2373
+CriticalTrees/Law/Conditioned.lean f8a0770192540b4987726291fcd3c782ec68558509ff106c823eddb87f42c941
+CriticalTrees/LocallyFinite/SizeConditioning.lean d32b4363e3032dcbe7331c254c4c972c1027324d4444d20bd7e1a472415e33d8
+CriticalTrees/LocallyFinite/Law.lean 7b2bb109cc9d8bf4ff3c03219ef395bd0f280427f7baab15baf30178ef9f2d16

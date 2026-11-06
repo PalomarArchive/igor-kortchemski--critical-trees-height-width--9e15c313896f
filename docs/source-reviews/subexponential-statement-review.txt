@@ -1,0 +1,121 @@
+INDEPENDENT EARLY STATEMENT REVIEW: lem:probtree / U01
+Reviewer: /root/tree_interface_review
+Date: 1 November 2026
+Source: cauchy_revision.tex, arXiv:2311.06163v2, lines 981–1020.
+Source hash: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+Project AGENTS.md and lean-statement-audit applied. Read-only implementation
+inspection; no Lean builds or library edits by this reviewer.
+
+VERDICT
+PASS at mathematical source-statement fidelity level for both exact proposed
+types in verification/SubexponentialStatement.lean. Root owns the exact-type
+elaboration gate and all proof implementation/validation. This is not a proof
+completion, whole-paper coverage or publication certification.
+
+REVIEWED IDENTITIES
+  verification/SubexponentialStatement.lean: b2f89db27eaed98c9b983c342f0ac73848323d455c81cbe2272dfc15e8ce3522
+  CriticalTrees/Law/CriticalSupport.lean: 111f6f3194e7a3dab112025ba159f2c012b3c7983d9d02f338d9268f930efc56
+  CriticalTrees/Law/Conditioned.lean: f8a0770192540b4987726291fcd3c782ec68558509ff106c823eddb87f42c941
+  CriticalTrees/Universal/BridgeDomination.lean: e94bb2bf3e759e07b5b9594dca7dbd58dc66b50fec1bcbe52eb99c844ce5b1be
+  CriticalTrees/Law/CriticalTruncation.lean: 44c9b2cec69bb9ce309a44516d3050e95d12241043db03927bf104aef19a140a
+  CriticalTrees/Universal/FiniteVarianceBridge.lean: 4b030a04d172d91f404177c1ade7a3aa5e3be3b76531810b0ed31d11d840d4ec
+  CriticalTrees/StableTrees/Defs.lean: ff19d715e0866439df1d23d44cc31550b81f1ee7b54ec4a9d5f0d68166190bad
+
+SOURCE RECONSTRUCTION
+Under a critical offspring law on Nat, Xi=offspring_i-1 and the bridge endpoint
+is sum Xi=-1. Its positive probability at size n decays subexponentially along
+all positive-mass sizes: log P(Sn=-1)/n tends to zero. No second moment, stable
+attraction, local tail regularity, aperiodicity or positive unary atom is a
+hypothesis of the source lemma. The deterministic unary law has no finite
+bridge at -1 and must be treated without silently strengthening the source.
+
+EXACT TARGETS REVIEWED
+1. For each PMF mu with Law.IsCritical mu and each real epsilon>0, there is N
+   such that for every n>=N with positive bridge probability,
+   exp(-epsilon*n) <= (finite iid offspring-product bridge mass).toReal.
+2. For every critical mu,
+   Tendsto (fun n : Nat => log(walkProb mu n (-1)) / (n : Real))
+     (Law.admissibleAtTop mu) (nhds 0).
+
+FIDELITY CHECKS
+- The first type quantifies N after mu and epsilon and before n. It does not
+  permit an n-dependent cutoff or constants that destroy uniform eventuality.
+  It conditions only the applicability of the lower estimate on positivity;
+  it does not assert that every large n has positive mass.
+- The source proof prints an intermediate constant 1/4. Removing a fixed
+  positive factor in the final eventual estimate by reducing the initial
+  epsilon and enlarging N preserves exactly the e^{-o(n)} content.
+- Law.IsCritical is a genuine first moment equal to one in ENNReal, including
+  finiteness, not a StableDomain assumption bundle. Scalar.walkProb is the real
+  singleton mass of the ordinary convolution walk (at nonnegative times),
+  with step law the actual image of mu under k |-> k-1. StableDomain is a
+  separate definition and supplies no hidden premise in these targets.
+- BridgeDomination.walkLaw_neg_one_eq_pi_countBridges identifies that scalar
+  endpoint with the same finite iid offspring bridge event. countBridges n is
+  sum counts + 1 = n, equivalent to the integer increment sum=-1.
+- The second type uses exactly the source's positive-size domain through
+  Law.admissibleAtTop. The proved multiplied Dwass identity and n>0 on
+  admissible sizes identify positive tree size mass with positive bridge mass.
+  Thus the scalar log is applied to positive probabilities on the active tail.
+  Real.log 0 and division by zero off that tail are harmless total conventions,
+  not claims that inadmissible conditioned measures are probability laws.
+- The unary law has sizeMass identically zero and admissibleAtTop=bottom, already
+  proved explicitly in CriticalSupport. Tendsto on that bottom filter is
+  vacuous, accurately matching the source's empty admissible-size domain.
+  The first target is vacuous because no positive bridge event exists.
+- Probability upper bound p<=1 makes log(p)/n<=0 for n>0. The lower bounds for
+  every epsilon give the reverse asymptotic squeeze, so the two reviewed forms
+  faithfully express the same source e^{-o(n)} assertion. For non-unary
+  critical laws CriticalSupport proves the admissible filter is nontrivial.
+
+PROPOSED FINITE-CRITICAL-TRUNCATION ROUTE
+This is mathematically sound as a source-faithful alternative proof route,
+subject to proving the listed construction/lattice/analytic bridges. It does
+not require original mu to have finite variance.
+For a cutoff K, retain nu(j)=mu(j) for 1<=j<=K and set
+  nu(0) = sum_{j<K} j*mu(j+1).
+Then
+  sum_j nu(j) = sum_j j*nu(j) = sK = sum_{j<=K} j*mu(j).
+Criticality gives nu(0)<=mu(0), so nu<=mu pointwise; sK<=1 and sK tends to1.
+Choose K large enough to retain a higher positive atom, making sK>0 and the
+replacement zero atom positive. Normalizing q=nu/sK gives an actual finite
+support critical PMF with q(0)>0 and q not deterministic unary. The inspected
+CriticalTruncation definitions implement precisely this construction, not a
+renormalized subcritical law mislabeled critical.
+
+ESSENTIAL PROOF OBLIGATIONS BEFORE INTEGRATION
+A. Preserve lattice compatibility. In the non-unary critical case mu(0)>0, so
+   the offspring support gcd agrees with the span of support differences. A
+   finite subset attains this gcd. Choose K to contain that witness and a higher
+   positive atom, in addition to the mass-approximation cutoff. Then q's support
+   is exactly mu's supported values below K (including0), and latticeSpan q
+   equals latticeSpan mu. Positivity of the ORIGINAL bridge must imply the
+   q-compatible congruence n=1 mod d. Do not invoke q's LLT solely because the
+   original bridge is positive without this explicit lattice bridge.
+B. Apply a genuine finite-variance LLT to q. The imported finite-variance
+   theorem constructs Gaussian stable attraction from q's actual second moment;
+   this is acceptable. Retaining a higher atom ensures positive variance.
+   No stable attraction conclusion for the original mu may be assumed.
+C. Product domination gives P_mu(bridge n)>=sK^n P_q(bridge n). On q-compatible
+   large n the latter has a positive inverse-sqrt lower bound. For fixed
+   epsilon>0 choose K once with -log sK<epsilon/2 and then absorb the polynomial
+   factor with the remaining epsilon/2. All real-to-ENNReal/toReal conversions
+   need finiteness/positivity supplied by the actual probability measures.
+D. For the log theorem preserve n>0 and p>0 on the admissible filter, combine
+   the actual scalar/finite-product identity, and use p<=1. Handle unary/bottom
+   explicitly or prove the full filter statement without adding NeBot premises.
+
+PROOF-CORRESPONDENCE AND COVERAGE NOTE
+The paper's supplied proof instead uses a bounded/tail binomial mixture,
+a near-linear finite-support local lower estimate eq:A, and a uniform LLN in a
+moving sample count. The proposed critical truncation route bypasses those
+arguments. Record it as a substantive alternative proof when U01 is integrated;
+its success verifies the named lemma, not the bypassed paper argument. Retain
+those mixture, uniformity and local-bound claims in their source inventory
+(U-a/X01) until separately checked/formalized. The line986 prose saying an
+exponentially unlikely event becomes exponentially likely is an existing wording
+error, not a consequence certified by the reviewed targets.
+
+No custom axiom, original-law finite-variance requirement or original-law stable
+hypothesis was found in the inspected target/semantic definitions. Axiom closure
+and actual proof validity remain the coordinator's pending checks.

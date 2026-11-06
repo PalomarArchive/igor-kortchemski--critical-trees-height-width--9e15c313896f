@@ -1,0 +1,40 @@
+Independent early statement review — 3 November 2026
+Reviewer: Claude Code claude-sonnet-5-5, high effort.
+Invocation exit0, is_error=false, permission_denials=[], matching modelUsage.
+Raw result: foata-encode-claude.json
+
+**Verdict: PASS for the ten statements as proposed. Targets 4–10 stay "pending bridge" as source results until target 3 is proved.** I read the supplied Lean files and `docs/source-reviews/foata-encode-interface-output.txt`. I did not run Lean, edit anything, or spawn agents. The `#check` output matches the source file statement for statement, and `Measure.uniformOfFinset` is Mathlib's `∑ a∈s, |s|⁻¹•dirac a`. I did not recompute the SHA256 and took the supplied hash on trust.
+
+## Source reconstruction (lines 1213 and 1188–1204)
+- **Inverse:** S₀={root}. For i=1..n₀, Pᵢ is the tree path from Sᵢ₋₁ to the i-th leaf. P*ᵢ is Pᵢ without its last vertex. Sᵢ=Sᵢ₋₁∪Pᵢ. The word is P*₁‖…‖P*ₙ₀. Here the leaves are m+1..n, in increasing order.
+- **Forward bijection:** Pᵢ=(v_{j(i-1)},…,v_{j(i)-1}, m+i), with cuts at the global repeats.
+- **Path from a set:** Sᵢ₋₁ is closed under taking ancestors. So the path from Sᵢ₋₁ to the leaf is the downward path from the deepest explored ancestor. Any path leaving from a non-ancestor would pass through the common ancestor, which is already in S.
+
+## Definition checks (all pass)
+- **`rootPath`:** it is `[root,…,parent v, v]` with length depth+1. The root is first only at the first hit, so the chain has no repeats. Targets 1 and 2 are correct, and the root-self-parent exclusion (`v ≠ T.root`) holds.
+- **`encoderSeenBefore T i`:** this is {root} ∪ the root paths of the first i zero labels. The zero labels are ascending (`List.finRange` filter). With zero-based i, that is the source Sᵢ for P_{i+1}.
+- **`encodeSegment`:** the fresh vertices form a suffix of the root path, because the seen set is closed under ancestors. Their parents are `[a,f₁,…,f_{k-1}]`, which is P*. `encoderPath?` appends the real leaf, so it gives `[a,f₁,…,f_k=leaf]`. Parents are recorded in root-to-leaf order, as in the source.
+- **`encodeList`:** `zipIdx` gives `(leaf,idx)` pairs, and the `p.2 : ℕ` / `p.1 : Fin n` usage type-checks. Flattening gives P*₁‖…‖P*ₙ₀.
+- **Zero-degree leaves:** for n≥2 the root has degree ≥1, so a leaf is never in the seen set and is always fresh. The segment is therefore nonempty.
+- **Singleton:** the leaf is the root, which is in the seen set, so `encodeSegment=[]`. `encodeList=[]` and `encoderPath?=some [root]`, as you described.
+- **Quantifier order (target 3):** the hypotheses are `∀ i leaf` with `zeroLabels[i]? = some leaf`. The conclusion's `∃ a Q R` has a, Q and R depending on i. `encoderPath? = some (a::Q)`, a seen, Q fresh, and `a::Q` a suffix of `rootPath` together pin down the unique source path. The statement is accurate and not vacuous.
+- **Targets 4–5:** these are true for all n, and n=0 is vacuous. Each non-root vertex is fresh in exactly one segment, since every vertex is an ancestor-or-self of some leaf. Each contributes its parent once, so the length is n−1 and the multiplicities are `T.degree`. The root's self-parent is never counted.
+- **Targets 6–9:** `Encodes T w ↔ List.ofFn w = encodeList T`. For 6, existence needs targets 4 and 5, and uniqueness follows because `ofFn` is injective. Targets 7 and 8 are the source's "the inverse works as follows" claim against the actual `decode`. Target 9 is the repackaging as an equivalence, with `e` determined by `decode`.
+- **Target 10:** `Measure.map` is safe here. `WordSpace d` carries the ⊤ σ-algebra, so every function is measurable and the map cannot degenerate to 0. `LabeledTree n` also has ⊤ (`Law/Labeling.lean:46`). The `Fintype (WordSpace d)` instance is classical, and `Fintype` is a subsingleton, so there is no diamond. The equation forces the fiber to be nonempty, since `WordSpace` is nonempty. `degreeFinset` is the exact fiber `{T | T.degree = d}`.
+- **Hidden premises:** none. `ValidDegree` is only the degree-sum typing condition, and no tree-existence or path-correspondence fact is assumed.
+
+## Source-faithful versus unfinished
+- **Source-literal:** the compressed case of 4–10, with `zeroLabels d = [m,…,n−1]`, which is the source's m+1..n shifted by one. Zero-based indices and labels are applied consistently. The singleton (n=1, m=0) is a harmless extension, since the source assumes m≥1.
+- **Generalization, not source text:** the uncompressed all-d, all-n versions of 3–9. They are the conjugate of the source construction under the stable compression permutation, with leaves in ascending original labels. They are honestly labelled as such.
+- **Pending, not covered by these ten:**
+  - Target 3 is the characterization bridge for `encodeList`. It is the only thing tying `encodeList` to the source's literal P*ᵢ, so 4–10 can't be claimed as the source inverse until it is proved.
+  - Path-cut and source-edge correspondence is also pending: the repeat positions must equal the cut positions of `encodeList`.
+  - The explicit inverse, the uniform law and the height consequences are pending too.
+  - Target 3's proof can proceed now. It was reviewed here only as a statement against the explicit source obligation.
+
+## Non-blocking recommendations
+1. **Target 10's `hc` is unused.** Line 1222 of the source applies `b` to uniform words with i occurring Dᵢ times, and D is *not* compressed. Either drop `hc` for the uncompressed law, which should hold by conjugation, or record that the existing compression coupling (`Law/CompressionCoupling.lean`) bridges it. Keeping `hc` is a faithful specialization and not wrong.
+2. **Two guards or premises are redundant but harmless.** The `2 ≤ n` guard in target 3 can be dropped, since the singleton works with `Q=[]`. Likewise `hd` in target 6 is implied by `T` existing.
+3. **Optional:** add a stand-alone statement that `a::Q` is an actual tree path. Target 2 plus the suffix condition already give this.
+
+No changes are required before proceeding to the proofs.

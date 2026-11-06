@@ -1,0 +1,14 @@
+module
+
+import CriticalTrees
+
+#check @CriticalTrees.Optimality.exists_unaryTilt_prescribed_mean
+#check @CriticalTrees.Optimality.exists_unaryTilt_uniform_adjacent_atoms
+#check @CriticalTrees.Optimality.unaryExpMean_zero_le
+#check @CriticalTrees.Optimality.unaryTilt_ge_target_gap
+#check @CriticalTrees.Optimality.unaryTiltLaw_variance
+#check @CriticalTrees.Optimality.unaryTiltLaw_second_moment_lt
+#check @CriticalTrees.Optimality.unaryTiltLaw_third_moment_lt
+#check @CriticalTrees.Probability.finiteExpRate_three_targets_le
+#check @CriticalTrees.Optimality.uniform_local_limit_near_center
+#check @CriticalTrees.Optimality.eventually_uniform_near_mean_mass_ratio

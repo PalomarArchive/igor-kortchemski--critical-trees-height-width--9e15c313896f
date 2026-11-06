@@ -1,0 +1,31 @@
+Cauchy.survival_ratio_bound : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    μ 1 ≠ 1 →
+      ∀ (n : ℕ),
+        1 / (1 - Cauchy.ell μ (Cauchy.survival μ n)) *
+            (Cauchy.ell μ (Cauchy.survival μ n) / Cauchy.ell μ (Cauchy.survival μ (n + 1))) ≤
+          1 + 2 / (1 - (μ 0).toReal) ^ 2 * Cauchy.ell μ (Cauchy.survival μ n)
+Cauchy.survival_eq_tsum_height_of_critical : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    μ 1 ≠ 1 →
+      ∀ (n : ℕ), Cauchy.survival μ n = ∑' (t : PlaneTree), if n ≤ t.height then (PlaneTree.weight (⇑μ) t).toReal else 0
+Cauchy.toLocallyFinite_mem_extinctBy_iff : ∀ (t : PlaneTree) (n : ℕ),
+  t.toLocallyFinite ∈ LocallyFinite.extinctBy n ↔ t.height < n
+Cauchy.summable_residual_series : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    ∀ {s : ℝ}, 0 ≤ s → s ≤ 1 → Summable fun (k : ℕ) => Cauchy.tailCoefficient μ k * (1 - (1 - s) ^ (k + 1))
+Cauchy.summable_tailCoefficient : ∀ (μ : PMF ℕ), Law.IsCritical μ → Summable (Cauchy.tailCoefficient μ)
+Cauchy.ell_pos : ∀ (μ : PMF ℕ), Law.IsCritical μ → μ 1 ≠ 1 → ∀ {s : ℝ}, 0 < s → s ≤ 1 → 0 < Cauchy.ell μ s
+Cauchy.survival_pos : ∀ (μ : PMF ℕ), Law.IsCritical μ → ∀ (n : ℕ), 0 < Cauchy.survival μ n
+def CriticalTrees.Cauchy.survival : PMF ℕ → ℕ → ℝ :=
+fun (μ : PMF ℕ) (n : ℕ) => ((LocallyFinite.bienaymeLaw μ.toMeasure) (LocallyFinite.extinctBy n)ᶜ).toReal
+def CriticalTrees.Cauchy.pgf : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (s : ℝ) => (offspringGF μ.toMeasure (ENNReal.ofReal s)).toReal
+def CriticalTrees.Cauchy.ell : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (s : ℝ) => (Cauchy.pgf μ (1 - s) - (1 - s)) / s
+def CriticalTrees.Cauchy.tailCoefficient : PMF ℕ → ℕ → ℝ :=
+fun (μ : PMF ℕ) (k : ℕ) => (μ.toMeasure {j : ℕ | k + 2 ≤ j}).toReal
+def CriticalTrees.PlaneTree.weight : (ℕ → ENNReal) → PlaneTree → ENNReal :=
+fun (p : ℕ → ENNReal) (t : PlaneTree) => (List.map p t.degrees).prod
+def CriticalTrees.Law.IsCritical : PMF ℕ → Prop :=
+fun (μ : PMF ℕ) => ∑' (k : ℕ), ↑k * μ k = 1

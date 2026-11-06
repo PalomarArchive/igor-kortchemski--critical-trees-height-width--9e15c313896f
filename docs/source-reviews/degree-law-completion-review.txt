@@ -1,0 +1,153 @@
+INDEPENDENT DEGREE-MULTISET COMPLETION REVIEW
+Reviewer: /root/forest_helpers
+Date: 1 November 2026
+Paper: arXiv:2311.06163v2, cauchy_revision.tex
+Source SHA-256: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+
+Primary source: rk:degrees, lines 572–575, with the exploration and conditioning
+context at 543–568. Additional deterministic source: 384–417. Additional support
+scope: all critical laws versus the unary law, introductory admissible-size rule.
+
+I did not author DegreeMultiset, CriticalSupport, BFSDecode or their reviewed law
+and tree prerequisites. The earlier statement review was performed independently
+by /root/tree_interface_review before that agent implemented the degree-law proof.
+I reconstructed the source statement first, then checked the definitions, exact
+final declaration and proof route. Root reports current clean compilation and is
+running the final default-build/axiom gate. I ran no builds and edited no code.
+
+VERDICT: PASS FOR SOURCE FIDELITY AND PROOF CORRESPONDENCE OF
+CriticalTrees.Law.degree_multiset_law AS THE FULL CONTENT OF rk:degrees.
+The new critical-support statements and BFS excursion decoder also pass their
+scoped semantic reviews. Root must associate actual current mechanical evidence
+with this mathematical review; this record is not independent kernel replay.
+
+A. Exact content of the remark
+The source states equality in law of the ENTIRE MULTISET of degrees, rather
+than iid behavior of the DFS-ordered degree tuple. The implemented statement
+quantifies over every set A of Multiset Nat. The left event uses
+(t.degrees : Multiset Nat) under the genuine public size-conditioned tree law.
+The right event uses (List.ofFn omega : Multiset Nat) under the product law
+Measure.pi (fun _ : Fin n => mu.toMeasure), conditioned on countBridges n.
+The same PMF mu occurs on both sides. The coercion from lists to multisets keeps
+multiplicities, including repeated zero degrees; it is not a support set.
+
+countBridges n is {omega | sum_i omega i + 1 = n}. Since omega has nonnegative
+integer entries, this is exactly the event that the shifted increments
+X_i = omega_i - 1 have sum -1. stepWord subtracts in integers. Thus omega_i
+has the source distribution of X_i+1, with no index or truncation mismatch.
+The two pullback events are measurable because their source spaces are countable
+with the relevant discrete measurable structures; the arbitrary A is not an
+unjustified nonmeasurable event in an uncountable law.
+
+No criticality, finite variance, aperiodicity, support restriction, tail estimate,
+or ordered independence is assumed in the theorem. Its generalization to every
+offspring PMF is legitimate: conditioning a genuine Bienayme law on a positive
+finite size has the displayed normalized product atoms in all these regimes.
+
+B. Source mechanism and proof route
+sizeLaw_apply_eq_tsum_size expands the actual public measure by singleton atoms
+on its exact size fiber; it is not a definition replacing the desired law.
+The previously inspected map_sizeLaw and constructed-law atom identities justify
+the finite conditioned law's meaning. The bridge theorem
+cond_pi_countBridges_apply_eq_tsum uses the proved cycle-lemma equivalence between
+(tree of size n, rotation index in Fin n) and bridge words, with rotation-invariant
+product weights. It is an all-event identity derived from these constructions.
+
+ofFn_countsOfWord_eq_map is restricted to a length-n word with every entry >= -1,
+so its getD fallback is never used on an actual coordinate. Mapping a tree word
+by (x+1).toNat recovers its natural degrees exactly. List.rotate_perm then proves
+that every rotated code has the same degree MULTISET. The test indicator is
+therefore independent of the rotation index. Summing over all n indices cancels
+the factor 1/n; the proof derives n != 0 from the existing size-n tree in each
+summand, not as a hidden global assumption. The source similarly transports the
+increment multiset through cyclic/Vervaat shifting. The implementation uses the
+equivalent inverse uniform-cyclic-shift law directly. This follows the source's
+cycle-rotation mechanism; it is not an assumption of the remark's conclusion.
+
+C. Zero-size and zero-probability cases
+At n=0 the exact size fiber is empty (finite trees have positive size), and
+countBridges 0 is empty because 0+1 != 0. Both conditional measures are zero.
+The proof's factor cancellation happens only inside a summand indexed by an
+existing positive-size tree; it does not cancel n at zero. At an inadmissible
+positive size, sizeLaw is the canonical zero measure and the bridge event mass
+is n times the zero size mass, hence the bridge conditional measure is also
+zero. The generalized equality thus remains correct. It does not manufacture
+probability laws at null conditioning events; only positive-mass sizes may be
+used as probability measures in asymptotic source statements.
+
+D. CriticalSupport semantic review
+IsCritical is the ENNReal first moment sum_k k*mu(k)=1. This entails finiteness
+of the first moment and has the source mean-one content. For mu(1)!=1,
+zero_atom_ne_zero_of_critical applies an already proved PGF fixed-point theorem
+for mean at most one: if mu(0)=0, zero would be a fixed point contrary to the
+unique fixed point 1. No positivity-at-zero premise is hidden in that theorem.
+exists_higher_atom_of_critical proves that without any positive atom at k>=2,
+the mean-one identity forces mu(1)=1. Together these satisfy the previously
+proved comb support conditions and yield admissibleAtTop_neBot_of_critical.
+This closes the nondegenerate-critical-to-support link left open by the earlier
+BFS/conditioning review.
+
+For the unary law, every finite plane tree has a zero degree: otherwise the sum
+of degrees would be at least the number of vertices, contradicting its exact
+sum=size-1 identity. A PMF concentrated at 1 has zero atom at 0, so all finite
+tree product weights vanish. sizeMass_eq_zero_of_unary and
+admissibleAtTop_eq_bot_of_unary correctly expose the empty finite-size limit.
+No nondegeneracy assumption is silently inserted into a universal theorem.
+
+E. BFS decoder and event-weight transport semantic review
+The file is named Tree/BreadthFirstDecode.lean. Its reverse parser is genuinely
+FIFO: after decoding a suffix queue, the final d pending fringe trees are the
+children of the just-processed root; the earlier entries remain queued before
+those children. This differs correctly from the DFS parser's front-child rule.
+Both directions of reconstruction are proved, with Option.none on rejected
+words. The integer decoder checks entries >= -1 before converting to degrees.
+
+IsTreeExcursion specifies exactly skip-free lower increments, total sum -1,
+and nonnegative strict-prefix sums. These imply a strictly positive deficit
+for every degree-word suffix. The suffix-deficit induction permits the reverse
+parse; the total-sum identity forces its final forest to have one root. The
+resulting isTreeExcursion_iff_existsUnique_breadthFirst proves a genuine bijection,
+not only injectivity or a decoder with a default result. The existing length
+identity supplies preservation of tree size/word length. This covers the
+deterministic BFS coding-bijection assertion in source 410–417.
+
+BreadthFirstWeight independently shows one offspring-mass factor for each actual
+processed vertex, then transports every excursion event by the proved bijection.
+Its proofs do not assume degree multiset equality or conditional law equality.
+The proof prerequisites therefore do not create a cycle with degree_multiset_law.
+This adds useful deterministic/weight prerequisites but is not by itself the
+stopped iid-walk law in prop:GWRW.
+
+LIMITATIONS AND COVERAGE BOUNDARIES
+- This pass certifies the named remark rk:degrees only at mathematical statement
+  and proof-route level, subject to the root's current build/axiom gate. It does
+  not certify universal/Cauchy asymptotic theorems or any unproved conditioning
+  denominator estimates.
+- Full prop:GWRW includes unconditioned stopped-walk laws for both exploration
+  orders and its conditional Vervaat identity. The reviewed deterministic
+  decoder/weight transport and remark proof must not be advertised as completing
+  that full proposition without its exact law statements and proofs.
+- The source's exact address-level predecessor/successor formula and FIFO order
+  versus Neveu-address lexicographic tie-breaking are not new exported theorems
+  in the reviewed files. Preserve any remaining grouped D02 assertions separately.
+- I did not independently replay the Lean kernel or audit every imported proof
+  body. The snapshot and root's axiom report identify the closure for mechanical
+  validation. No Comparator or Palomar pass is supplied by this review.
+- Reuse this review only while the source, elaborated statements, relevant
+  definitions and proof route remain unchanged. Unrelated added declarations do
+  not alone invalidate a scoped review.
+
+SHA-256 snapshot
+CriticalTrees/Law/DegreeMultiset.lean 70dbb0f806073edf0a00f70461e55bdbe2fb6f9e2646a7fd4ccecdc8226bf5b2
+CriticalTrees/Law/Conditioned.lean f8a0770192540b4987726291fcd3c782ec68558509ff106c823eddb87f42c941
+CriticalTrees/Law/CriticalSupport.lean 111f6f3194e7a3dab112025ba159f2c012b3c7983d9d02f338d9268f930efc56
+CriticalTrees/Law/Admissible.lean 2764676682daff3dce388af36e648d02bf4fbad1bc944dc450f1553bb04e2373
+CriticalTrees/LocallyFinite/BridgeLaw.lean 0f333470ee885a07bd71dd94c19fad23c6cb1408db7343067a6356869894fdda
+CriticalTrees/LocallyFinite/WalkLaw.lean d4e6f8491dc052c8dcd50c559a59332626a8fcc87317d45db64c26d8f9402122
+CriticalTrees/Tree/Weight.lean bd8223ab24dbca221fce15a495140d8afe73fbfd41f59f8517a9a60fe415392f
+CriticalTrees/Tree/DFS.lean ed3d82a274c721e83960a9a33519dd0d97cb063939c6f4ed960af4f55975ae80
+CriticalTrees/Tree/BreadthFirst.lean 3345cbfe2d9d1aaa1dcbb0b56c9a9334790378f99edfae05f9680aeff4d0ca5d
+CriticalTrees/Tree/BreadthFirstDecode.lean 620c48395b58e21bd98f851ce1fc6fcd40503ed4d3282e64d1e95bba9a9eb93b
+CriticalTrees/Tree/BreadthFirstWeight.lean 63e6e22430fbecc45403b2b820faea8ee17981c2a56366cb49387062017e8df0
+CriticalTrees/Tree/Excursion.lean 3e95f1e46710976791a0d676a6a6ff26f75831569099a5fdb7e6352e246deba3
+CriticalTrees/GeneratingFunction.lean 58e50570a09e81f32be23d5d41d7a8666d7d612bb883f43a6d858ee7cc3f4c6e

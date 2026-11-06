@@ -1,0 +1,54 @@
+**Verdicts:** target 2 is PASS on source fidelity. Target 1 is PASS as a mathematically valid statement. The proposed route to target 1 is valid but unproved, and I found one proof-step hazard to guard against (item 3 below). I read the files and did not compile or edit anything.
+
+## Target 2 (`HeightUpperTarget.lean` lines 23–30): PASS
+
+- **Same law:** it matches `cauchy_revision.tex:282–289`. One `μ` is critical, and both limsups are taken over `Law.admissibleAtTop μ`, which is the source's "n for which `rtree_n` is well-defined".
+- **Strict events:** `height < f·log n` and `n/f < width` are the source's strict inequalities.
+- **Limsup is not vacuous:** an empty admissible filter would make the limsup 0 rather than 1, and the probabilities lie in [0,1].
+- **`f`:** only `Tendsto f atTop atTop` is assumed. Source positivity is eventual, which is enough for a limsup.
+- **O04 input:** `large_degree_subsequence` (`Optimality/LargeDegree.lean:20`) takes an arbitrary `f` with `f → ∞`, so it applies to `g = f/16`. It gives a critical `μ` and an admissible subsequence with `P(n/g < maxDegree) → 1`.
+- **Width:** `PlaneTree.maxDegree_le_width` exists (`Tree/Geometry.lean:134`). So `width ≥ Δ > n/g = 16n/f > n/f` once `f > 0`.
+- **Arithmetic:**
+  - Take `v` with `d(v) = Δ` and `L = ⌈3n·log n/Δ⌉`.
+  - Then `Δ·L/(n−1) ≥ 3 log n`, so the target-1 bound is at most `n²·n⁻³ = 1/n`.
+  - On that complement, `height ≤ 2L+1 ≤ 6n·log n/Δ + 3 < 6g·log n + 3`, which is `< 16g·log n = f·log n` eventually (needs `10g·log n > 3`).
+  - `L` is a function of `d`, so it is constant on each degree fibre, which is what the conditioning needs.
+- **Glue to cite:** `labeledTreeLaw_height_event`, `cond_labeledTreeLaw_degreeEvent` and `labeledTreeLaw_degree_multiset_law` in `Law/`. The remaining link is `maxDegree` of the plane tree to `max d` of the labeled degree vector. I did not re-review those.
+
+## Target 1: PASS as a statement
+
+- **Boundaries:** `n ≥ 2` keeps `n−1 > 0`. If `d(v) = 0` or `L = 0` the right side is at least 1. The root degree excludes the self-loop, which matches `LabeledTree.degree` and `ValidDegree`. If `L ≥ n−1` the event is empty.
+- **Sanity check:** a path-type `d` with `d(v) = 1` gives a trivial bound. A star centred at `v` has an empty event. A hub with `d(v) = n/2` has chain survival about `2^{-L}`, which is consistent with the bound.
+- **No counterexample found.**
+
+## Route to target 1: valid, unproved, feasible
+
+- **Counting identity:** the assignments `(r, w)` whose parent map reaches the root biject with `DegreeFiber d`, so there are `|W|` of them out of `n|W|`. Acceptance probability is exactly 1/n, and the conditional law is uniform on the fibre. This is correct. Only `|fibre| = |W|` from `wordTreeEquiv` is needed, so the argument is not circular.
+- **Event inclusion:**
+  - `MarkedPath` gives a start `a` with depth ≥ L whose iterates up to L avoid `v`.
+  - Depth strictly decreases along the path, so `u_0..u_{L−1}` are distinct and non-root. Only `u_L` may be the root.
+  - So every tree in `E ∩ fibre` lies in some `G_a` for its `(r, w)`.
+- **Constants:** a union over `a` costs `n`, and conditioning costs `n`. That gives `n²`, so the constant is right.
+
+### Risks and obligations
+
+1. **Avoid conditional probabilities.**
+   - Write `G_a(r)` as a disjoint union over letter sequences `x ∈ (Fin n)^L`, with `x_i ≠ v`, `x_i ≠ r` for `i < L`, and `a, x_1, …, x_{L−1}` distinct.
+   - Each piece is a cylinder on the positions `p_0 = a, p_i = x_i` (as word indices, through a fixed equivalence `{u // u ≠ r} ≃ Fin (n−1)`).
+   - By position-permutation symmetry its cardinality equals `|prefixFinset d x|`.
+   - Distinct `x` give disjoint pieces, so the total is at most `#{w : first L letters ≠ v}`.
+   - This removes any need for a general adaptive-query exchangeability theorem.
+2. **Prefix bound by induction.** Iterate `prefix_coordinate_count_balance` to get `∏_{j<L} max(0, 1 − d(v)/(n−1−j))`. Then use `max(0, 1−x) ≤ e^{−x}` and `n−1−j ≤ n−1`.
+3. **Negative-factor hazard.**
+   - If `d(v) > n−1−j`, then `1 − d(v)/(n−1−j)` is negative, and a raw product can turn positive.
+   - In that case the prefix set is empty, because the multiplicities do not fit. Truncate the factors at 0, or argue emptiness.
+4. **Edge case `v = r`.** `v` is still a letter of the word with multiplicity `d(v)`, so the bound is unchanged.
+5. **Do not use the decoder.** This route uses a separately sampled `(r, w)` model, so it avoids your false Foata–Fuchs gap observation. Only the counting bijection links the two models.
+
+## Departures to retain explicitly
+
+- Source Theorem 9 of AD22 (the stochastic order, O05) and the printed composition and stars-and-bars computation (O06) are bypassed, not proved or certified. The same holds for the source's `√f` choice.
+- Source claims `o_p` height and `ω_p` width along the subsequence. The new route gives only the strict limsup-1 events, with constant 16 in place of the `√f` choice. That is exactly what `thm:critical_short_trees0` states.
+- The source's `Δ` is over a size-conditioned plane tree. The new route reaches the labeled degree fibre through the Law/Labeling bridge instead of the printed `D′` argument.
+
+Nothing here is a whole-paper or source-theorem completion claim.

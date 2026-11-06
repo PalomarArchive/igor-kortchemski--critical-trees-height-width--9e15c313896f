@@ -1,0 +1,19 @@
+CriticalTrees.Law.map_labeledPlaneLaw_tree : ∀ (μ : PMF ℕ) (n : ℕ),
+  MeasureTheory.Measure.map CriticalTrees.LabeledPlaneTree.tree (CriticalTrees.Law.labeledPlaneLaw μ n) =
+    CriticalTrees.Law.sizeLaw μ n
+CriticalTrees.Law.isProbabilityMeasure_labeledTreeLaw : ∀ (μ : PMF ℕ) {n : ℕ},
+  CriticalTrees.Law.Admissible μ n → MeasureTheory.IsProbabilityMeasure (CriticalTrees.Law.labeledTreeLaw μ n)
+CriticalTrees.Law.labeledPlaneLaw_singleton : ∀ (μ : PMF ℕ) (n : ℕ) (p : CriticalTrees.LabeledPlaneTree n),
+  (CriticalTrees.Law.labeledPlaneLaw μ n) {p} =
+    CriticalTrees.PlaneTree.weight (⇑μ) p.tree / (↑n.factorial * CriticalTrees.Law.sizeMass μ n)
+CriticalTrees.Law.labeledTreeLaw_singleton : ∀ (μ : PMF ℕ) (n : ℕ) (T : CriticalTrees.LabeledTree n),
+  (CriticalTrees.Law.labeledTreeLaw μ n) {T} =
+    (↑(∏ i, (T.degree i).factorial) * ∏ i, μ (T.degree i)) / (↑n.factorial * CriticalTrees.Law.sizeMass μ n)
+CriticalTrees.Law.cond_labeledTreeLaw_degreeEvent : ∀ (μ : PMF ℕ) (n : ℕ) (d : Fin n → ℕ),
+  CriticalTrees.Law.Admissible μ n →
+    ∑ i, d i + 1 = n →
+      0 < (CriticalTrees.Law.labeledTreeLaw μ n) (CriticalTrees.Law.degreeEvent d) →
+        (CriticalTrees.Law.labeledTreeLaw μ n)[|CriticalTrees.Law.degreeEvent d] =
+          MeasureTheory.Measure.uniformOfFinset (CriticalTrees.Law.degreeFinset d)
+'CriticalTrees.Law.weight_eq_zero_of_sizeMass_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.prod_degree_eq_zero_of_sizeMass_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]

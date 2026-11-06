@@ -1,0 +1,104 @@
+INDEPENDENT EARLY STABLE-DEGREE-COMPRESSION INTERFACE REVIEW
+Reviewer: /root/tree_interface_review
+Date: 1 November2026
+Source: cauchy_revision.tex1183–1190, compression and the height-preserving
+fixed-degree labelled-tree bijection/coupling. AGENTS.md and
+lean-statement-audit applied. Read-only except for this owned record; no builds.
+
+VERDICT
+PASS for source fidelity of every proposed exact target and semantic definition
+in verification/CompressionInterface.lean. The coordinator reports this exact
+probe passed elaboration exit0. This authorizes implementation of these stable
+compression interfaces, not a proof-completion or uniform-law/FF verdict.
+The standalone compression-design.txt was read and matches the exact probe.
+
+IDENTITIES (SHA256)
+  cauchy_revision.tex: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+  verification/CompressionInterface.lean: baf4beb7ccb77f27ba44b589b4a33d46b9f575c9664cc792a175c0a1c69900ae
+  docs/source-reviews/compression-design.txt: cdd19d7676d2a12d89916f37aaaff680618f78db1150f10f0b469d74d05d99a7
+  CriticalTrees/Tree/Labeled.lean: 709af93c72f37e853da2aa3f5711923d63c8498fb6faa8b6d347e722d7774e04
+Earlier independent labelled carrier and actual conjugating relabel geometry
+reviews are reused; the reviewed carrier now has current integrated evidence.
+
+SOURCE RECONSTRUCTION
+For a degree vector d on[n], let m be the number of nonzero entries. Preserve
+the order of appearance of those entries to obtain the first m entries of d',
+then put all zero entries last. The specific tree map renames nonleaf labels
+as1,...,m and leaves as m+1,...,n, preserving increasing OLD-label order within
+BOTH classes. This changes labels alone, preserves height, and bijects the
+complete fixed-degree rooted labelled tree fibers. With actual uniform laws
+that finite bijection yields a height-preserving coupling and transports height
+bounds. The source's unconditional m>=1 claim needs the singleton exception.
+
+EXACT STABLE PARTITION AND LABEL DIRECTION
+positiveCount d counts original labels with d(i)!=0. For Nat degrees this
+is precisely positivity; it is not the sum of degrees or the count of distinct
+degree VALUES. positiveLabels and zeroLabels filter the increasing actual
+List.finRange n, preserving the source order in both classes. stableLabels is
+their concatenation: a list of all OLD labels in NEW compressed-label order.
+The proposed list-length/nodup/membership target proves every old label occurs
+exactly once, which is the genuine input to a permutation construction.
+
+IsStableCompression d sigma is the precise equality
+  List.ofFn sigma.symm = stableLabels d.
+Thus sigma maps OLD labels to NEW labels, and sigma.symm enumerates the old
+labels indexed by their new positions. This orientation is correct. The target
+exists UNIQUE sigma records the canonical stable partition, rather than just
+some witness that puts positive labels first. No arbitrary ordering within a
+class is silently allowed. It works for all finite vectors, including n=0.
+
+The two class iff targets give d(i)!=0 iff sigma(i)<m and d(i)=0 iff m<=sigma(i).
+The two same-class order iff targets additionally preserve increasing old-label
+order, for positives AND zeros. These exact classes/orders match the printed
+construction, including repeated equal positive values and distinct leaf labels.
+For Fin labels0,...,n-1, '<m' is precisely the source's new labels1,...,m after
+the reviewed source-label shift. Cross-class order follows from the ranges.
+
+TRANSPORTED VECTOR AND VALIDITY
+transportedDegrees d sigma j=d(sigma.symm j) is the degree at new label j.
+This matches the existing actual tree operation relabel sigma; using sigma
+instead of its inverse here would be wrong. The proposed finite-sum identity
+is a genuine permutation invariance result, with no validity hypothesis needed.
+The subsequent target proves the new nonzero entries occupy exactly positions
+j<m, and the zero entries exactly j>=m. It also preserves sum(d)+1=n.
+
+Using sum(d)+1=n rather than bare Nat sum(d)=n-1 avoids truncated-subtraction
+acceptance of n=0. The boundary targets correctly prove:
+- n>=1, m<=n-1;
+- m=0 iff n=1;
+- only with n>=2, 1<=m<=n-1;
+- at the singleton every degree is0, m=0 and the stable compression is identity.
+The source's printed global lower bound m>=1 is false at that singleton; these
+types explicitly retain its corrected version and the actual singleton. They
+do not silently remove the singleton to simplify the later empty-word FF case.
+
+ACTUAL TREE-FIBER AND HEIGHT TARGET
+DegreeFiber d is exactly {T:LabeledTree n | T.degree=d}, fixing the whole
+labelled outdegree VECTOR, not only its multiset. The last target asks for an
+equivalence with DegreeFiber(transportedDegrees d sigma), for any permutation,
+and explicitly requires its underlying value at T to equal T.val.relabel sigma.
+It also explicitly preserves the actual T.height. Thus no abstract unrelated
+bijection is used to claim source correspondence. The existing parent-conjugacy
+and degree/depth/height relabel theorems justify this restriction; inverse
+relabel sigma.symm gives the reverse map. StableCompression is needed to identify
+the source's particular d', not to make a permutation preserve rooted geometry.
+
+The stronger all-vector/all-permutation target is valid even for degree vectors
+with empty tree fibers: both source and target fibers are bijected by that
+actual relabelling. It does not assume nonempty tree fibers or create uniform
+probability laws on empty fibers. Degree validity/nonemptiness are separate
+conditions for subsequent source probability applications.
+
+REMAINING COVERAGE / EVIDENCE BOUNDARIES
+All target propositions elaborate according to the coordinator. No implementation
+proof of stable compression, class order, vector validity or fiber restriction
+has been certified by this #check probe. A subsequent proof milestone must
+verify those actual constructions and current build/axiom evidence.
+The source's coupling of UNIFORM fixed-degree trees still needs uniform-measure
+transport through the actual equivalence with the necessary nonempty/positive
+fiber condition. The concrete fiber equivalence and height preservation supply
+its finite mathematical route; they are not that probability wrapper already.
+Preceding prop:planetrees, the plane-forgetting fiber equivalence/count, the
+labelled degree-vector law, Foata–Fuchs sequence maps and both inverse proofs,
+and all later height probability estimates remain separate obligations.
+No source conclusion is supplied as a premise in the reviewed interfaces.

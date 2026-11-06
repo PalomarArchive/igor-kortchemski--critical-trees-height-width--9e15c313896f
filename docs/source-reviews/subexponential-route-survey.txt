@@ -1,0 +1,216 @@
+U01 SUBEXPONENTIAL BRIDGE-MASS ROUTE SURVEY
+Reviewer/reconnaissance agent: /root/forest_helpers
+Date: 1 November 2026
+Source: cauchy_revision.tex, lines 976–1020, lem:probtree and eq:A/eq:Aprime
+Read-only survey: no builds, no probability theorem proved, no scope change.
+
+Source target
+For a critical PMF mu, along all sizes with positive bridge probability,
+P(sum_{i=1}^n X_i=-1)=exp(-o(n)), where X_i=Y_i-1 and Y_i are iid mu.
+A directly usable exact interface is:
+  for every epsilon>0, eventually n along Law.admissibleAtTop mu,
+    exp(-epsilon*n) <= (Measure.pi (fun _ : Fin n => mu.toMeasure)
+      (countBridges n)).toReal.
+The upper bound <=1 is automatic. Together with positivity this yields the
+usual logarithmic exp(-o(n)) formulation. The unary critical law has empty
+admissible filter and is handled explicitly by CriticalSupport; no all-n lower
+bound is permitted for periodic offspring laws.
+
+The source route first selects a finite support subset preserving the gcd,
+then splits the iid law by a binomial count, uses a finite-support local lower
+estimate in a small LINEAR neighborhood of its mean (eq:A), and a tail-law LLN.
+A weak central limit theorem does not prove eq:A. Ordinary centered lattice
+LLT also does not immediately give the whole linear neighborhood without
+additional tilt/large-deviation control. The source's original eq:A is retained
+as a substantive claim even if an alternative proof proves lem:probtree.
+
+PROMISING ALTERNATIVE: FINITE CRITICAL SUBLAWS DOMINATED BY THE ORIGINAL LAW
+This avoids the source's binomial mixture, moving-sample LLN and nonzero-drift
+local estimate in the proof of lem:probtree. It is a substantive proof-route
+departure and must be reported as such; it does not certify those bypassed source
+arguments. The route below is mathematically specified, not implemented.
+
+1. Critical excess identity (small first task)
+For every critical PMF, including delta_1,
+  sum'_k ((k-1 : Nat) : ENNReal) * mu(k) = mu(0).
+Termwise, k+1_{k=0}=1+(k-1 in Nat). Sum against mu, use first moment=1 and
+PMF total mass=1, then cancel a finite additive 1. This is exact first-moment
+algebra, with no asymptotic or local-limit hypothesis.
+
+Proposed Lean interface for the FIRST bounded task:
+  theorem critical_excess_identity (mu : PMF Nat) (hc : Law.IsCritical mu) :
+    (sum' k : Nat, ((k-1 : Nat) : ENNReal) * mu k) = mu 0
+This statement matches the source's shifted-mean-zero standing assumption;
+its proof does not require mu(0)>0 or nondegeneracy. I recommend independent
+review of the next finite-approximation interface before dependent U01 proof work.
+
+2. Explicit finite subprobability
+For cutoff K, put
+  s_K = sum_{1<=k<=K} k*mu(k),
+  nu_K(0) = sum_{2<=k<=K} (k-1)*mu(k),
+  nu_K(k) = mu(k) for 1<=k<=K, and 0 for k>K.
+Then nu_K <= mu pointwise by step1, total mass(nu_K)=s_K, and
+firstMoment(nu_K)=s_K. Also 0<=s_K<=1 and s_K tends to1 by criticality.
+For large K including a positive atom at k>=2, s_K>0 and nu_K(0)>0.
+Normalize q_K=nu_K/s_K. It is a finite-support, nondegenerate critical PMF,
+and s_K*q_K(k)=nu_K(k)<=mu(k) for every k. Its positive support away from zero
+is precisely the original positive support up to K; the zero atom remains
+positive. Do NOT add a unary atom when mu(1)=0, as that would destroy domination
+and the correct periodic structure.
+
+A bounded follow-up interface should export these identities and inequalities
+for a given K with an explicitly supplied included positive higher atom, before
+adding the eventual cutoff choice or lattice preservation.
+
+3. Preserve the full lattice using one finite witness
+Select K large enough that the finite cutoff's support differences generate the
+same ideal of Z as all support differences of mu. The existing scalar lattice
+API supplies the full generator's membership in that ideal. Mathlib compactness
+of span supplies finitely many support differences; choose K above the finitely
+many original support indices in their witnesses, and above a positive higher
+atom. Then support(q_K) is the cutoff support, so the two ideals coincide:
+- cutoff ideal <= full ideal by support inclusion;
+- the full generator lies in the cutoff ideal by the chosen finite witness.
+The natAbs generator formula then gives latticeSpan(q_K)=latticeSpan(mu).
+This finite-witness/span-preservation bridge is NOT already implemented in the
+inspected local files and remains a genuine first-order algebra task.
+
+4. Dominate genuine iid product event probabilities
+Pointwise s_K*q_K<=mu gives, for every vector omega in Fin n -> Nat,
+  s_K^n * product_i q_K(omega_i) <= product_i mu(omega_i).
+Sum over countBridges n to obtain
+  s_K^n * bridgeProb(q_K,n) <= bridgeProb(mu,n).
+Use the actual product-count law and its tsum-of-singletons formula. This is not
+an assumed comparison between two abstract walk laws. Root's existing
+LocallyFinite.WalkLaw.pi_countBridges and scalar WalkVector bridge are suitable
+APIs. Convert to real only after finiteness/nonnegativity is established.
+
+5. Finite-variance local lower bound from PROVED CLT and LLT
+For q_K, finite support gives MemLp (fun k => (k:Real)) 2 q_K.toMeasure by a
+bound on its support. The existing theorem stableDomain_of_finiteVariance
+constructs the complete StableDomain at alpha=2 from this moment assumption,
+criticality and nondegeneracy. It does NOT merely assume attraction or wrap a
+missing convergence conclusion in a hypothesis bundle.
+
+Apply existing LocalLimit.localLimit with its constructed normalization
+  a_n = (sqrt(secondMoment(stepLaw q_K))/sqrt 2)*sqrt n.
+The density stableDensity 2 is continuous and positive at0. At target -1,
+-1/a_n tends to0, so the scaled target probability is eventually bounded below
+by a positive constant whenever latticeSpan(q_K) divides n-1. Thus
+  bridgeProb(q_K,n) >= C/sqrt n
+for some actual C>0 and all sufficiently large compatible n.
+
+Original admissible n satisfy latticeSpan(mu) divides n-1. By step3 the same is
+true for q_K, so the lower bound is available on EVERY sufficiently large
+original admissible size, not merely an arbitrarily chosen subsequence.
+
+6. Final exponential estimate
+Given epsilon>0, choose K large enough for span preservation and
+s_K >= exp(-epsilon/2). The polynomial lower bound is eventually at least
+exp(-epsilon*n/2). Step4 then gives bridgeProb(mu,n)>=exp(-epsilon*n).
+Use the admissible-size filter throughout and the explicit unary split.
+This proves the stated source lemma by a different route once all steps are
+implemented and checked. No part of that completion is claimed by this survey.
+
+EXACT INSPECTED USABLE DECLARATIONS
+Local BGW files use namespace BGW.StableTrees.Scalar (with Defs in
+BGW.StableTrees). They are source candidates, not imported or built here.
+
+BGW/StableTrees/Scalar/FiniteVariance.lean
+- offspring_integral_eq_one (33): true critical mean identification.
+- step_integral_eq_zero (51), step_secondMoment_pos (61): genuine step moments.
+- finiteVariance_clt (139): ordinary Gaussian convergence from criticality,
+  actual MemLp order2, and variance normalization. No StableDomain premise.
+- stableDomain_of_finiteVariance (391): complete StableDomain mu 2 with explicit
+  sqrt(n) normalization, proved using finiteVariance_clt, Gaussian char functions
+  and mgf_id_gaussianReal. No assumed convergence or density result.
+- inStableDomain_of_finiteVariance (445): existential corollary.
+The earlier finiteVariance_norming_ratio theorem DOES assume StableDomain;
+it alone would not suffice. The new construction theorem is the crucial input.
+
+BGW/StableTrees/Scalar/LocalLimit.lean
+- localLimit (298): uniform local probability approximation on the lattice
+  from StableDomain. Its premise is legitimately discharged by the theorem above.
+- walkProb_coe_nat (37): identifies walkProb at natural times with actual law mass.
+- localLimit_aperiodic (322) is not enough for periodic source laws.
+- localLimit_of_support (341) gives a general support-point formulation.
+
+BGW/StableTrees/Scalar/Lattice.lean
+- latticeSpan_eq_natAbs_generator (51): actual ideal-generator characterization.
+- latticeSpan_dvd (89), latticeSpan_mem_span (99): divisibility/Bezout content.
+- latticeSpan_pos (107), latticeSpan_dvd_of_ne_zero (118): positive critical span.
+- walkLaw_real_singleton_eq_zero (307): off-lattice mass is zero from actual law,
+  without needing an assumed StableDomain.
+
+BGW/StableTrees/Scalar/WalkVector.lean
+- walkLaw_eq_map_sum (53): repeated-convolution law is an actual iid product sum.
+- walkLaw_eq_map_offspring_sum (90): directly identifies it with iid offspring
+  counts mapped to integer sum-minus-n. This is the necessary product-law bridge.
+
+BGW/StableTrees/Scalar/Density.lean
+- continuous_stableDensity (113)
+- stableDensity_zero (122)
+- stableDensity_zero_pos (174)
+Only alpha=2 is needed for this route. The general alpha>1 toolbox does not
+supply the paper's separate Cauchy alpha=1 branch.
+
+Selected local import closure for FiniteVariance + LocalLimit + WalkVector:
+17 BGW modules, 4204 lines (read-only dependency scan). Includes Defs,
+CriticalSupport, GeneratingFunction, RegularVariation {Defs,Potter,Consequences},
+Scalar {Analytic,CFBounds,Convergence,Density,FiniteVariance,Lattice,LimitLaw,
+LocalLimit,Normalization,WalkCF,WalkVector}. The originals include uncommitted
+work; adoption requires a complete hashed/attributed snapshot, exact namespace
+adaptation, focused builds and axiom inspection. No source summary substitutes
+for those checks. Each selected module remains below the current Lean-file cap.
+
+PINNED MATHLIB BUILDING BLOCKS
+- Probability/ProbabilityMassFunction/Constructions.lean:
+  PMF.normalize, normalize_apply, support_normalize, ofFinset.
+- Basic/ENNReal/Operations.lean:
+  ENNReal.add_right_inj (finite-left-addend cancellation), add_left_inj;
+  ENNReal.tsum_add and tsum multiplication identities are already used locally.
+- Topology/Algebra/InfiniteSum/ENNReal.lean:
+  ENNReal.summable.hasSum.tendsto_sum_nat for truncated moments.
+- LinearAlgebra/Span/Defs.lean:588:
+  Submodule.mem_span_finite_of_mem_span.
+- MeasureTheory/Function/LpSeminorm/Basic.lean:
+  MemLp.of_bound and memLp_of_bounded, enough for finite-support moments.
+- Probability/CentralLimitTheorem.lean:
+  tendsto_charFun_inv_sqrt_mul_pow and tendstoInDistribution_inv_sqrt_mul_sum;
+  these are weak CLT inputs, not standalone lattice pointwise estimates.
+
+ELEMENTARY MULTINOMIAL OPTION (VALID ALTERNATIVE, MORE NEW INFRASTRUCTURE)
+Mathlib has Nat.multinomial, multinomial_pos, multinomial_spec,
+Multiset.countPerms, Finset.sum_pow in Data/Nat/Choose/Multinomial.lean.
+Analysis/SpecialFunctions/Stirling.lean has Stirling.factorial_isEquivalent_stirling,
+Stirling.le_factorial_stirling and Stirling.le_log_factorial_stirling.
+These can support a method-of-types proof of the finite-support local lower
+bound, but no ready multinomial PMF/local-probability theorem was located.
+One still must construct exact nonnegative integer occupation counts with both
+sum counts=n and weighted sum=n-1, uniformly near the target frequencies,
+using a finite Bezout/lattice correction; prove the word-count probability
+formula; and control factorial logarithms. This is more new combinatorial and
+analytic work than using the already implemented Gaussian LLT closure. Do not
+label it an immediate one-line Stirling consequence.
+
+BGW/Scalar/Analytic.lean supplies half-plane identity and complex Gamma integral
+helpers. It does not itself give eq:A or subexponential point probabilities.
+
+REMAINING GAPS AND SCOPE DISCIPLINE
+No proof of critical_excess_identity, finite critical dominated approximation,
+finite span preservation, event domination, finite-variance local lower
+corollary or the final subexponential estimate is supplied by this report.
+The exact source eq:A for the noncritical truncated law and source mixture/LLN
+steps remain coverage obligations if the alternative route is adopted.
+Any LLT reuse must discharge finite moment, criticality, nondegeneracy, density
+positivity, same-lattice and actual-product-law bridges explicitly. A conditional
+StableDomain theorem without its construction would not prove the source lemma.
+
+Candidate-source snapshot SHA-256
+BGW/StableTrees/Defs.lean 03a7e01829ecd03c305f6c60c815d0aa9b7ea27be29278a0380ea22e9ffb68a5
+BGW/StableTrees/Scalar/FiniteVariance.lean f682945b72ec3ad7690ec4eab301ac6144487317da87e499844315d38936c17e
+BGW/StableTrees/Scalar/LocalLimit.lean 33fb981fb3b6bfc3892c4566b6a163a58e39a89f54836d6733a88500eaad4fc9
+BGW/StableTrees/Scalar/Lattice.lean 5ce407ff33ec578d41e3a6fd68e0cbcd680172a84e874db64a1b31fde96676d3
+BGW/StableTrees/Scalar/WalkVector.lean 8e6fa6a8c3e7092c019fea5310cdcd15a47dfd5f0fec9bf142ee4cb72b089c04
+BGW/StableTrees/Scalar/Analytic.lean 6a17a8ff6c563044b02c63a35931b197976be8f73827c1a2615a7c92460bf728
+BGW/StableTrees/Scalar/Density.lean 94c19bbd424164d454a86197b8d1a1da45fc46db9e23714cff7ba9b545b3e604

@@ -1,0 +1,70 @@
+**Review of `uniform_local_limit`, the corrected `lem:local` (`cauchy_revision.tex` 1443–1481). I did not edit, compile or launch anything.**
+
+**Verdict:** PASS on all five points below, and corrected O01 completion is certified. Two bookkeeping items are open. They are the project records (item 1 below) and the printed source text, which still has R4 (item 2 below). Neither affects the Lean export.
+
+## 1. Statement fidelity: PASS
+- **Source reading.** The corrected lemma is as in Verdict 2 (`ratio-llt-review.txt:72–112`). The scaling is `σ√n·P(S_n=k)`, the Gaussian term is `(2π)^(-1/2)·exp(-x²/2)`, and `x=(k−nμ)/(σ√n)`. The original printed form at 1451 is still false (R4).
+- **Elaborated type.** `docs/source-reviews/llt-completion-types-output.txt:1–24` is textually identical to the passing target `verification/UniformLocalLimitTarget.lean:6–18`.
+  - It has the same quantifier order: `α β γ`, then `∃C>0 ∃N`, then `p`, then `n>N`, then `k`.
+  - `have mean`/`have σ` are the actual integrals.
+  - `Measure.pi` with the sum in ℤ is the same.
+  - The hypotheses are the same, with no extra premises or witnesses.
+- **Independent check.** `verification/UniformLocalLimitEvidence.lean:5–19` is a no-hole `example` with the target type, discharged by `exact uniform_local_limit …`. Because it elaborates with `pp.funBinderTypes`, the export type and the target type are definitionally the same.
+- **Unused hypothesis.** `_hγhalf` is unused (`UniformLocalLimit.lean:23`). It is harmless, since the result holds for every γ>0.
+
+## 2. Corrected completion: PASS
+- **Proof chain.** The export `UniformLocalLimit.lean:22–65` is assembled from the following:
+  - `exists_uniform_scaled_characteristic_estimate`, which fixes `c,B,D` before `p`.
+  - The variance lower bound γ/2.
+  - `scaled_local_error_le_constant`.
+  - `K+1`, with `N=1`.
+- **Constants.** `K≥0` is checked at lines 44–49. `hσ : s ≤ σ` uses `Var ≥ γ/2`, and `n>1` gives `2≤n`.
+- **Outer region.** `integral_scaledIntegerKernel_error_le` (`LocalLimitIntegral.lean:35–110`) handles it as follows.
+  - It uses `Ioc(−πa, πa]`, with the kernel equal to 0 outside.
+  - For `|t|≥πa` it applies `1 ≤ |t|/(πa)`, with the weighted Gaussian `|t|·exp(−t²/2)`.
+  - The interval bookkeeping is correct.
+- **Constant check.**
+  - `(1/2π)·√(2π) = (2π)^(-1/2)` matches `abs_scaled_iid_sum_sub_gaussian_le` (`IntegerFourierScaled.lean:75–116`), which uses `standardGaussian_density_fourier`.
+  - The Jacobian and centering phase in `scaled_iid_sum_fourier` (lines 37–73) are consistent. `scaledIntegerKernel_eq_centered_pow` shows `e^{-i(t/a)nm}·g^n = (centered char. fun.)^n`.
+- **Uniformity.** The constants are `d=min(γ/π²,γ/4)`, `c=d/(2α)`, `B=C/s³` with `C=4(β+(1+β)³)`, and `D=1/4`.
+  - `d ≤ Var/2` follows from `Var ≥ γ/2`.
+  - `σ² ≤ α` follows from `variance_le_integral_sq`.
+  - `centralThird ≤ C` follows from `centered_third_moment_le_uniform`.
+  - The `1/n ≤ 1/√n` step (`ScaledCharacteristicEstimate.lean:85–94`) needs `n≥1`, which is satisfied.
+
+## 3. Proof-route correspondence
+The route matches your description.
+- **High-frequency gap.**
+  - `norm_weighted_tsum_le_pair` (`CharacteristicGap.lean:21`) removes the two atoms.
+  - `norm_integerCharFun_le_exp` (line 127) gives `‖φ‖ ≤ exp(−γt²/π²)` on the whole `|t|≤π`.
+  - This replaces the source's λ-cutoff and the 1/(4σ) argument, so it does not certify the source's lines 1474–1480.
+- **Taylor remainder.** `norm_exp_imag_sub_quadratic_le_cube` (`CharacteristicTaylor.lean:69`) bounds the remainder by `|u|³` globally, using the real-segment derivative with no exponential moment. It is integrated against the actual absolute-third integrability.
+- **Mean zero and power comparison.**
+  - `integral_centered_intCast_eq_zero` proves mean 0, with `h3` supplying integrability.
+  - `norm_pow_succ_sub_pow_succ_le` gives the generic power-difference estimate.
+  - `norm_centeredIntegerCharFun_pow_sub_gaussian_pow_le` (`CenteredCharacteristic.lean:105`) applies it with the contraction `d`.
+- **Bypassed source arguments, not certified here.**
+  - Petrov Lemma V.1.
+  - The printed reversed cutoff implication at 1466–1468. Its range `t ≤ (√n/4)·σ³/E|X−μ|³` does not by itself cover `|t|<√n/4`. It is also stated as a ratio bound, though the source needs `σ³ ≤ E|X−μ|³`.
+  - The claim at 1475 that `1/(4σ) > λ`.
+  - The printed `∫_{|t|>√n/4} e^{−t²}`, which does not match the standard-Gaussian tail.
+
+## 4. Lean and axiom evidence
+- **Axioms.** `verification/axioms-output.txt:266–318` is the current batch. Every printed declaration depends only on `propext`, `Classical.choice` and `Quot.sound`. That includes `uniform_local_limit` (line 318), the new Fourier, Gaussian and moment lemmas, and the characteristic estimates.
+  - `CharacteristicTaylor`, `norm_integerCharFun_le_exp` and `norm_pow_succ_sub_pow_succ_le` are listed, so their closure is explicit.
+  - `GaussianTail` is not printed. The final export does not use it, and its closure is covered transitively.
+- **Proof holes.** A grep of `CriticalTrees/Probability` for `sorry|admit|axiom|native_decide` found only a comment in `ExchangeableVectors.lean:32`.
+- **Build capture.** `verification/build-output.txt` has only two lines: `✔ Built CriticalTrees` and `Build completed successfully (3556 jobs)`. I accepted your statement that it is the complete incremental capture.
+  - It carries no per-module warning or error text for the new modules.
+  - I did not see the `/tmp/critical-trees-uniform-llt2.log` focused builds.
+  - Missing evidence: a cached-dependency build does not show lints or diagnostics from the new modules. If those matter, they need the focused log.
+
+## 5. Unresolved or open items (actionable)
+1. **Stale records.** `FORMALIZATION_REPORT.md:75`, `:108`, `:978–983`, `ROADMAP.md:175` and `HANDOVER.md:160` still say "O01 unproved". The report should record the following:
+   - O01 is now proved in corrected form, with `N=1` and C an explicit integral.
+   - The proof route bypasses Petrov V.1 and the source's cutoff.
+   - The source cutoff bug remains retained.
+2. **Printed source.** `cauchy_revision.tex:1451` is still the false normalization, and the cutoff arguments at 1466–1480 are unchanged. "Corrected source" therefore refers to the R4 correction, not an edited manuscript. Keep R4 and the source obligation recorded.
+3. **Downstream.** O02 (`lem:localLDP`, R5) is untouched by this review.
+
+**Not claimed:** whole optimality, Cauchy, whole-paper coverage, Comparator, Palomar.

@@ -1,0 +1,62 @@
+# Audit result: PASS for the exact main theorem and the supporting height bound
+
+I found no gaps in the closure I checked. This is a read-only audit: I did not rebuild or rerun anything, and I relied on the recorded build and axiom outputs.
+
+**Verdicts**
+- **Exact main completion:** `Optimality.critical_short_wide` (`Optimality/Main.lean:22`) is **PASS** for source `thm:critical_short_trees0`.
+- **Supporting height bound:** `fixed_degree_height_upper_tail` and its consumers are **PASS**.
+- **Unchanged statement:** the main statement matches the source and the elaborated type, and I reused the earlier statement review unchanged. The source's `ln`, strict `<` events, and `limsup = 1` over the admissible-size filter all match.
+
+## What I checked
+
+1. **Source, lines 268–289 and 1260–1307.** The source proof goes through the AD22 stochastic order, the star-like sequence d′, a composition tail, and `√f`.
+
+2. **Height-bound chain** (`FixedDegreeHeightUpper`, `HeightCeilParameters`, `HeightMixture`, `HeightQuantitative`).
+   - **`LabeledTree.exists_parent_segment_avoiding` (`MarkedPath.lean:11`).** Both cases hold: depth a ≤ L uses v itself, and otherwise it uses the ancestor at depth L.
+   - **`tree_has_avoiding_segment` (`ParentSegments.lean:20`).** Non-root and injective follow from depth arithmetic.
+   - **`card_tall_decoded_words_le` (`ParentHeightCount.lean:17`).**
+     - It injects tall decoded words into (root, start, avoiding word) triples. Root and parent word determine the assignment, hence the tree, hence the Foata–Fuchs word, so the map is injective.
+     - Each of the n² fibres is bounded by the prefix-avoiding count. The factor n² and the bound L ≤ n−1 are correct.
+     - The case L > n−1 gives an empty event, from `height_lt_size`.
+   - **`card_le_prefix_avoiding_of_cylinders` (`AdaptiveCylinder.lean:19`).** Only a history-indexed injective position map is needed. Injectivity of w ↦ reindexWord(σ(history w)) w follows because the prefix of the image recovers the history, hence σ.
+     - Adaptivity is handled correctly. Positions 0..L−1 are the non-root path vertices, and the letters read are p^{i+1}v, which must avoid a.
+     - The root fallback position is never used on the event.
+   - **`avoidPrefix_card_recurrence` (`PrefixAvoidanceCounts.lean:111`).** I verified the nonnegative natural-number inequality (n−1)B ≤ (n−1−d_a)A, derived from (n−1−l)H = A·d_a and B = A−H. The real-valued step to q = 1−d_a/(n−1) divides only by N > 0, with no unsafe negative factors, and the bound 1+x ≤ eˣ then gives the exponential.
+   - **`heightCeil_parameters` (`HeightCeilParameters.lean:14`).** The arithmetic holds: 2L+1 < 6g·log n + 3, and n²·e^{−DL/(n−1)} ≤ n²·n^{−3}, using D·L ≥ 3n·log n ≥ 3(n−1)·log n.
+   - **`tall_height_le_small_degree_add`.** This is the genuine degree-conditioned mixture over `cond_labeledTreeLaw_degreeEvent`.
+     - It only needs the bound on degree vectors that have positive probability.
+     - The bad set {maxDegree ≤ D} is identified through `exists_degree_gt_iff`.
+     - Real-valued bridging is done by `labeledTreeLaw_height_event` and `labeledTreeLaw_maxDegree_event`.
+   - **`short_height_ge_large_degree_sub`.** The complement algebra is correct.
+
+3. **Subsequence and threshold steps.**
+   - **Thresholds (`HeightSubsequence`, `HeightThresholdLimits`).** The eventual conditions hold: for g = f/16, 3f/8·log n + 3 ≤ f·log n once f·log n ≥ 16, and n/f ≤ 16n/f.
+   - **Squeeze.** It uses `hdegree − 1/m → 1` against the trivial upper bound 1.
+   - **Width.** Width ≥ maxDegree > n/g ≥ n/f.
+   - **Transfer.** `sizeLaw_limsup_eq_one_of_subsequence` derives NeBot from the subsequence and gives both inequalities.
+   - **O04 interface.** The `large_degree_subsequence` statement matches the strict `n/g < maxDegree` event used in Main.
+
+4. **Evidence.**
+   - **Build.** `build-output.txt` ends with "Build completed successfully (4184 jobs)", with no errors or sorry.
+   - **Axioms.** `axioms-output.txt` lists only `propext`, `Classical.choice` and `Quot.sound` for the whole new closure, including `critical_short_wide` (line 469).
+   - **Source-shaped example.** `OptimalityEvidence.lean` states the exact target and the fixed-degree tail as `example`s with no holes.
+   - **Elaborated types.** `optimality-completion-types-output.txt` matches the source. `LabeledTree.degree` omits the root self-loop, and the parent-assignment degree is the same definition.
+   - **Axiom or sorry scan of `CriticalTrees/`.** The only hit is the word "admit" in a comment in `ExchangeableVectors.lean:32`.
+
+## Findings
+
+No substantive findings.
+
+**Proof departures (all disclosed in the `Main.lean` docstring)**
+- The source's stochastic order, composition, stars-and-bars argument and `√f` are replaced by direct parent-assignment counting with g = f/16.
+- Conditioning is handled by exact finite counts through the Foata–Fuchs bijection, so no rejection-sampling lemma is needed.
+- The source's "WLOG f = o(n)" is not needed.
+- The tail bound is stated for L ≤ n−1, with the other case handled as an empty event.
+
+## Remaining gaps (not claimed complete)
+
+- **Not re-read:** I did not re-derive the Foata–Fuchs bijection internals (`wordTreeEquiv`, `map_uniformWord_decode_general`), the O04 internals, the labeling bridges, or `measure_le_bad_add_of_conditional_bound`. I used their elaborated types and the earlier reviews you named. Their axiom lines are clean.
+- **Reviews not opened:** I took the early-statement and large-degree review verdicts from your message and did not open those review files.
+- **Static evidence only:** nothing was recompiled and no frozen manifest exists, so completion is checked against the current build and axiom outputs only.
+- **Bypassed, not claimed:** source O05 (stochastic order), O06 (one-hub majorization, composition, stars-and-bars), `√f`, and the stronger `o_p`/`ω_p` assertions. Cauchy is open.
+- **Scope:** no full-paper, publication, or Comparator claim.

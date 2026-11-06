@@ -1,0 +1,37 @@
+'CriticalTrees.Universal.critical_height_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.critical_short_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_lem_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_rk_anbn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_lem_cvproba' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_lem_cvproba_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_scale_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_thm_heightCauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_cor_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_cor_hw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_thm_dTVLoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_prop_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.key_thm_stochastic_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.longestRun_ae_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.card_wordSpace_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.card_degreeFinset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.sizeLaw_dfsPath_eq_bfsPath_of_localCauchy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.maxDegree_div_centering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.secondMaxDegree_div_centering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.cauchy_scalar_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.cauchy_scalar_limit_correctedCentering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.example1_heightScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.example2_heightScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.example3_heightScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.example3_scaleIntegral_not_printed_equivalent' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.example1_heightWidthProduct_isTheta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.criticalShortWideLimits_iff_probability_orders' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.critical_short_wide_printed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.exists_survival_ratio_bound_derivativeRoute' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

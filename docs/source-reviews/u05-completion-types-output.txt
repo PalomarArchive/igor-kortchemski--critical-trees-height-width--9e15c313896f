@@ -1,0 +1,43 @@
+@CriticalTrees.LabeledTree.planeFiberEquiv : {n : ℕ} →
+  (T : CriticalTrees.LabeledTree n) → { p // p.forget = T } ≃ ((v : Fin n) → T.ChildOrder v)
+@CriticalTrees.LabeledTree.card_planeFiber : ∀ {n : ℕ} (T : CriticalTrees.LabeledTree n),
+  Nat.card { p // p.forget = T } = ∏ v, (T.degree v).factorial
+@CriticalTrees.LabeledPlaneTree.addressOf_childOrders : ∀ {n : ℕ} (p : CriticalTrees.LabeledPlaneTree n)
+  (u : p.tree.Vertex), p.forget.addressOf p.childOrders (p.label u) = ↑u
+@CriticalTrees.Compression.existsUnique_stableCompression : ∀ {n : ℕ} (d : Fin n → ℕ),
+  ∃! σ, CriticalTrees.Compression.IsStableCompression d σ
+@CriticalTrees.Compression.isStableCompression_ranges_and_order : ∀ {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)),
+  CriticalTrees.Compression.IsStableCompression d σ →
+    (∀ (i : Fin n), d i ≠ 0 ↔ ↑(σ i) < CriticalTrees.Compression.positiveCount d) ∧
+      (∀ (i : Fin n), d i = 0 ↔ CriticalTrees.Compression.positiveCount d ≤ ↑(σ i)) ∧
+        (∀ (i j : Fin n), d i ≠ 0 → d j ≠ 0 → (σ i < σ j ↔ i < j)) ∧
+          ∀ (i j : Fin n), d i = 0 → d j = 0 → (σ i < σ j ↔ i < j)
+@CriticalTrees.Compression.transportedDegrees_compressed : ∀ {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)),
+  CriticalTrees.Compression.IsStableCompression d σ →
+    (∀ (j : Fin n),
+        CriticalTrees.Compression.transportedDegrees d σ j ≠ 0 ↔ ↑j < CriticalTrees.Compression.positiveCount d) ∧
+      ∀ (j : Fin n),
+        CriticalTrees.Compression.transportedDegrees d σ j = 0 ↔ CriticalTrees.Compression.positiveCount d ≤ ↑j
+@CriticalTrees.Compression.transportedDegrees_sum_add_one : ∀ {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)),
+  ∑ i, d i + 1 = n → ∑ j, CriticalTrees.Compression.transportedDegrees d σ j + 1 = n
+@CriticalTrees.Compression.positiveCount_bounds : ∀ {n : ℕ} (d : Fin n → ℕ),
+  ∑ i, d i + 1 = n →
+    1 ≤ n ∧
+      CriticalTrees.Compression.positiveCount d ≤ n - 1 ∧
+        (CriticalTrees.Compression.positiveCount d = 0 ↔ n = 1) ∧
+          (2 ≤ n → 1 ≤ CriticalTrees.Compression.positiveCount d ∧ CriticalTrees.Compression.positiveCount d ≤ n - 1)
+@CriticalTrees.Compression.degreeFiberRelabelEquiv : {n : ℕ} →
+  (d : Fin n → ℕ) →
+    (σ : Equiv.Perm (Fin n)) →
+      CriticalTrees.Compression.DegreeFiber d ≃
+        CriticalTrees.Compression.DegreeFiber (CriticalTrees.Compression.transportedDegrees d σ)
+@CriticalTrees.Compression.degreeFiberRelabelEquiv_height : ∀ {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n))
+  (T : CriticalTrees.Compression.DegreeFiber d),
+  (↑((CriticalTrees.Compression.degreeFiberRelabelEquiv d σ) T)).height = (↑T).height
+@CriticalTrees.LabeledPlaneTree.weight_eq_prod_forget_degree : ∀ {n : ℕ} (p : CriticalTrees.LabeledPlaneTree n)
+  (q : ℕ → ENNReal), CriticalTrees.PlaneTree.weight q p.tree = ∏ i, q (p.forget.degree i)
+'CriticalTrees.Compression.isStableCompression_ranges_and_order' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Compression.transportedDegrees_compressed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Compression.transportedDegrees_sum_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]

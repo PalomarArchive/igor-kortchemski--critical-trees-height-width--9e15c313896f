@@ -1,0 +1,90 @@
+Independent scoped review — 3 November 2026
+Reviewer: Claude Code claude-sonnet-5-5, high effort.
+Invocation exit0, is_error=false, permission_denials=[], matching modelUsage.
+Raw result: decoder-sampling-claude.json
+
+## Review summary
+
+I read the supplied evidence and the Lean sources. I did not run Lean or any shell command. In particular I could not recompute the SHA256 of `cauchy_revision.tex`, so I did not verify the `9ffa3269…` hash. I read source lines 1163–1250 and `rk:degrees` at line 573, and rebuilt the intended meaning before opening the code.
+
+The Lean/mathlib 4.35 pin and the build evidence are as you described. `verification/build-output.txt` reports "Build completed successfully (3475 jobs)". Every export in `verification/axioms-output.txt` that I checked shows only `propext`, `Classical.choice` and `Quot.sound`. A grep of `CriticalTrees/**/*.lean` found no `sorry` or custom axiom.
+
+---
+
+## Verdict 1: decoder, ordered degree law and compression coupling — PASS (scoped)
+
+This is a PASS for the stated completion scope only. It is not a pass for source-path correspondence, the bijection, or whole-paper coverage.
+
+**Decoder (`Decode.lean`, `DecodeTree`, `DecodeAttachments`, `DecodeConstruction`, `DecodeProperties`)**
+- `stepTarget` matches the source scan in zero-based form. A globally new next label is attached below the current one. At a repeat cut or at the word end, the target is `zeroLabels[repeatsThrough w k]`.
+- Source check: after position `j(i)−1` the source attaches leaf `m+i`, and `repeatsThrough` there equals `i−1`. So `stepTarget_compressed_leaf` (`v.val = positiveCount + repeatsThrough`) is the source `m+i` index in zero-based coordinates. No fallback vertex is invented.
+- `stepTarget_total` uses `repeatsThrough_lt_zeroLabels`, which comes from `repeatCount_eq_of_valid = n−m−1`. Injectivity (`stepTarget_eq_some_injective`) rests on first-occurrence injectivity, `repeatsThrough_lt_of_cut` and leaf-index injectivity.
+- `attachmentEquiv` is a genuine bijection `Fin (n−1) ≃ {v // v ≠ w 0}`. The root is excluded by the explicit `stepTarget_ne_first`.
+- Parent reachability is proved by well-founded induction on word position (`scanParent_word_reachesRoot`). A repeat descends to an earlier occurrence, and a first occurrence descends to its predecessor.
+- `scanTree_degree` uses `scanChildEquiv` and the word's multiplicity counts. `existsUnique_decodes` handles `n=1` explicitly with `LabeledTree.singleton` and no invented root label. For `n≥2` the root is `w 0`.
+- `decode` is a `choose` taken only from the proved `∃!`, and `decode_unique` characterises it.
+- The height helpers keep their `Decodes` premise and `decode_decodes` supplies it. The block lemmas require `¬IsRepeat` on positions `k+1..k+L`. That is the global notion, and it is weaker than the source's `k..k+L`, so it suffices for the source use at lines 1224 and 1242.
+
+**Ordered degree law (`map_labeledTreeLaw_degree`)**
+- The proof route is sound and non-circular:
+  - Atoms of `map degree (labeledTreeLaw μ n)` are constant on multiset fibres, using the actual relabel invariance `map_labeledTreeLaw_relabel` together with `exists_perm_of_vector_multiset_eq`. I checked the `degree_relabel` orientation by hand.
+  - Atoms of the conditional iid law are constant on fibres. This uses the permutation of sum and product, and the indicator of `countBridges` is invariant.
+  - Fibre masses agree by `labeledTreeLaw_degree_multiset_law` applied to `{b}`.
+  - Fibres are finite (`finite_vector_multiset_fiber`).
+  - `eq_of_finite_fibers_of_constant_atoms` cancels the finite nonzero cardinal `F.card` in `ℝ≥0∞`.
+- No Foata–Fuchs count is assumed.
+- Inadmissible cases are handled uniformly. Where `countBridges` has zero iid mass, `cond` is zero, and the fibre-mass lemma forces the left side to be zero as well. This holds for `n=0`, and for all `n` and all `μ`.
+- The target is the exact conditional iid measure `(pi μ)[|countBridges n]`, not a multiset version. This fills the ordered-law gap at source line 1222.
+
+**Compression coupling**
+- `compression_probability_coupling` is faithful. `σ = Compression.permutation d` is the stable partition. `transportedDegrees d σ j = d(σ⁻¹ j)` lists the positive degrees in order and then the zeros.
+- The coupling is the graph measure `T ↦ (T, T.relabel σ)` over the uniform measure on `degreeFinset d`.
+- It gives probability, both uniform marginals, and a.e. height equality. Nonemptiness comes from `wordSpace_nonempty` plus `decode`, with no extra premise.
+
+**Actionable, non-blocking findings**
+1. The module docstring of `Decode.lean` (lines 13–14) still says existence, coverage, reachability, degrees and unique decoding are "separate proof obligations". They are now proved, so the docstring is stale. Update it.
+2. The docstring of `Height.lean` says "conditional … do not assert that every word has a decoder". That remains true for the lemmas themselves. Add a pointer to `decode_decodes`, or export one-line corollaries for `(decode d hd w).val`.
+3. `Decodes` is an attachment characterisation (parent of each target equals `w k`, plus the root clause). It is not the source's "root `v_1`, edge set = ⋃ edges(P_i)". For non-compressed `d` it also uses ascending zero labels. For compressed `d` it agrees with source labels `m+i` via `stepTarget_compressed_leaf`. Formal equivalence with the P_i union is open. This is correctly out of scope, and the reports must keep that gap explicit.
+4. "A unique tree per word" is not the Foata–Fuchs bijection. The encoder, both inverses and the uniform bijective word law remain open. Nothing here may be cited as the source bijection, or as the ordered `D_i → r_n → b(r_n)` chain in the proof at line 1222. The final links of that chain depend on those open items.
+
+---
+
+## Verdict 2: sampling, good-index and coupling statements — PASS (early statement review)
+
+I checked the three `#check` statements in `verification/FoataFuchsSamplingInterface.lean` against `foata-sampling-interface-output.txt` and `Sampling.lean`. I did not run Lean. I read no proofs, because none exist yet; this is a statement-fidelity pass only.
+
+**Definitions**
+- `uniformWordLaw d` is `uniformOfFinset univ` on the actual `WordSpace d` (multiplicity-exact words of length `n−1`). It is a probability measure whenever `ValidDegree d`, because `wordSpace_nonempty` holds.
+- `prefixEvent d p` is `(ofFn w).take p.length = p`.
+- `GoodPosition d K w k` is `d (w k) ≤ K ∧ ¬IsRepeat w k`. This matches source lines 1232–1233 exactly. `IsRepeat` is global, with `∃ i<k`, and position 0 is automatically new.
+- `WordMeasure.lean` holds the moved instances (Fintype, `⊤` measurable space, singleton class). Only `WordMeasure` is imported by `Encode` and `Sampling`, with no duplicate instances.
+
+**Statement 1 (atom formula)**
+- `cond[prefix]{w k = i} = (d i − count i p)/(n−1−p.length)` with `k = p.length`.
+- This is correct. Given a positive-mass prefix of length `k`, the remaining word is a uniform arrangement of the leftover multiset.
+- The natural-number subtraction is safe. `hp` forces counts ≤ `d i`, and `k < n−1` makes the denominator positive.
+
+**Statement 2 (lower bound)**
+- With `ℓ = k+1 ≤ δn`, the remaining count is `n−1−k = n−ℓ ≥ (1−δ)n`.
+- High-degree remaining mass is ≤ `βn`, which gives `β/(1−δ)`.
+- Low-degree repeats: at most `k` distinct prefix labels each have ≤ `K−1` remaining copies, so the count is ≤ `kK ≤ δnK`. That gives `δK/(1−δ)`.
+- I also checked the true bound by hand, including `K=0`, which forces `δ ≥ 1/n` as `hprefix` requires. The statement is true as written. `hmass` is exactly source line 1227 and hides no extra estimate. The hypotheses `0≤β`, `0≤δ<1` generalise the source's `0<`.
+
+**Statement 3 (coupling)**
+- The quantifier order is correct: `ν` is chosen after `d, K, β, δ, L, coin`, and `coin` is any `PMF Bool` with `coin true ≤ bound`.
+- This generalises the source's equality. A sequential construction exists: draw `coin_j` independent of the past with probability `c`, and on head draw `w_j` from the good-conditioned law. On tail, draw `w_j` from the residual, which is nonnegative iff `c ≤ P(good | prefix)`.
+- So the statement is true, and the iid second marginal comes from the construction. It is not inferred from one-dimensional bounds.
+- `boolBlockLaw` is `Measure.pi` of `PMF.toMeasure`, an honest iid product.
+- The positions `j < L` satisfy `j+1 ≤ L ≤ δn`, which is what Statement 2 needs.
+- Edge cases are consistent: `n=0` is vacuous because `ValidDegree` fails; `n=1` has the unique empty word, forces `L=0` and `Fin 0 → Bool` is a singleton; `L=0` is trivial. I read your "n0/n1, L0" as these cases, since I found no separate definition.
+- There is no fabricated fallback.
+
+**Minor findings**
+1. `hL : L ≤ n−1` is derivable from `hLδ` and `δ<1`. It is harmless as a typing binder; no change needed.
+2. `Sampling.lean` and `WordMeasure.lean` are not imported by `CriticalTrees.lean`, and the 3475-job build and axiom list do not cover the three Statement targets. Their elaboration evidence is the probe output only. Import them into the library once the proofs exist, then re-run the axiom check.
+3. The existing `BernoulliBlocks.lean` docstring correctly says the independent-block lemmas do not identify the dependent good-index coins with the product law. Statement 3 is the bridge, and it still needs proof.
+
+**Open obligations (to keep recorded)**
+- The proofs of all three statements are absent.
+- The source's almost-sure longest-head-run claim, `−1/ln(1−p)`, and the `ω(ln n)` conclusion remain open. The block-based helpers in `BernoulliBlocks` only give a weaker route.
+- The word-to-tree bijection, needed to turn the word-level height bound into the tree-level one, is still open (see Verdict 1, finding 4).

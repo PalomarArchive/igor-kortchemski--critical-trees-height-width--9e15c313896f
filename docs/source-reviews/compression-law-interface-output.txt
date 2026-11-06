@@ -1,0 +1,12 @@
+∀ {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)),
+  Measure.map (fun T => T.relabel σ) (Measure.uniformOfFinset (Law.degreeFinset d)) =
+    Measure.uniformOfFinset (Law.degreeFinset (Compression.transportedDegrees d σ)) : Prop
+∀ {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)),
+  Measure.map LabeledTree.height (Measure.uniformOfFinset (Law.degreeFinset d)) =
+    Measure.map LabeledTree.height
+      (Measure.uniformOfFinset (Law.degreeFinset (Compression.transportedDegrees d σ))) : Prop
+∀ {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)),
+  let ν := Measure.map (fun T => (T, T.relabel σ)) (Measure.uniformOfFinset (Law.degreeFinset d));
+  Measure.map Prod.fst ν = Measure.uniformOfFinset (Law.degreeFinset d) ∧
+    Measure.map Prod.snd ν = Measure.uniformOfFinset (Law.degreeFinset (Compression.transportedDegrees d σ)) ∧
+      ∀ᵐ (p : LabeledTree n × LabeledTree n) ∂ν, p.1.height = p.2.height : Prop

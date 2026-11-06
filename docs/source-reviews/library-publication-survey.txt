@@ -1,0 +1,186 @@
+READ-ONLY LIBRARY AND PUBLICATION SURVEY — 1 NOVEMBER 2026
+
+No builds or source edits were performed by this reviewer. Findings below are
+source inspection, not fresh kernel/axiom or Comparator evidence.
+
+1. EXACT FINITE CARRIER AND REUSE STRATEGY
+
+BGW-formalization/BGW/Tree.lean:26 declares, under `@[expose] public section`:
+
+  namespace BGW
+  def PlaneTree : Type := WType (fun n : ℕ => Fin n)
+
+It imports Mathlib.Data.W.Basic, Mathlib.Data.List.OfFn and list big operators.
+Its list interface is:
+
+  equivChildren : PlaneTree ≃ List PlaneTree :=
+    (WType.equivSigma (fun n : ℕ => Fin n)).trans List.equivSigmaTuple.symm
+  node ts := equivChildren.symm ts
+  children t := equivChildren t
+  fold g := WType.elim _ (fun ⟨_, f⟩ => g (List.ofFn f))
+  size := fold (fun ns => 1 + ns.sum)
+
+This carrier is an appropriate project-owned choice. The pinned Mathlib
+`Mathlib.Data.Tree.Basic` is BinaryTree, unsuitable for arbitrary finite ordered
+offspring without an extra encoding. WType already has an Encodable instance.
+BGW's list interface supplies induction_on, casesOn, fold_node, children_node,
+node_children, node_inj, size_node, size_leaf, and size_pos. The actual finite
+tree model (Fin n branching in a well-founded WType) has no infinite trees.
+
+A project `def CriticalTrees.PlaneTree := WType (fun n : ℕ => Fin n)` and BGW's
+def have definitionally equal underlying types when their bodies are exposed.
+An explicit identity equivalence is therefore appropriate in a Solution-side
+bridge module. This observation is from inspected definitions; it has not been
+elaborated here. An `abbrev` would change reducibility conventions, not the
+underlying mathematics, but matching the ordinary `def` avoids gratuitous API
+differences. A separate inductive `node : List PlaneTree → PlaneTree` is viable
+but creates a genuine recursive equivalence to BGW and extra proof work.
+
+Do not import BGW definitions into the project-owned statement definitions.
+Define the project carrier and observables using Mathlib only, then prove
+`toBGW_node`, `toBGW_size`, vertex/depth/generation/weight preservation in a
+Solution-side bridge. Merely having definitionally equal carriers does not
+establish equality of independently written folds or measures. BGW finite
+addresses are zero-based; the manuscript Neveu addresses are positive. The
+length-preserving map `List.map (fun i => i + 1)` must be part of the semantics
+bridge, preserving root, parent, prefix ancestry, children and degree.
+
+For Palomar the Challenge may not even import a project-owned Definitions.lean:
+its transitive import closure is restricted to approved libraries. Keep the
+small public definitions inline in Challenge and reproduce their exact public
+names/bodies in Solution's definition closure (separate import environments).
+Avoid a body referring to BGW in Challenge, even if it unfolds to the same
+WType. Comparator must check the exact final pair; reducibility reasoning is
+not a comparison result. Keep a compact definition source and plan generated
+copies or a deliberate comparison convention only when the interface is fixed.
+
+2. FIRST THREE BOUNDED MATHEMATICAL TICKETS
+
+These are exact suggested contracts, not elaborated declarations or completed
+statement-review passes. Their mathematics was checked against source lines
+260, 375–380 and 395–404. All use finite trees, size counting vertices, root
+height zero, natural-valued geometry, and no probability assumptions.
+
+T1 — Finite carrier and counted vertex addresses.
+File: CriticalTrees/Tree/Basic.lean (a proposed path).
+Define the WType carrier, node/children, fold, leaf, size and zero-based vertices.
+Use the established formula
+  vertices (node ts) = [] :: flatten (ts.mapIdx (fun i t =>
+    t.vertices.map (fun u => i :: u))).
+Targets: children_node; node_children; fold_node; size_node;
+size_leaf = 1; 0 < size t; vertices_leaf = [[]];
+(vertices t).length = size t; (vertices t).Nodup.
+Use source BGW.Tree and BGW.Tree.Vertices as adaptation references with credit.
+The last two targets prevent counting equal child subtrees as one occurrence.
+Exit: focused build, no holes, singleton/two equal leaves/asymmetric tree probes;
+record the finite-tree/positive-address correspondence as still pending unless
+actually proved. If the ticket grows, split constructor/size and vertex proofs.
+
+T2 — Height and generations, depending only on T1.
+File: CriticalTrees/Tree/Geometry.lean.
+Define height as `vertices.toFinset.sup List.length` and generationSize as the
+number of addresses of length k. Targets:
+  height leaf = 0;
+  generationSize t 0 = 1;
+  generationSize (node ts) (k+1) = sum (ts.map (fun s => generationSize s k));
+  u ∈ vertices t → u.length ≤ height t;
+  generationSize t k = 0 when height t < k;
+  sum_{k ∈ Finset.range (height t + 1)} generationSize t k = size t.
+The height-node formula, if needed, is
+  height (node ts) = (ts.map (fun s => height s + 1)).foldr max 0.
+Do not use `1 + max childHeight` without handling an empty child list: a leaf
+has height 0, not 1. No unconditioned infinite tree enters this definition.
+Exit: focused build and root/chain/fork probes; preserve the source convention.
+
+T3 — Width and maximum degree, depending on T1–T2.
+Files: extend Geometry.lean or a small Width.lean.
+Define width as the maximum of generationSize over k in range(height+1).
+Define maxDegree by the maximum offspring count over vertex occurrences.
+Targets (all finite t, no extra hypotheses):
+  width leaf = 1; maxDegree leaf = 0;
+  1 ≤ width t; width t ≤ size t;
+  size t ≤ (height t + 1) * width t;
+  maxDegree t ≤ width t.
+For the last target, children of a degree-d vertex are d DISTINCT vertices in
+the following generation; prove that injection explicitly. A zero-degree
+vertex needs no nonexistent following generation. Do not compute width by
+maximizing child widths: generations of distinct child trees add at equal depth.
+Boundary probes: a singleton, unary chains, and a star with m leaves, for which
+width = max 1 m and maxDegree = m. These supply a small independent semantics
+check and detect the manuscript error below.
+
+SOURCE ISSUE: printed eq:width (line 402) is false with W_0=0 and increments
+degree−1. Singleton: width=1 but max_{0≤i<size} W_i=0. Star with m≥1 leaves:
+width=m but max W=m−1. The correct upper bound is width ≤ 1+max W over that
+range (the BFS queue is 1+W). T3 should prove only the unaffected lower bound;
+defer the corrected upper bound to the BFS-queue ticket and record a substantive
+source correction. Do not mark the printed equation proved. The preceding
+queue-description sentence also needs its index/offset checked.
+
+3. REUSABLE PROBABILITY AND ANALYSIS
+
+BGW/Tree/CycleLemma.lean: exists_unique_rotate_isTreeExcursion,
+PlaneTree.shiftEquiv, natCast_mul_tsum_weight_size have actual proof bodies.
+BGW/LocallyFinite/SizeConditioning.lean: bienaymeLaw_sizeEvent,
+bienaymeLaw_sizeEvent_ne_zero_iff, isProbabilityMeasure_cond_sizeEvent,
+cond_sizeEvent_singleton. Inadmissible conditioning is the ZERO MEASURE, via
+cond_sizeEvent_eq_zero. Limit statements must preserve admissible sizes. In
+particular μ=δ₁ cannot silently be removed by adding nondegeneracy assumptions.
+BGW/LocallyFinite/WalkLaw.lean: natCast_mul_bienaymeLaw_sizeEvent_eq_pi.
+ExcursionLaw.lean: cond_pi_countExcursions_apply_eq_tsum.
+BridgeLaw.lean: cond_pi_countBridges_apply_eq_tsum.
+These supply genuine finite-product/size-conditioned-law equalities.
+Generation.lean and GenerationLaw.lean: generationSize_eq_zero_iff,
+generationSize_toLocallyFinite, lintegral_pow_generationSize,
+lintegral_generationSize. Use these for actual survival/generating functions.
+
+arXiv-2503.07530v2/SubcriticalCauchy/BienaymeHeight.lean uses precisely the
+supremum-of-address-length height and proves toLocallyFinite_mem_survivalEvent_iff.
+ForestBounds.lean proves one_sub_pow_bounds, one_sub_pow_le_exp,
+tendsto_one_sub_pow_of_mul_tendsto_zero and ..._atTop. These are useful scalar
+lemmas; the forest-event identification and transfer remain separate obligations.
+
+BGW regular-variation toolkit treats monotone positive regularly varying
+sequences. It is not automatically a toolbox for arbitrary slowly varying L,
+boundary-index tail integrals, or Cauchy inverses. Crucially, its StableDomain
+requires 1 < α ≤ 2 and an uncentered stable convergence hypothesis, so the
+existing scalar LocalLimit.lean DOES NOT cover α=1 in this paper.
+
+Pinned Mathlib offers ConditionalProbability, StrongLaw (strong_law_ae_real,
+strong_law_ae, strong_law_Lp), Moments/SubGaussian (Hoeffding/Azuma and bounded
+variables), MGF/derivative tools. No relevant named Foata–Fuchs, BGW,
+Nagaev–Wachtel, Dwass/Kemperman or regular-variation theorem was found by targeted
+searches. Mathlib's Distributions/Cauchy.lean is the symmetric location-scale
+Cauchy density, NOT the spectrally positive α=1 stable process needed here.
+
+REPRODUCIBILITY: BGW's HEAD is d818312f05742621cf0c5b76fca124c93ff1572e, but most
+newer laws/analysis files are untracked additions in that checkout. Pinning HEAD
+would omit them. Adopt a complete audited snapshot (vendored with notices or a
+complete public commit), then rerun checks. Historical report evidence is not
+fresh validation of our selected snapshot. All inspected neighboring projects
+use Lean 4.35.0. Source scan found no proof holes/custom/native axioms in BGW;
+the sole `admit` hit was English in a docstring.
+
+4. LIVE PUBLICATION POLICY, CHECKED 1 NOVEMBER 2026
+
+Official standard: https://raw.githubusercontent.com/PalomarRegistry/PalomarPolicy/main/CONTRIBUTING.md
+Plan Challenge/Solution and Comparator; Challenge allows only approved library
+closures, excluding project BGW. Solution dependencies may use public GitHub
+HTTPS sources pinned to full commits. Keep one Lakefile, committed manifest,
+root license; exclude compiled artifacts outside .lake, source symlinks and
+submodules. All Lean source needs module headers and ≤10000 physical lines;
+Challenge ≤1000 lines/100 KiB. Allowed Solution axioms are propext,
+Classical.choice, Quot.sound. Exact Mathlib/toolchain agreement is required.
+
+https://raw.githubusercontent.com/PalomarRegistry/PalomarSubmission/main/toolchains.json
+currently sets minimum v4.35.0-rc2; the installed v4.35.0 meets it.
+https://raw.githubusercontent.com/PalomarRegistry/PalomarSubmission/main/allowed-challenge-repositories.json
+lists Mathlib, Tau Ceti and CSLib (qualified trust for the latter two).
+https://raw.githubusercontent.com/PalomarRegistry/PalomarTemplate/main/formalization.yaml
+currently uses v0.4: preserve actual authorship, scope, fidelity, review,
+automation and unresolved obligations.
+
+Later GitHub preparation: build and Comparator CI, truthful badges, citation
+metadata, a complete public source snapshot and a clean reproducible build.
+This survey performs none of these checks. Full Palomar preflight and registry
+actions are outside the request. Refresh policy when preparing the final artifact.

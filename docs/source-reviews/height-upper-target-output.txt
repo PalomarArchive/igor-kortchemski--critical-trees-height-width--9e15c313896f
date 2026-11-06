@@ -1,0 +1,40 @@
+∀ (n : ℕ),
+  2 ≤ n →
+    ∀ (d : Fin n → ℕ),
+      FoataFuchs.ValidDegree d →
+        ∀ (v : Fin n) (L : ℕ),
+          ((Measure.uniformOfFinset (Law.degreeFinset d)) {T : LabeledTree n | 2 * L + 1 < T.height}).toReal ≤
+            ↑n ^ 2 * Real.exp (-↑(d v) * ↑L / (↑n - 1)) : Prop
+def CriticalTrees.FoataFuchs.ValidDegree : {n : ℕ} → (Fin n → ℕ) → Prop :=
+fun {n : ℕ} (d : Fin n → ℕ) => ∑ i : Fin n, d i + 1 = n
+def CriticalTrees.Law.degreeFinset : {n : ℕ} → (Fin n → ℕ) → Finset (LabeledTree n) :=
+fun {n : ℕ} (d : Fin n → ℕ) => {T : LabeledTree n | T.degree = d}
+structure CriticalTrees.LabeledTree (n : ℕ) : Type
+number of parameters: 1
+fields:
+  CriticalTrees.LabeledTree.root : Fin n
+  CriticalTrees.LabeledTree.parent : Fin n → Fin n
+  CriticalTrees.LabeledTree.parent_root : self.parent self.root = self.root
+  CriticalTrees.LabeledTree.reachesRoot : ∀ (v : Fin n), ∃ (k : ℕ), self.parent^[k] v = self.root
+constructor:
+  CriticalTrees.LabeledTree.mk {n : ℕ} (root : Fin n) (parent : Fin n → Fin n) (parent_root : parent root = root)
+    (reachesRoot : ∀ (v : Fin n), ∃ (k : ℕ), parent^[k] v = root) : LabeledTree n
+def CriticalTrees.LabeledTree.height : {n : ℕ} → LabeledTree n → ℕ :=
+fun {n : ℕ} (t : LabeledTree n) => Finset.univ.sup t.depth
+@FoataFuchs.wordTreeEquiv : {n : ℕ} →
+  (d : Fin n → ℕ) → FoataFuchs.ValidDegree d → FoataFuchs.WordSpace d ≃ Compression.DegreeFiber d
+@FoataFuchs.prefix_coordinate_count_balance : ∀ {n : ℕ} (d : Fin n → ℕ) (p : List (Fin n)) (k : Fin (n - 1)),
+  p.length ≤ ↑k →
+    ∀ (i : Fin n),
+      (n - 1 - p.length) * {w ∈ FoataFuchs.prefixFinset d p | ↑w k = i}.card =
+        (FoataFuchs.prefixFinset d p).card * (d i - List.count i p)
+∀ (f : ℕ → ℝ),
+  Tendsto f atTop atTop →
+    ∃ (μ : PMF ℕ),
+      Law.IsCritical μ ∧
+        limsup (fun (n : ℕ) => ((Law.sizeLaw μ n) {t : PlaneTree | ↑t.height < f n * Real.log ↑n}).toReal)
+              (Law.admissibleAtTop μ) =
+            1 ∧
+          limsup (fun (n : ℕ) => ((Law.sizeLaw μ n) {t : PlaneTree | ↑n / f n < ↑t.width}).toReal)
+              (Law.admissibleAtTop μ) =
+            1 : Prop

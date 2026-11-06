@@ -1,0 +1,118 @@
+@CriticalTrees.Optimality.exists_unaryTilt_prescribed_mean : ∀ {K : ℕ} (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0),
+  (∃ j, 2 ≤ ↑j ∧ 0 < ν j) →
+    ∀ (ε δ : ℝ),
+      0 ≤ δ →
+        ∑ i, ↑(ν i) = 1 - ε →
+          ∑ i, ↑↑i * ↑(ν i) + ε = 1 - δ →
+            ∃ L,
+              0 < L ∧
+                ∀ (c : NNReal),
+                  ↑c ≤ ε →
+                    ∀ (s : ℝ),
+                      0 ≤ s →
+                        s ≤ δ →
+                          ∃ θ ∈ Set.Icc 0 L,
+                            ∫ (z : ℤ), ↑z ∂(CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ).toMeasure = -δ + s
+@CriticalTrees.Optimality.exists_unaryTilt_uniform_adjacent_atoms : ∀ {K : ℕ} (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0),
+  (∃ j, ↑j = 1 ∧ 0 < ν j) →
+    ∀ (ε L : ℝ),
+      ∑ i, ↑(ν i) = 1 - ε →
+        ∃ γ,
+          0 < γ ∧
+            γ < 1 / 2 ∧
+              ∀ (c : NNReal),
+                ↑c ≤ ε →
+                  ∀ (θ : ℝ),
+                    0 ≤ θ →
+                      θ ≤ L →
+                        γ < ((CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ) (-1)).toReal ∧
+                          γ < ((CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ) 0).toReal
+@CriticalTrees.Optimality.unaryExpMean_zero_le : ∀ {K : ℕ},
+  1 ≤ K →
+    ∀ (ν : Fin (K + 1) → NNReal),
+      0 < ν 0 →
+        ∀ (c : NNReal) (ε δ : ℝ),
+          0 ≤ δ →
+            ↑c ≤ ε →
+              ∑ i, ↑(ν i) = 1 - ε →
+                ∑ i, ↑↑i * ↑(ν i) + ε = 1 - δ →
+                  CriticalTrees.Probability.finiteExpMean (CriticalTrees.Optimality.unaryWeights ν c)
+                      (fun i => ↑(↑↑i - 1)) 0 ≤
+                    -δ
+@CriticalTrees.Optimality.unaryTilt_ge_target_gap : ∀ {K : ℕ},
+  1 ≤ K →
+    ∀ (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0) (c : NNReal) (ε δ s θ : ℝ),
+      0 ≤ δ →
+        ↑c ≤ ε →
+          0 ≤ θ →
+            ∑ i, ↑(ν i) = 1 - ε →
+              ∑ i, ↑↑i * ↑(ν i) + ε = 1 - δ →
+                ∫ (z : ℤ), ↑z ∂(CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ).toMeasure = -δ + s →
+                  s / (↑K + 1) ^ 2 ≤ θ
+@CriticalTrees.Optimality.unaryTiltLaw_variance : ∀ {K : ℕ} (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0) (c : NNReal)
+  (θ : ℝ),
+  ∫ (z : ℤ),
+      (↑z - ∫ (y : ℤ), ↑y ∂(CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ).toMeasure) ^
+        2 ∂(CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ).toMeasure =
+    CriticalTrees.Probability.finiteExpVariance (CriticalTrees.Optimality.unaryWeights ν c) (fun i => ↑(↑↑i - 1)) θ
+@CriticalTrees.Optimality.unaryTiltLaw_second_moment_lt : ∀ {K : ℕ} (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0)
+  (c : NNReal) (θ : ℝ), ∫ (z : ℤ), ↑z ^ 2 ∂(CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ).toMeasure < (↑K + 1) ^ 2 + 1
+@CriticalTrees.Optimality.unaryTiltLaw_third_moment_lt : ∀ {K : ℕ} (ν : Fin (K + 1) → NNReal) (h0 : 0 < ν 0)
+  (c : NNReal) (θ : ℝ),
+  ∫ (z : ℤ), |↑z| ^ 3 ∂(CriticalTrees.Optimality.unaryTiltLaw ν h0 c θ).toMeasure < (↑K + 1) ^ 3 + 1
+@CriticalTrees.Probability.finiteExpRate_three_targets_le : ∀ {α : Type u_1} [inst : Fintype α] (w : α → NNReal),
+  ∑ i, w i ≠ 0 →
+    ∀ (x : α → ℝ) (θs θu θr a_s a_u a_r : ℝ),
+      CriticalTrees.Probability.finiteExpMean w x θu = a_u →
+        CriticalTrees.Probability.finiteExpMean w x θr = a_r →
+          0 ≤ θs →
+            a_s ≤ a_u →
+              CriticalTrees.Probability.finiteExpRate w x θr a_r ≤
+                CriticalTrees.Probability.finiteExpRate w x θs a_s * Real.exp (-θu * (a_r - a_u))
+CriticalTrees.Optimality.uniform_local_limit_near_center : ∀ (α β γ : ℝ),
+  0 < α →
+    0 < β →
+      0 < γ →
+        γ < 1 / 2 →
+          ∃ C,
+            0 < C ∧
+              ∃ N,
+                ∀ (p : PMF ℤ),
+                  MeasureTheory.Integrable (fun z => |↑z| ^ 3) p.toMeasure →
+                    γ < (p (-1)).toReal →
+                      γ < (p 0).toReal →
+                        ∫ (z : ℤ), ↑z ^ 2 ∂p.toMeasure < α →
+                          ∫ (z : ℤ), |↑z| ^ 3 ∂p.toMeasure < β →
+                            ∀ (R : ℝ),
+                              0 ≤ R →
+                                ∀ (n : ℕ),
+                                  N < n →
+                                    ∀ (k : ℤ),
+                                      |↑k - ↑n * CriticalTrees.Probability.integerMean p| ≤ R →
+                                        |√(CriticalTrees.Probability.integerVariance p) * √↑n *
+                                                ((MeasureTheory.Measure.pi fun x => p.toMeasure)
+                                                    {ω | ∑ i, ω i = k}).toReal -
+                                              (√(2 * Real.pi))⁻¹| ≤
+                                          C / √↑n + (√(2 * Real.pi))⁻¹ * ((R / (√(γ / 2) * √↑n)) ^ 2 / 2)
+CriticalTrees.Optimality.eventually_uniform_near_mean_mass_ratio : ∀ (α β γ : ℝ),
+  0 < α →
+    0 < β →
+      0 < γ →
+        γ < 1 / 2 →
+          ∀ (R η : ℝ),
+            0 ≤ R →
+              0 < η →
+                ∀ᶠ (m : ℕ) in Filter.atTop,
+                  ∀ (p : PMF ℤ),
+                    MeasureTheory.Integrable (fun z => |↑z| ^ 3) p.toMeasure →
+                      γ < (p (-1)).toReal →
+                        γ < (p 0).toReal →
+                          ∫ (z : ℤ), ↑z ^ 2 ∂p.toMeasure < α →
+                            ∫ (z : ℤ), |↑z| ^ 3 ∂p.toMeasure < β →
+                              ∀ (k l : ℤ),
+                                |↑k - ↑m * CriticalTrees.Probability.integerMean p| ≤ R →
+                                  |↑l - ↑(m - 1) * CriticalTrees.Probability.integerMean p| ≤ R →
+                                    0 < ((MeasureTheory.Measure.pi fun x => p.toMeasure) {ω | ∑ i, ω i = l}).toReal ∧
+                                      ((MeasureTheory.Measure.pi fun x => p.toMeasure) {ω | ∑ i, ω i = k}).toReal /
+                                          ((MeasureTheory.Measure.pi fun x => p.toMeasure) {ω | ∑ i, ω i = l}).toReal ≤
+                                        1 + η

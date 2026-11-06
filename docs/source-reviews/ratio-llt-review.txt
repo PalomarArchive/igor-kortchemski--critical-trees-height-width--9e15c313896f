@@ -1,0 +1,140 @@
+# Independent read-only review
+
+I read AGENTS.md, the lean-statement-audit skill, the source and the Lean files directly. I did not edit, compile or run anything. Mechanical status therefore rests on the supplied `build-output.txt` and `axioms-output.txt`. Weak support for their currency: the Glob listing returned the outputs after the sources, which is consistent with them being generated later. I could not read the timestamps themselves.
+
+## Verdict 1: completion of corrected `lem:large_degree_is_large` (tex 1310–1334)
+
+**PASS, scoped to the corrected statements O03a and O03b only.** The original unguarded real quotient is not certified.
+
+**Statement fidelity.** The exported types in `ratio-llt-types-output.txt:23–40` are textually identical to the early targets that passed Verdict 2 in `OptimalityRatioTargets.lean`. The earlier pass therefore still applies.
+
+**Cutoff shift.**
+- Offspring is at most `N`, and the exceptional atom is `μ (N+1)`.
+- The residual target is `n-N-2` over `Fin (n-1)`.
+- `N+1<n` makes the ℕ subtraction harmless.
+- This agrees with source increments `X<N`, `X_1=N`, residual `-N-1`.
+
+**Degree meaning.**
+- The source defines Δ as the maximal number of children (tex 404, 1165).
+- Lean's `maxDegree` is a sup of `rootDegree = children.length` (`Geometry.lean:31`).
+- `PlaneTree.degrees` is the DFS list of child counts.
+- `weight` is the product of `μ` over those counts.
+
+**True PMF restriction.**
+- `ρ` is Mathlib's `PMF.filter`.
+- `restrict_iid_eq_mass_pow_smul` proves `(pi μ).restrict{∀ωᵢ∈s} = (μ s)^m • pi ρ` atom by atom, with the off-`s` case handled.
+- `iid_restricted_event_eq` gives the event form.
+- `hmass : A*Z = a^n*P` is built from `degree_multiset_law`, `cond_mul_eq_inter` and `countBridges n = {Σ=n-1}`.
+
+**Disjoint exceptional events and factorization.**
+- `uniqueExceptionEvent` is defined on the actual coordinates.
+- Its measure factors as `p a * pi_m(retainedSumEvent)` through `measurePreserving_piFinSuccAbove`.
+- Pairwise disjointness uses `Fin.exists_succAbove_eq` and `a ∉ s`.
+- The union is contained in `{Σ=a+b}` via `Fin.sum_univ_succAbove`.
+- No exchangeability premise is used.
+
+**Max-degree law.**
+- `maxDegree_le_iff_forall_mem_degrees` is proved.
+- `sizeLaw_maxDegree_le` reduces to the multiset law with `A={m | ∀d∈m, d≤N}`, giving the coordinatewise event.
+
+**Scalar cancellation.**
+- `restricted_ratio_bound` takes `a≠0`, `a≠⊤`, `a≤1`, `A*z=a^(m+1)*p` and `a^m*c≤z`.
+- It concludes `A*c≤p` by cancelling `a^m`.
+- `maxDegree_restricted_ratio` applies it with `m=n-1`.
+- `a≠0` comes from `pmf_restriction_mass_ne_zero`.
+- No positivity of `P(Δ>N)` and no division by it is used.
+- The hypotheses are mathematically sound, including that `a^m` is nonzero and finite.
+
+**Ratio conversion.**
+- `maxDegree_restricted_ratio_real` uses `toReal_mono` with finiteness from `measure_ne_top`.
+- It uses `n>0` from `N+1<n`.
+- It takes the two guards `0<μ(N+1)` and `0<residual` as hypotheses.
+- It then applies `le_div_iff₀`.
+- It matches the source quotient when both guards hold.
+- The guards are necessary, as the earlier review's counterexample shows.
+
+**Mechanical evidence.**
+- `CriticalTrees.lean:31` imports `MaxDegreeRatio`.
+- The build reports success over 3543 jobs.
+- `axioms-output.txt:255–265` shows only `propext`, `Classical.choice` and `Quot.sound` for the headline and key helper declarations.
+- Disjointness, union-subset and nonzero-mass are covered transitively through `iid_unique_exception_bound`.
+- A grep of the seven files found no `sorry`, `admit`, `native_decide`, `unsafe` or `axiom`.
+
+**Caveats to record.**
+- **Unused hypothesis.** `_hn : Admissible μ n` is unused in the proof. It is harmless, but the theorem is stated with it.
+- **`hμ` is a typing witness.** It is required for `μ^A` to exist, as in the source's implicit `μ(A)>0`. It is not discharged in the statement.
+- **Proof-route difference.** The route is scalar cancellation, not the source's `P(Δ≤N) ≤ P(Δ≤N)/P(Δ>N)`. The report should record this.
+- **Stale report text.** `FORMALIZATION_REPORT.md:73, 106, 937–942` and `ROADMAP.md` still describe O03 as "not yet proved". The report should not claim completion until the completion record is updated.
+- **Incremental build capture.** `build-output.txt` shows only modules 3541–3542 of 3543. I accepted your statement that it is a complete incremental capture. It does not show the earlier dependency modules' diagnostics.
+
+**Not claimed.** Whole-optimality or main completion, `prop:largedegree`, whole-paper coverage, Comparator, and Palomar.
+
+## Verdict 2: early statement fidelity of corrected O01 (`lem:local`, 1443–1481)
+
+**PASS for statement fidelity only.** The uniform quantitative target is unproved, and no proof of it is certified.
+
+**Source reconstruction.** For fixed `α,β>0` and `0<γ<1/2`, there are constants `C,N` such that the following holds. For every law on ℤ with `P(-1)>γ`, `P(0)>γ`, `EX²<α` and `E|X|³<β`, every `n>N` and `k∈ℤ` satisfy `|√n P(S_n=k) − φ(x)| ≤ C/√n`, with `x=(k−nμ)/(σ√n)`. The printed normalization is false. For uniform `{-1,0}` at the central point with even `n`, the left term tends to `√(2/π)` while `φ=1`. This confirms the R4 finding.
+
+**Corrected target.** `σ√n P − (2π)^(-1/2) exp(−x²/2)`.
+- **Check.** I verified it against the same example: `σ=1/2`, so `σ√n P → (1/2)√(2/π) = (2π)^(-1/2)`, matching the Gaussian term at 0.
+- **Both corrections.** Both the `σ` factor and the `(2π)^(-1/2)` factor are present in the elaborated type.
+- **Parsing.** `-(..)^2/2` parses as `-(x²)/2` in Lean, so the exponent is `−x²/2`.
+
+**Quantifier order.** `∀α β γ`, with `0<α, 0<β, 0<γ<1/2`, then `∃C>0 ∃N:ℕ`, then `∀p`, then `∀n>N`, `∀k`.
+- `C` and `N` depend only on `α,β,γ`.
+- `∃C>0` loses nothing, since any larger `C` also works.
+
+**Hypotheses.**
+- `p : PMF ℤ` is a genuine law on ℤ.
+- `Integrable |z|³` is explicit. It is implied by the source's `E|X|³<β`, so it is not a strengthening. It also makes the totalized integrals genuine.
+- The remaining hypotheses are `γ<p(-1)`, `γ<p 0`, `∫z²<α` and `∫|z|³<β`.
+- There is no mean-zero, criticality, lower support, finite support or variance premise.
+
+**Definitions.**
+- `mean` and `σ` are the actual integrals.
+- The probability is `Measure.pi (fun _ : Fin n => p.toMeasure) {Σ=k}`, with the sum in ℤ.
+- It is a probability measure, so `toReal` is exact.
+
+**Sup versus pointwise.** `∀k` with bound `C/√n` is equivalent to the supremum bound. It avoids the real-`sSup` junk value for unbounded sets.
+
+**Derived facts the proof will need.** These are not extra premises.
+- `σ²≥γ/2>0`, so no division by zero occurs. This follows from the two atoms: `Var ≥ γ((1+m)²+m²) ≥ γ/2`.
+- `σ²≤EX²<α`.
+- `|m|≤√α`.
+- `E|X−m|³≤4(E|X|³+|m|³)≤8β`.
+- `z` and `z²` are integrable, since `|z|≤1+|z|³`.
+- `n>N≥0` gives `n≥1`, so `√n>0`.
+
+**Non-vacuity.** Uniform `{-1,0}` satisfies the hypotheses when `α>1/2` and `β>1/2`.
+
+**Mathematical plausibility.** The corrected form is the standard Petrov VII.1/VII.2 lattice bound with explicit constants. Span 1 is guaranteed by the adjacent atoms. I found no contradiction in the premises. This is plausibility only, not proof.
+
+**Limits of this pass.** `UniformLocalLimitTarget.lean` is only a `#check` of a `Prop`, not a theorem, and `ratio-llt-types-output.txt` records only its elaboration. This pass certifies neither the target's proof nor `lem:localLDP`. R5 remains open.
+
+## Proof-architecture assessment (advisory)
+
+**Existing interfaces that look reusable.** All are in `StableTrees/Scalar/`.
+- **Fourier inversion.** `walkLaw_real_singleton` and `walkLaw_real_singleton_lattice` (`WalkCF`/`LocalLimit`), plus `intervalIntegral_cexp_int_mul_I`. These are the exact lattice-inversion pattern the source proof uses.
+- **Characteristic-function plumbing.** `walkCF_eq_pow`, `charFun_walkLaw_map_div`, `norm_stepCF_le` and `continuous_stepCF`.
+- **Mathlib.** `charFun_gaussianReal`, `integral_cexp_neg_mul_sq_add_real_mul_I` and the charFun Taylor-expansion file.
+
+**Why they are not the uniform LLT.**
+- **Wrong carrier.** They are stated for critical `μ : PMF ℕ` through `stepLaw`, the shift by −1. The target has an arbitrary `PMF ℤ` with arbitrary mean. A generalization or adapter is needed.
+- **Not quantitative.** `localLimit` and `localLimit_aperiodic` give `∀ε ∃N` for one fixed law, with no `n^(-1/2)` rate and no uniformity in `N`.
+- **Compactness gives law-dependent constants.** `exists_norm_stepCF_le_of_le_abs` produces `q<1` by a compactness argument that depends on `μ`.
+- **No rate.** `finiteVariance_clt` and `stableDomain_of_finiteVariance` give qualitative convergence only, not Berry–Esseen-type rates.
+- **Taylor file.** From a grep only, I did not see an explicit-constant third-moment Taylor bound. I did not read the file in full.
+
+**Genuinely missing uniform estimates.**
+1. **Low-frequency bound.** The explicit-constant bound `|h_n(t)−e^{−t²/2}| ≤ c n^{-1/2}|t|³e^{−t²/3}` on a range `|t|≤c'√n` with `c'` depending only on `α,β,γ`. This is Petrov Lemma V.1. It needs the `σ` bounds and the third-moment bound above, and the range requirement must be checked against R4's note that the printed cutoff implication at 1468 is reversed.
+2. **High-frequency gap.** The bound `|g(t)|≤1−2γ(1−cos(λ/2))` for `λ≤|t|≤π`, uniform in the law. The two-atom triangle-inequality argument gives it.
+3. **Assembly.** Splitting the integral at an `α,β,γ`-dependent cutoff, the Gaussian tail, and the Jacobian/`σ` bookkeeping and Gaussian constant. R4 flags these.
+4. **Uniform choice of `N`.** One `N` that absorbs the exponentially small tail terms, uniformly over the family.
+
+This is an assessment only. It is not a proof or a source-change prescription.
+
+## Evidence gaps and corrections
+
+1. **Report records.** `FORMALIZATION_REPORT.md` and `ROADMAP.md` still say O03 is "not yet proved". After this review the records can be updated to show corrected completion with the scope above. They should keep the original unguarded quotient as a false source form and keep O01 as a statement pass only.
+2. **No fresh compile or axiom run.** I did not run either, as instructed. Mechanical status rests on the supplied captures.
+3. **Frozen manifest.** I looked for none and did not check a manifest identity. Whether the repo has a manifest checker was not reviewed.

@@ -1,0 +1,39 @@
+Cauchy.local_tail_karamata : ∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ →
+    Tendsto (fun (n : ℕ) => ↑n * (μ.toMeasure {k : ℕ | n ≤ k}).toReal / Cauchy.localMassCoefficient μ n) atTop (𝓝 1)
+Cauchy.tail_probability_ratio_tendsto_one : ∀ (μ : PMF ℕ) (L : ℝ → ℝ),
+  Measurable L →
+    (∀ᶠ (x : ℝ) in atTop, 0 < L x) →
+      StableTrees.SlowlyVarying L →
+        (∀ (k : ℕ), 1 ≤ k → (μ k).toReal = L ↑k / ↑k ^ 2) →
+          Tendsto (fun (n : ℕ) => ↑n * (μ.toMeasure {k : ℕ | n ≤ k}).toReal / L ↑n) atTop (𝓝 1)
+Cauchy.integral_scaled_nat_floor_atom_tail : ∀ (μ : PMF ℕ) (n : ℕ),
+  1 ≤ n →
+    ∀ (z : ℝ), ∫ (t : ℝ) in Set.Ioi 1, ↑n ^ 2 * (μ ⌊t * ↑n⌋₊).toReal / z = ↑n * (μ.toMeasure {j : ℕ | n ≤ j}).toReal / z
+Cauchy.tail_kernel_tendsto : ∀ (μ : PMF ℕ) (L : ℝ → ℝ),
+  Measurable L →
+    (∀ᶠ (x : ℝ) in atTop, 0 < L x) →
+      StableTrees.SlowlyVarying L →
+        (∀ (k : ℕ), 1 ≤ k → (μ k).toReal = L ↑k / ↑k ^ 2) →
+          ∀ {t : ℝ}, 1 ≤ t → Tendsto (fun (n : ℕ) => ↑n ^ 2 * (μ ⌊t * ↑n⌋₊).toReal / L ↑n) atTop (𝓝 (t⁻¹ ^ 2))
+Cauchy.exists_tail_kernel_bound : ∀ (μ : PMF ℕ) (L : ℝ → ℝ),
+  Measurable L →
+    (∀ᶠ (x : ℝ) in atTop, 0 < L x) →
+      StableTrees.SlowlyVarying L →
+        (∀ (k : ℕ), 1 ≤ k → (μ k).toReal = L ↑k / ↑k ^ 2) →
+          ∃ (C : ℝ),
+            0 < C ∧ ∀ᶠ (n : ℕ) in atTop, ∀ (t : ℝ), 1 ≤ t → ‖↑n ^ 2 * (μ ⌊t * ↑n⌋₊).toReal / L ↑n‖ ≤ C * t ^ (-3 / 2)
+Cauchy.tail_kernel_integral_tendsto_one : ∀ (μ : PMF ℕ) (L : ℝ → ℝ),
+  Measurable L →
+    (∀ᶠ (x : ℝ) in atTop, 0 < L x) →
+      StableTrees.SlowlyVarying L →
+        (∀ (k : ℕ), 1 ≤ k → (μ k).toReal = L ↑k / ↑k ^ 2) →
+          Tendsto (fun (n : ℕ) => ∫ (t : ℝ) in Set.Ioi 1, ↑n ^ 2 * (μ ⌊t * ↑n⌋₊).toReal / L ↑n) atTop (𝓝 1)
+def CriticalTrees.Cauchy.IsLocalCauchy : PMF ℕ → Prop :=
+fun (μ : PMF ℕ) =>
+  Law.IsCritical μ ∧
+    ∃ (L : ℝ → ℝ),
+      Measurable L ∧
+        (∀ᶠ (x : ℝ) in atTop, 0 < L x) ∧ StableTrees.SlowlyVarying L ∧ ∀ (n : ℕ), 1 ≤ n → (μ n).toReal = L ↑n / ↑n ^ 2
+def CriticalTrees.Cauchy.localMassCoefficient : PMF ℕ → ℕ → ℝ :=
+fun (μ : PMF ℕ) (n : ℕ) => ↑n ^ 2 * (μ n).toReal

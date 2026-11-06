@@ -1,0 +1,395 @@
+∀ (μ : PMF Nat) (n N : Nat),
+  Law.Admissible μ n →
+    @LT.lt Nat instLTNat
+        (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) N (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+        n →
+      ∀
+        (hμ :
+          ∃ (k : Nat),
+            And
+              (@Membership.mem Nat (Set Nat) (@Set.instMembership Nat)
+                (@Set.ofPred Nat fun (k : Nat) => @LE.le Nat instLENat k N) k)
+              (@Membership.mem Nat (Set Nat) (@Set.instMembership Nat) (@PMF.support Nat μ) k)),
+        let ρ := @PMF.filter Nat μ (@Set.ofPred Nat fun (k : Nat) => @LE.le Nat instLENat k N) hμ;
+        @LE.le ENNReal ENNReal.instLE
+          (@HMul.hMul ENNReal ENNReal ENNReal
+            (@instHMul ENNReal
+              (@Distrib.toMul ENNReal
+                (@instDistribOfSemiring ENNReal (@CommSemiring.toSemiring ENNReal ENNReal.instCommSemiring))))
+            (@HMul.hMul ENNReal ENNReal ENNReal
+              (@instHMul ENNReal
+                (@Distrib.toMul ENNReal
+                  (@instDistribOfSemiring ENNReal (@CommSemiring.toSemiring ENNReal ENNReal.instCommSemiring))))
+              (@HMul.hMul ENNReal ENNReal ENNReal
+                (@instHMul ENNReal
+                  (@Distrib.toMul ENNReal
+                    (@instDistribOfSemiring ENNReal (@CommSemiring.toSemiring ENNReal ENNReal.instCommSemiring))))
+                (@DFunLike.coe (@Measure PlaneTree instMeasurableSpacePlaneTree) (Set PlaneTree)
+                  (fun (x : Set PlaneTree) => ENNReal) (@Measure.instFunLike PlaneTree instMeasurableSpacePlaneTree)
+                  (Law.sizeLaw μ n) (@Set.ofPred PlaneTree fun (t : PlaneTree) => @LE.le Nat instLENat t.maxDegree N))
+                (@Nat.cast ENNReal
+                  (@AddMonoidWithOne.toNatCast ENNReal
+                    (@AddCommMonoidWithOne.toAddMonoidWithOne ENNReal ENNReal.instAddCommMonoidWithOne))
+                  n))
+              (@DFunLike.coe (PMF Nat) Nat (fun (x : Nat) => ENNReal) (@PMF.instFunLike Nat) μ
+                (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) N
+                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))))
+            (@DFunLike.coe
+              (@Measure
+                (Fin
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                  Nat)
+                (@MeasurableSpace.pi
+                  (Fin
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                  (fun
+                      (x :
+                        Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                    Nat)
+                  fun
+                    (i :
+                      Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                  Nat.instMeasurableSpace))
+              (Set
+                (Fin
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                  Nat))
+              (fun
+                  (x :
+                    Set
+                      (Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                        Nat)) =>
+                ENNReal)
+              (@Measure.instFunLike
+                (Fin
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                  Nat)
+                (@MeasurableSpace.pi
+                  (Fin
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                  (fun
+                      (x :
+                        Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                    Nat)
+                  fun
+                    (i :
+                      Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                  Nat.instMeasurableSpace))
+              (@Measure.pi
+                (Fin
+                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                (fun
+                    (x :
+                      Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                  Nat)
+                (Fin.fintype
+                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                (fun
+                    (i :
+                      Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                  Nat.instMeasurableSpace)
+                fun
+                  (x :
+                    Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                @PMF.toMeasure Nat Nat.instMeasurableSpace ρ)
+              (@Set.ofPred
+                (Fin
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                  Nat)
+                fun
+                  (ω :
+                    Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                      Nat) =>
+                @Eq Nat
+                  (∑ i :
+                    Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))),
+                    ω i)
+                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat)
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n N)
+                    (@OfNat.ofNat Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))))))
+          (@DFunLike.coe
+            (@Measure (Fin n → Nat)
+              (@MeasurableSpace.pi (Fin n) (fun (x : Fin n) => Nat) fun (i : Fin n) => Nat.instMeasurableSpace))
+            (Set (Fin n → Nat)) (fun (x : Set (Fin n → Nat)) => ENNReal)
+            (@Measure.instFunLike (Fin n → Nat)
+              (@MeasurableSpace.pi (Fin n) (fun (x : Fin n) => Nat) fun (i : Fin n) => Nat.instMeasurableSpace))
+            (@Measure.pi (Fin n) (fun (x : Fin n) => Nat) (Fin.fintype n) (fun (i : Fin n) => Nat.instMeasurableSpace)
+              fun (x : Fin n) => @PMF.toMeasure Nat Nat.instMeasurableSpace ρ)
+            (@Set.ofPred (Fin n → Nat) fun (ω : Fin n → Nat) =>
+              @Eq Nat (∑ i : Fin n, ω i)
+                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))) : Prop
+∀ (μ : PMF Nat) (n N : Nat),
+  Law.Admissible μ n →
+    @LT.lt Nat instLTNat
+        (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) N (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+        n →
+      ∀
+        (hμ :
+          ∃ (k : Nat),
+            And
+              (@Membership.mem Nat (Set Nat) (@Set.instMembership Nat)
+                (@Set.ofPred Nat fun (k : Nat) => @LE.le Nat instLENat k N) k)
+              (@Membership.mem Nat (Set Nat) (@Set.instMembership Nat) (@PMF.support Nat μ) k)),
+        let ρ := @PMF.filter Nat μ (@Set.ofPred Nat fun (k : Nat) => @LE.le Nat instLENat k N) hμ;
+        @LT.lt ENNReal (@Preorder.toLT ENNReal (@PartialOrder.toPreorder ENNReal ENNReal.instPartialOrder))
+            (@OfNat.ofNat ENNReal (nat_lit 0) (@Zero.toOfNat0 ENNReal ENNReal.instZero))
+            (@DFunLike.coe (PMF Nat) Nat (fun (x : Nat) => ENNReal) (@PMF.instFunLike Nat) μ
+              (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) N
+                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) →
+          @LT.lt ENNReal (@Preorder.toLT ENNReal (@PartialOrder.toPreorder ENNReal ENNReal.instPartialOrder))
+              (@OfNat.ofNat ENNReal (nat_lit 0) (@Zero.toOfNat0 ENNReal ENNReal.instZero))
+              (@DFunLike.coe
+                (@Measure
+                  (Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                    Nat)
+                  (@MeasurableSpace.pi
+                    (Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                    (fun
+                        (x :
+                          Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                      Nat)
+                    fun
+                      (i :
+                        Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                    Nat.instMeasurableSpace))
+                (Set
+                  (Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                    Nat))
+                (fun
+                    (x :
+                      Set
+                        (Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                          Nat)) =>
+                  ENNReal)
+                (@Measure.instFunLike
+                  (Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                    Nat)
+                  (@MeasurableSpace.pi
+                    (Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                    (fun
+                        (x :
+                          Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                      Nat)
+                    fun
+                      (i :
+                        Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                    Nat.instMeasurableSpace))
+                (@Measure.pi
+                  (Fin
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                  (fun
+                      (x :
+                        Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                    Nat)
+                  (Fin.fintype
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                      (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                  (fun
+                      (i :
+                        Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                    Nat.instMeasurableSpace)
+                  fun
+                    (x :
+                      Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                  @PMF.toMeasure Nat Nat.instMeasurableSpace ρ)
+                (@Set.ofPred
+                  (Fin
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                        (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                    Nat)
+                  fun
+                    (ω :
+                      Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                        Nat) =>
+                  @Eq Nat
+                    (∑ i :
+                      Fin
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))),
+                      ω i)
+                    (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat)
+                      (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n N)
+                      (@OfNat.ofNat Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))))) →
+            @LE.le Real Real.instLE
+              (@DFunLike.coe (@Measure PlaneTree instMeasurableSpacePlaneTree) (Set PlaneTree)
+                  (fun (x : Set PlaneTree) => ENNReal) (@Measure.instFunLike PlaneTree instMeasurableSpacePlaneTree)
+                  (Law.sizeLaw μ n)
+                  (@Set.ofPred PlaneTree fun (t : PlaneTree) => @LE.le Nat instLENat t.maxDegree N)).toReal
+              (@HDiv.hDiv Real Real Real (@instHDiv Real (@DivInvMonoid.toDiv Real Real.instDivInvMonoid))
+                (@DFunLike.coe
+                    (@Measure (Fin n → Nat)
+                      (@MeasurableSpace.pi (Fin n) (fun (x : Fin n) => Nat) fun (i : Fin n) => Nat.instMeasurableSpace))
+                    (Set (Fin n → Nat)) (fun (x : Set (Fin n → Nat)) => ENNReal)
+                    (@Measure.instFunLike (Fin n → Nat)
+                      (@MeasurableSpace.pi (Fin n) (fun (x : Fin n) => Nat) fun (i : Fin n) => Nat.instMeasurableSpace))
+                    (@Measure.pi (Fin n) (fun (x : Fin n) => Nat) (Fin.fintype n)
+                      (fun (i : Fin n) => Nat.instMeasurableSpace) fun (x : Fin n) =>
+                      @PMF.toMeasure Nat Nat.instMeasurableSpace ρ)
+                    (@Set.ofPred (Fin n → Nat) fun (ω : Fin n → Nat) =>
+                      @Eq Nat (∑ i : Fin n, ω i)
+                        (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))).toReal
+                (@HMul.hMul Real Real Real (@instHMul Real Real.instMul)
+                  (@HMul.hMul Real Real Real (@instHMul Real Real.instMul) (@Nat.cast Real Real.instNatCast n)
+                    (@DFunLike.coe (PMF Nat) Nat (fun (x : Nat) => ENNReal) (@PMF.instFunLike Nat) μ
+                        (@HAdd.hAdd Nat Nat Nat (@instHAdd Nat instAddNat) N
+                          (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))).toReal)
+                  (@DFunLike.coe
+                      (@Measure
+                        (Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                          Nat)
+                        (@MeasurableSpace.pi
+                          (Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                          (fun
+                              (x :
+                                Fin
+                                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                            Nat)
+                          fun
+                            (i :
+                              Fin
+                                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                          Nat.instMeasurableSpace))
+                      (Set
+                        (Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                          Nat))
+                      (fun
+                          (x :
+                            Set
+                              (Fin
+                                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                                Nat)) =>
+                        ENNReal)
+                      (@Measure.instFunLike
+                        (Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                          Nat)
+                        (@MeasurableSpace.pi
+                          (Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                          (fun
+                              (x :
+                                Fin
+                                  (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                    (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                            Nat)
+                          fun
+                            (i :
+                              Fin
+                                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                          Nat.instMeasurableSpace))
+                      (@Measure.pi
+                        (Fin
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                        (fun
+                            (x :
+                              Fin
+                                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                          Nat)
+                        (Fin.fintype
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                            (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))))
+                        (fun
+                            (i :
+                              Fin
+                                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                          Nat.instMeasurableSpace)
+                        fun
+                          (x :
+                            Fin
+                              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))) =>
+                        @PMF.toMeasure Nat Nat.instMeasurableSpace ρ)
+                      (@Set.ofPred
+                        (Fin
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                              (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                          Nat)
+                        fun
+                          (ω :
+                            Fin
+                                (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                  (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                              Nat) =>
+                        @Eq Nat
+                          (∑ i :
+                            Fin
+                              (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n
+                                (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))),
+                            ω i)
+                          (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat)
+                            (@HSub.hSub Nat Nat Nat (@instHSub Nat instSubNat) n N)
+                            (@OfNat.ofNat Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))))).toReal)) : Prop

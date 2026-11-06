@@ -1,0 +1,27 @@
+∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    μ 1 ≠ 1 →
+      ∀ (y : ℝ),
+        0 ≤ y →
+          0 < Cauchy.inverseSurvivalScale μ y ∧
+            Cauchy.inverseSurvivalScale μ y ≤ 1 ∧ Cauchy.survivalScale μ (Cauchy.inverseSurvivalScale μ y) = y : Prop
+∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    μ 1 ≠ 1 → ∀ (s : ℝ), 0 < s → s ≤ 1 → Cauchy.inverseSurvivalScale μ (Cauchy.survivalScale μ s) = s : Prop
+∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    μ 1 ≠ 1 →
+      ∃ (C : ℝ),
+        0 < C ∧
+          ∀ (n : ℕ),
+            1 ≤ n →
+              ↑n < Cauchy.survivalScale μ (Cauchy.survival μ n) ∧
+                Cauchy.survivalScale μ (Cauchy.survival μ n) <
+                  ↑n - C * Real.log (Cauchy.inverseSurvivalScale μ ↑n) : Prop
+∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    μ 1 ≠ 1 → Tendsto (fun (n : ℕ) => Real.log (Cauchy.inverseSurvivalScale μ ↑n) / ↑n) atTop (𝓝 0) : Prop
+def CriticalTrees.Cauchy.survivalScale : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (s : ℝ) => ∫ (x : ℝ) in s..1, 1 / (x * Cauchy.ell μ x)
+def CriticalTrees.Cauchy.inverseSurvivalScale : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (y : ℝ) => ↑(Function.invFun (fun (s : ↑(Set.Ioc 0 1)) => Cauchy.survivalScale μ ↑s) y)

@@ -1,0 +1,31 @@
+∀ (f : ℕ → ℝ),
+  Tendsto f atTop atTop →
+    ∃ (μ : PMF ℕ),
+      CriticalTrees.Law.IsCritical μ ∧
+        limsup
+            (fun (n : ℕ) =>
+              ((CriticalTrees.Law.sizeLaw μ n) {t : CriticalTrees.PlaneTree | ↑n / f n < ↑t.maxDegree}).toReal)
+            (CriticalTrees.Law.admissibleAtTop μ) =
+          1 : Prop
+∀ (f : ℕ → ℝ),
+  Tendsto f atTop atTop →
+    ∃ (μ : PMF ℕ),
+      CriticalTrees.Law.IsCritical μ ∧
+        μ 0 ≠ 0 ∧
+          μ 1 ≠ 0 ∧
+            ∃ (n : ℕ → ℕ),
+              StrictMono n ∧
+                (∀ (i : ℕ), CriticalTrees.Law.Admissible μ (n i)) ∧
+                  Tendsto
+                    (fun (i : ℕ) =>
+                      ((CriticalTrees.Law.sizeLaw μ (n i))
+                          {t : CriticalTrees.PlaneTree | ↑(n i) / f (n i) < ↑t.maxDegree}).toReal)
+                    atTop (𝓝 1) : Prop
+def CriticalTrees.Law.IsCritical : PMF ℕ → Prop :=
+fun (μ : PMF ℕ) => ∑' (k : ℕ), ↑k * μ k = 1
+def CriticalTrees.Law.admissibleAtTop : PMF ℕ → Filter ℕ :=
+fun (μ : PMF ℕ) => atTop ⊓ 𝓟 {n : ℕ | CriticalTrees.Law.Admissible μ n}
+def CriticalTrees.Law.sizeLaw : PMF ℕ → ℕ → Measure CriticalTrees.PlaneTree :=
+fun (μ : PMF ℕ) (n : ℕ) => (CriticalTrees.Law.sizeMass μ n)⁻¹ • CriticalTrees.Law.finiteSizeMeasure μ n
+CriticalTrees.Law.admissible_comb : ∀ (μ : PMF ℕ) (k h : ℕ),
+  0 < k → μ 0 ≠ 0 → μ k ≠ 0 → CriticalTrees.Law.Admissible μ (1 + h * k)

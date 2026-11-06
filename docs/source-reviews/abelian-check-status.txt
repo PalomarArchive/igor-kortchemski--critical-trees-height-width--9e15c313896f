@@ -1,0 +1,14 @@
+Coordinator evidence 2026-11-03 22:09 CET. Source/pins unchanged. Inputs frozen for this review.
+Full lake build8563 exit0:4262jobs, verification/build-output.txt.
+Batched lake env lean verification/Axioms.lean83487 exit0. Root parsedALL494closures: onlypropext,Classical.choice,Quot.sound,noerrors/otheraxioms. verification/axioms-output.txt.
+Exact nohole examples/types: lake env lean verification/AbelianTailMeanEvidence.lean48750 exit0, docs/source-reviews/abelian-completion-types-output.txt.
+Focused: Reciprocal36977PASS,SmallFactor13246PASS,SlowVariationIntegral57048PASS; TailMeanArea45678PASS; ResidualAtomKernel+AbelianTailMean72504PASS3845jobs; genericEquivalent43721targetPASS,ScaleRegularity45164PASS3850jobs. All these inputs integrated into4262/494.
+Newsource-facing realellStar/T→1, actualellStarSlowlyVarying, globalmeasurability, positivityonIci1, continuity/genuineintervalintegrabilityscaleintegrand. No assumedregularvariation/asymptotic estimates substituted forproofs. No customaxioms,holes,native_decide,bv_decide introduced.
+Currentreviewpending. Earlier4254/460 firstmomentmilestoneactualClaude1626PASS reused forunchangedinputs. Namedcount15/23unchanged; actualVslowvar,Wscale/VWequivalence,quantiles,stablelimit/KR19,Cauchymainremainopen.
+EARLYONLYTailScaleTarget: TailScaleDefinitions71101focusedPASS; lake env lean verification/TailScaleTarget.lean2047exit0; docs/source-reviews/tail-scale-early-types-output.txt. Wdefinitionoutside4262/494 importclosure; no targetproofclaimed.
+Futuregeneric LogIntegralBounds80799focusedtargetPASS;LogIntegralGrowthuncompiled, bothoutside4262/494, notpartofcompletionreview.
+Operational exception recorded: independent LogIntegralBounds25924 wasdispatchedbeforeTarget2047 handleconfirmedtermination. Bothcompleted, inputsstableanddisjoint; no corruptedresultobserved. Subsequentcheckssequential. No automatic scheduling/quotaenforcementclaim.
+No publication,Comparator,Palomarpreflightorregistryclaim.
+
+Review outcome: actualClaude78155 exit0, modelUsageclaude-sonnet-5-5, configuredHigh,is_errorfalse,nopermissiondenials. abelian-completion-review.txt: completionPASS and allfournewTailScaleearlytargetsPASS.
+Coordinator clarification of two minor absence observations: Cauchy.pgf_eq_ellStar alreadyexistsinScaleBridges.lean and Cauchy.ellStar_tendsto_zero alreadyexistsinScaleLimits.lean. Both are in the current integrated root and retain earlier passing scale-bridge/local-Cauchy reviews. They are not unresolved obligations. Reviewer correctly leaves Vslowvariation and newWtargetsopen. Explicit ellStar(y)*V(y)→∞ source788 corollary remainsobligation afterWresults/VWequivalence.

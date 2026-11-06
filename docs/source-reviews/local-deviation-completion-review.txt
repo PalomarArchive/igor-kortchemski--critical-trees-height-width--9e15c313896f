@@ -1,0 +1,47 @@
+**Verdict: PASS for the full O02 (`lem:localLDP`) statement, the proof correspondence, and completion.** Coverage would go from 9 to 10.
+
+This is a read-only review. I did not rebuild anything. The build and axiom claims rest on the frozen logs, which I read.
+
+**Statement fidelity (PASS)**
+- `local_deviation_ratio` (`LocalDeviation.lean:55`) matches source lines 1349–1360. The `verification/LocalDeviationEvidence.lean` `example` re-states it independently, with no holes.
+- The quantifier order is correct. `q`, then `N`, then `m > N`, then `c`, then `s`, `r`, then `k`, `l`, all after `K, ν, ε, δ`. No threshold or constant depends on `c`, `s`, `r`, `k` or `l`.
+- Hypotheses match the source. They are `ν₀ > 0`, `ν₁ > 0`, a higher atom `ν_j > 0` with `j ≥ 2`, `Σν = 1−ε`, `Σ iν_i + ε = 1−δ`, `ε > 0` and `δ > 0`. The last two are the source's strict inequalities `1−ε < 1` and `1−δ < 1`. No variance, conditioning or analytic premise is added.
+- `unaryPerturbationLaw` (`UnaryPerturbation.lean:40`) is the pushforward `i ↦ i−1` of the weights `ν_i + 1[i=1]·c`, normalized. This is the source's `X^{(c)}`. Its atom at 0 is `(ν₁+c)/(1−ε+c)`.
+- The events are the actual product-measure sums: `Measure.pi` over `Fin m` and `Fin (m−1)` of `p.toMeasure`, with `Σω = k` and `Σω = l`. `k` and `l` are integers satisfying `k = −(δ−r)m` and `l = −(δ−s)m`, which is the source's integrality condition.
+- Real powers `q^((r−s)m)` are kept throughout. `max s (δ/2) < r ≤ δ` allows the endpoint `r = δ`.
+- Small `K`: `h1` and `hhigher` force `K ≥ 2`. For `K < 2` the premises are impossible, so the statement is vacuous there, and the source's `max{ν_i : i>1}` is vacuous in the same cases. `N < m` forces `m ≥ 1`, so the natural subtraction `m−1` is safe.
+- `c : ℝ≥0` with `c ≤ ε` is the source's `c ∈ [0,ε]`.
+- No division shortcut: `local_deviation_ratio_with_positive_denominator` proves `0 < integerSumMass … (m−1) l` explicitly. The Lean `/` is never used with a zero denominator to make the bound hold.
+
+**Proof correspondence (PASS)**
+- The case split on `d = (r−s)m ≤ D` versus `D ≤ d` covers all cases through `le_total`. `D` comes from the large-gap theorem, and the small-gap theorem takes `D` as input. `q = exp(−a/4)` with `a = δ/(4(K+1)²)` is shared, and `hlarge` and `hsmall` are combined with `filter_upwards`.
+- Large gap (`LocalDeviationLargeGap.lean`):
+  - Tilts are taken at `s`, the midpoint `u` and `r`, with `θ ∈ [0,L]`, via the existence theorem with `L` chosen before `c`.
+  - The bound `a ≤ θ_u` follows from `u ≥ δ/4`.
+  - The residuals are bounded by `δ`, including at `r = δ`.
+  - The two-law coarse ratio `≤ C` holds uniformly, using `γ` from the adjacent atoms and second and third moments below `(K+1)²+1` and `(K+1)³+1`.
+  - The exact two-tilt identity gives `M_s · (R_r/R_s)^m · ratio`. Here `M_s ≤ 1` because the mean is `≤ 0` and `θ ≥ 0`, and the rate quotient is `≤ exp(−a(r−s)/2)`.
+  - `D = 4C/a + 1` then absorbs `C` via `exp(ad/4) ≥ 1 + ad/4 ≥ C`.
+- Small gap (`LocalDeviationSmallGap.lean`):
+  - One midpoint tilt is used. The residuals are `d/2 ≤ D+δ` for `k`, and `|−d/2−δ+u| ≤ D+δ` for `l`.
+  - The same-law ratio is `≤ 1+η` with `η = exp(a/2)−1`.
+  - The integer gap `k−l ≥ 1` follows from `s < r` and `m ≥ 1`.
+  - `M ≤ 1` and `θ ≥ a`, and `small_gap_exponential_absorption` gives `(1+η)e^{−ad} ≤ exp(−a/4)^d` for `d ≥ 1`.
+- I checked these supporting theorems for statement and use: `unaryTiltLaw_change_ratio`, `unaryTiltLaw_change_two_ratio` (exponents `m` and `m−1` reduce correctly to `M_s·(R_r/R_s)^m`), `unaryTilt_midpoint_rate_ratio_le`, `unaryTilt_normalizer_le_one`, `unaryTilt_ge_target_gap`, and the uniform near-mean theorems (single-law and two-law). I reused the earlier passed reviews for tilt existence, atoms, moments, rate and the same-law ratio.
+- I did not re-verify the bodies of the `finiteExpRate_three_targets_le`, `uniform_local_limit_near_center` and `ratio_of_*_mass_identities` lemmas. I relied on the earlier passed reviews for those.
+
+**Evidence checked**
+- `verification/build-output.txt`: "Build completed successfully (3586 jobs)".
+- `verification/axioms-output.txt` has entries for the small-gap, large-gap, `with_positive_denominator` and `local_deviation_ratio` theorems. Each depends only on `propext`, `Classical.choice` and `Quot.sound`. There is no `sorryAx` and no `ofReduceBool`.
+- A search of the LocalDeviation, UnaryTilt\*, UniformNearMean\* and UnaryPerturbation sources for `sorry`, `admit`, `axiom` and `native_decide` found nothing.
+- `CriticalTrees.lean:66` imports `LocalDeviation`.
+- The completion-types output matches the Lean headline, with `integerSumMass` unfolding to the exact `Measure.pi` event.
+- `/tmp/critical-trees-local-deviation.log` shows the SmallGap and main build succeeding. I did not open the regimes log. The final headline log supersedes the earlier repaired SmallGap failure, as stated.
+
+**Blocking findings:** none.
+
+**Limitations**
+- This is not a manuscript edit. The source claim is unchanged, and the printed proof's gap is bypassed by an alternative route, not repaired in the paper.
+- The source-argument obligations are retained and not certified here: the max-support limit, `c`-continuity and the monotonicity claim, and the inverse-rate derivative.
+- This certifies O02 only. It says nothing about whole-paper optimality, Cauchy, publication, Comparator or Palomar.
+- The `/tmp` logs are ephemeral. The durable evidence is the `verification/` files.

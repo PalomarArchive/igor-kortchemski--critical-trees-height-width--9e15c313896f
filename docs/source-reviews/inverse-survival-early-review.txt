@@ -1,0 +1,95 @@
+# Early statement review: inverse survival scale, `lem:2` and `lem:3`
+
+**Verdict: PASS on fidelity of the definitions and the four targets, with n ≥ 1 in `lem:2`. The route is valid, and I found no mathematical obstruction. The strengthening to all non-unary critical μ is true.** I read the files and did not build anything. The source is unchanged.
+
+## 1. Definitions (`InverseDefinitions.lean`)
+
+- **`survivalScale μ s`** is the actual `∫ x in s..1, 1/(x * ell μ x)`. It matches `V⋆(s)` at line 842, extended harmlessly to `s = 1`, where it is 0. For `s ∈ (0,1]` the integrand is continuous and positive, by `ell_pos` and `continuousOn_ell`. Outside `(0,1]` the value is junk, and no target uses that region.
+- **`inverseSurvivalScale μ y`** takes `invFun` on `Ioc 0 1` with a `Nonempty` instance. No inverse property is assumed. Because `Nonempty` is a `Prop`, the choice of instance does not matter. It is a right inverse only on the range of `survivalScale`, and a left inverse only on a domain where `survivalScale` is injective. The targets claim exactly these two things and nothing more, namely `y ≥ 0` and `s ∈ Ioc 0 1`.
+- **Elaboration.** The output file shows all four targets elaborate as `Prop`. The `#print` output shows the definitions unfolded as intended. The log has "Build completed successfully (3721 jobs)". I grepped it only for errors, warnings, `sorry` and the completion line.
+- **Target 1** (`0 < F y ≤ 1 ∧ V(F y) = y`) needs surjectivity of `V : (0,1] → [0,∞)`. At `y = 0` it forces `F 0 = 1`.
+- **Target 2** (`F(V s) = s`) needs injectivity only.
+- **Target 3.** The quantifier order `∃ C>0, ∀ n ≥ 1, (n < V(Q_n)) ∧ (V(Q_n) < n − C log F(n))` matches the corrected source. At `n = 0` both strict inequalities fail: `0 < 0` for the lower bound, and `0 < 0 − C·log 1 = 0` for the upper bound. So n ≥ 1 is needed on both sides, not only the left. `C` depends on μ only.
+- **Target 4.** The `Tendsto` statement is fine. `F(n) ∈ (0,1]` makes the log meaningful, and the `n = 0` cast is irrelevant at `atTop`.
+
+## 2. Is the strengthening true? Yes.
+
+The route uses only these facts about `ell`, all already in the repo:
+
+- `ell > 0` on `(0,1]`.
+- `ell` is monotone and continuous on `[0,1]`, with `ell 0 = 0`.
+- `ell ≤ μ₀ < 1`.
+- `Q_{n+1} = Q_n(1 − ell Q_n)`.
+- `Q_n > 0`.
+- The ratio bound, which holds for all `n ≥ 0`.
+- Strict monotonicity of `x·ell x`.
+
+Local-Cauchy and slow-variation hypotheses enter only later, at `lem:cvproba`. `ell 0 = 0` holds in Lean by `x/0 = 0`, and it is also the true limit, because `ell` is continuous at 0 within `Icc 0 1`.
+
+## 3. Route validation
+
+**Existence and regularity of the inverse.**
+- `V` is continuous on `(0,1]` and strictly decreasing, with `V(1) = 0`.
+- `ell ≤ μ₀` gives `V(s) ≥ (1/μ₀) log(1/s) → ∞` as `s → 0`. Here `μ₀ > 0` follows from `ell > 0`.
+- The intermediate value theorem then gives the range `[0,∞)`, and strict monotonicity gives injectivity.
+- Obligation: continuity of `F` on `[0,∞)`, or equivalently continuity of the inverse of a strictly monotone continuous function on an interval.
+- Obligation: `F` is antitone, and `F(x) → 0` as `x → ∞`. If `F(x) ↓ L > 0`, then `x = V(F x) ≤ V(L) < ∞`, a contradiction.
+
+**Lower bound, n ≥ 1.**
+- Each `∫_{Q_{i+1}}^{Q_i} dx/(x·ell x)` is strictly larger than `(Q_i − Q_{i+1})/(Q_i·ell Q_i) = 1`. This uses `Q_{i+1} < Q_i`, which follows from `ell Q_i > 0`.
+- Telescoping gives `V(Q_n) = Σ_{i<n} ∫ > n`, strictly, because the sum is nonempty.
+
+**Upper bound.**
+- Each generation integral is strictly less than `ell Q_i / ((1−ell Q_i)·ell Q_{i+1})`. This is at most `1 + C₀·ell Q_i`, with `C₀ = 2/(1−μ₀)²` from `survival_ratio_bound`.
+- So `V(Q_n) < n + C₀ Σ_{i<n} ell Q_i`.
+- The bound `Q_i ≤ F(i)` holds for all `i ≥ 0`: `Q_i < F(i)` for `i ≥ 1`, by `V(Q_i) > i = V(F i)` and `V` strictly anti, and `Q_0 = F(0) = 1`.
+- `ell` monotone gives `ell Q_i ≤ h(i)`, where `h = ell ∘ F` is antitone and nonnegative.
+- The corrected left-endpoint bound is `h(i) ≤ ∫_{i−1}^{i} h` for `i ≥ 1`. Hence `Σ_{i<n} h(i) ≤ h(0) + ∫_0^{n−1} h ≤ ell(1) + ∫_0^n h`, with `ell(1) = μ₀`.
+- The printed line 866 has this reversed. For antitone `h`, `Σ_{i=0}^{n} h(i) ≥ ∫_0^n h`. The printed chain also uses `Q_i < F(i)`, which fails at `i = 0`.
+
+**Change of variables.**
+- The identity is `∫_0^n ell(F x) dx = −log F(n)`.
+- Substitute `x = V(u)` on `[F(n),1]`. Then `V' = −1/(u·ell u)`, and `ell(F(V u)) = ell u` by target 2. This gives `∫_{F(n)}^1 du/u`.
+- **Practical trap.** Use the within-`Icc` or `Ioo` derivative variants of the substitution theorem. Do not rely on `ell` beyond 1. In Lean `pgf` clamps via `ofReal`, so `ell` for `s > 1` is junk. Continuity of `ell ∘ F` on `[0,n]` needs `F` continuous. Alternatively, use a monotone or injective substitution theorem that does not require continuity of `g`.
+
+**Constant absorption.**
+- For `n ≥ 1`, `F(n) ≤ F(1) < 1`, because `V(F 1) = 1 ≠ 0`. So `−log F(n) ≥ −log F(1) =: a > 0`.
+- Therefore `C₀·μ₀ ≤ (C₀·μ₀/a)·(−log F(n))`.
+- This gives `V(Q_n) < n − C log F(n)` with `C = C₀(1 + μ₀/a) > 0`, uniform in `n ≥ 1`.
+- Strictness comes from the first strict inequality. It only needs the sum nonempty, which holds for `n ≥ 1`.
+
+**`lem:3`.**
+- The printed proof is essentially right. The identity above gives `−log F(n) = ∫_0^M h + ∫_M^n h ≤ ∫_0^M h + ε(n − M)`.
+- Here `M` is chosen so that `h ≤ ε` on `[M,∞)`. That follows from `F(x) → 0` and continuity of `ell` at 0 with `ell 0 = 0`.
+- Since `−log F(n) ≥ 0`, this gives `limsup (−log F(n))/n ≤ ε`, so the limit is 0.
+- No separate derivative of `log F` is needed beyond the identity. It is only needed at natural endpoints, and it also holds for real endpoints.
+
+## 4. Proof obligations, in order
+
+1. `V` is continuous and strictly anti on `Ioc 0 1`, with `V(1) = 0` and `V(s) → ∞` as `s → 0⁺`.
+2. Target 1, via surjectivity and `invFun` being a right inverse.
+3. Target 2, via injectivity.
+4. `F` is antitone and continuous on `[0,∞)`, `F(x) ∈ (0,1)` for `x > 0`, `F(x) → 0`, and `F(0) = 1`.
+5. `Q_n ≤ F(n)`, strict for `n ≥ 1`.
+6. The strict per-generation bounds, and the telescoped bounds with `V(Q_0) = V(1) = 0`.
+7. The antitone left-sum bound `Σ_{i<n} h(i) ≤ h(0) + ∫_0^n h`, plus integrability of `h`.
+8. The substitution identity `∫_0^n ell(F x) dx = −log F(n)`, with endpoint-safe derivative hypotheses.
+9. Constant absorption, then the Cesàro step for `lem:3`.
+
+## 5. Not covered by this review
+
+- The semantic bridge to the source `V(1/s)`, `ℓ⋆` and local-Cauchy scales is outside this review, and no Cauchy main claim is made here.
+- The original unguarded `lem:2` at `n = 0` remains recorded as false, per R6.
+- I did not read `ResidualSeries.lean`, `SurvivalHeight.lean` or `SurvivalRecurrence.lean` in full. I relied on the statements surfaced by grep and on `ResidualRegularity.lean` and `ResidualBounds.lean`. I did not independently re-run the "freshly focused-checked" status of `ResidualRegularity`. The proofs I read look consistent with the statements.
+
+## 6. Evidence read
+
+- `cauchy_revision.tex`: lines 733–737, 800–824 and 825–883.
+- `FORMALIZATION_REPORT.md`: the R6 entry, lines 185–196.
+- `CriticalTrees/Cauchy/InverseDefinitions.lean`.
+- `verification/InverseSurvivalTarget.lean`.
+- `docs/source-reviews/inverse-survival-early-types-output.txt`.
+- `SurvivalDefinitions.lean`, `ResidualRegularity.lean` and `ResidualBounds.lean`, in full.
+- `SurvivalEstimate.lean`, lines 1–30.
+- Statements grepped from `ResidualSeries.lean` and `SurvivalRecurrence.lean`.
+- `/tmp/critical-trees-inverse-foundations.log`, grepped only.

@@ -1,0 +1,295 @@
+U05 Foata–Fuchs / fixed-degree labelled law: source and API design survey
+Reviewer/designer: forest_helpers, 2026-11-01
+Status: exploratory design; no implementation, build, or theorem-completion claim.
+Owned write set: this file only. Parent owns the single active build gate.
+
+SOURCE SCOPE
+
+cauchy_revision.tex 1162–1214 defines rooted nonplane labelled trees, degree
+fibres, the uniformly labelled plane-tree law (prop:planetrees, 1175–1179),
+compression, and both Foata–Fuchs maps. Lines 1217–1243 use global first
+occurrences and fixed-multiplicity sampling to prove the height result.
+The source file was read directly. This design uses the project-pinned
+Lean/Mathlib 4.35.0, without external theorem assumptions.
+
+The present survey does not certify prop:planetrees or either FF inverse.
+Before implementation of the shared interfaces below, a different reviewer
+must check the chosen definitions and exact declarations. An eventual Lean
+elaboration and completion review must also inspect those definitions.
+
+SOURCE FINDINGS THAT DETERMINE THE INTERFACE
+
+1. T_d consists of rooted, nonplane trees on the entire labelled vertex set;
+   its degree is OUTdegree, not the undirected SimpleGraph degree. Equal child
+   subtrees do not identify different label occurrences. Ordered children must
+   genuinely be forgotten rather than retained in the target carrier.
+
+2. Use ValidDegree d := (sum i : Fin n, d i) + 1 = n. This includes n = 1 and
+   excludes n = 0. Merely sum d = n - 1 over naturals incorrectly allows the
+   empty degree vector at n = 0 through truncated subtraction.
+
+3. The source sentence 1 <= m <= n-1 silently assumes n >= 2. For n = 1,
+   m = 0, there is one rooted labelled singleton and one empty word, and both
+   have height zero. Handle this case explicitly. Do not read v_1 from an empty
+   word or install a default root to mask it.
+
+4. A repeat is relative to the ENTIRE preceding word, not merely to the current
+   window. Pairwise distinctness in a window does not imply a downward path:
+   the word (1,2,1,3) has distinct window (2,1,3), but it crosses a repeat cut.
+   The source good-index event uses global first occurrence and is sound.
+
+5. In zero-based word indices, if k + L < n-1 and every position k+1,...,k+L
+   is globally new, the vertices w[k],...,w[k+L] form L downward edges. Requiring
+   w[k] to be globally new too is a valid stronger premise, used by the paper.
+   A block of L good positions supplies L-1 edges; a block of L+1 supplies L.
+   Alternatively, the full FF segment includes its terminal leaf and has as
+   many edges as word entries in that segment. Preserve this distinction when
+   using ceil(M log n), strict/weak inequalities, and the final word endpoint.
+
+6. Conditioning on a degree vector must be positive. For a null degree event,
+   Mathlib cond is zero, whereas uniform measure on a nonempty T_d is nonzero.
+   State prop:planetrees with its genuine positive-conditioning premise, or
+   provide a separately justified regular-conditional-law kernel. The former
+   is the smaller exact finite-discrete interface.
+
+7. rk:degrees supplies an unordered multiset law. Uniform random labelling
+   additionally makes the labelled degree VECTOR exchangeable. Prove its
+   equality with the actual iid offspring vector conditioned on countBridges;
+   do not promote the existing multiset theorem to an ordered iid statement.
+
+RECOMMENDED SMALL CARRIER (PROPOSED, NOT ELABORATED)
+
+Use a finite parent-function carrier rather than first building graph metric
+machinery:
+
+  structure RootedLabelledTree (n : Nat) where
+    root : Fin n
+    parent : Fin n -> Fin n
+    parent_root : parent root = root
+    reaches_root : forall v, exists k : Nat, (parent^[k]) v = root
+
+The final field states the elementary defining connected/acyclic condition,
+not an estimate or a desired theorem. Root and parent determine equality;
+proof fields are proof-irrelevant. Every finite rooted nonplane tree determines
+exactly these data by its unique path to the root, and conversely these data
+give one. An explicit graph characterization can be proved if graph-facing
+clients need it; it is not needed for the source's word and height arguments.
+
+Define children(T,v) = {u : Fin n | u != T.root and T.parent u = v}; its finite
+cardinality is outdegree. Define depth(v) as the least iterate reaching root,
+and height as the maximum depth over Fin n. Depth is derived, not extra data
+whose invariance would have to be assumed. Prove depth(root)=0,
+depth(parent v)+1=depth(v) for nonroot v, depth(v)<n, and sum(outdegree)+1=n.
+Derive Fintype from the injection T |-> (T.root,T.parent), not a recursive tree
+enumeration. Endow the finite carrier with the discrete measurable structure.
+
+Relabelling by sigma : Equiv.Perm (Fin n) is root := sigma root and
+parent := sigma o parent o sigma.symm. Prove both inverse laws, degree at
+sigma i equals old degree at i, and height preservation. Compression is the
+specific sigma obtained by stably listing positive-degree labels, then zero
+labels, in original ascending order. It yields the source compressed d', and
+its fixed-degree-fibre equivalence transports uniform measure and height.
+
+SMALLEST BOUNDED FIRST IMPLEMENTATION TARGET
+
+One module Tree/RootedLabelled (name provisional), containing only the above
+carrier, extensionality/finiteness, children, derived depth/height, the depth
+recurrence and bound, degree-sum identity, and relabelling invariants. Root
+should send these definitions plus exact proposed exports for independent
+statement review. No prop:planetrees or FF map should be claimed at this stage.
+This is a finite, concrete task and the common dependency of both next branches.
+
+NEXT DECLARATIONS, IN DEPENDENCY ORDER
+
+A. Plane-forgetting branch (independent of FF once the carrier exists)
+
+A1. Define LabelledPlane n as a plane tree t of size n together with a bijection
+    from its actual vertex-address subtype to Fin n. Equivalently use a
+    permutation of Fin n and the proved DFS address enumeration, but prove the
+    bijection between these two labelling notions.
+
+A2. Define forgetPlane. Its root is the label of []; a nonroot's parent is the
+    label of its dropLast address. Prove its children are exactly labelled
+    immediate child addresses; labelled degree equals actual fringe rootDegree;
+    depth(label u)=u.length; and height(forgetPlane t labelling)=t.height.
+    These are essential semantic identifications, not optional annotations.
+
+A3. For a fixed RootedLabelledTree T, define ChildOrder T v as a bijection
+    Fin(T.outdegree v) -> children(T,v). Construct the equivalence
+
+      {p : LabelledPlane n | forgetPlane p = T}
+        ≃ (forall v : Fin n, ChildOrder T v).
+
+    The reverse direction recursively reconstructs actual plane subtrees in
+    these child orders, with a bijective labelling. Use decreasing n-depth as
+    a recursion measure, and prove all vertices occur once. This is the main
+    new counting bridge. Its fibre cardinal is product v, (T.outdegree v)!.
+    There is no division by unlabelled automorphism counts: labels distinguish
+    every child, including isomorphic subtrees.
+
+A4. Define the actual labelled law L_(mu,n) as: draw t under sizeLaw mu n,
+    choose a uniform labelling among its n! bijections, and map by forgetPlane.
+    A finite sum over the exact size fibre gives a direct measure definition;
+    prove this sum implements the random-labelling procedure and has the
+    original height pushforward. It is zero at inadmissible sizes, as sizeLaw is.
+
+A5. Prove the atom formula for T, with d_T its labelled outdegree vector:
+
+      L_(mu,n){T} = (product_i (d_T i)! / n!) *
+                     (product_i mu(d_T i) / sizeMass mu n).
+
+    All quantities here are ENNReal; spell out casts in Lean and retain the
+    zero-conditioning convention. This follows from A3, weight invariance, and
+    Law.sizeLaw_singleton. For fixed d the mass is constant on T_d.
+
+A6. Exact prop:planetrees target, for every mu, n, valid d and positive event
+    L_(mu,n){T | outdegreeVector T = d} > 0:
+
+      cond L_(mu,n) {T | outdegreeVector T = d}
+        = Measure.uniformOfFinset (Finset.univ.filter (... = d)).
+
+    This is an equality of measures, hence arbitrary events. Positive event
+    mass implies the finite degree fibre is nonempty; do not assume uniformity
+    or a constant-fibre conclusion as a theorem premise.
+
+A7. Prove the labelled degree-vector law equals
+    cond (Measure.pi (fun _ : Fin n => mu.toMeasure)) (countBridges n), using
+    genuine exchangeability plus Law.degree_multiset_law. A direct atom count
+    is another valid route. This discharges the ordered-vector bridge used in
+    the height-proof sampling recipe.
+
+B. Foata–Fuchs branch
+
+B1. WordSpace d is the finite set of w : Fin(n-1) -> Fin n for which the number
+    of occurrences of label i equals d i. Establish nonemptiness constructively
+    by concatenating d i copies of each label. Counts are multiplicities, not
+    support membership. Define repeats using membership in the preceding prefix.
+    Establish positive support has m elements and repeats number n-m-1.
+
+B2. For n>=2 define the decoder by this source-equivalent scan (valid for an
+    arbitrary degree sequence if zero-degree labels are listed ascending):
+      initialize root/current to the first word label;
+      on a globally new next label x, attach x as a new child of current;
+      on a repeated next label x, attach the next unused zero-degree label as
+        a new child of current, then set current to the already seen x;
+      after the word, attach the final unused zero-degree label to current.
+    The source's compressed j(i)/P_i recipe is the same scan. Prove this exact
+    edge/path characterization, rather than merely calling the scan FF.
+    Every attachment target is fresh; maintain a finite explored set, unique
+    parents, reachability and leaf counter. Every word occurrence produces one
+    outgoing edge from its label, hence outdegree(i)=count(i)=d i. All n labels
+    occur by the end. Give the empty-word/singleton decoder separately.
+
+B3. Encoder: visit zero-degree labels in increasing order. At each leaf take
+    the suffix of its root-to-leaf path beginning at its deepest already
+    explored ancestor; omit the terminal leaf and append the remaining labels.
+    The explored set is prefix closed. Prove every edge is covered exactly once,
+    hence each label occurs exactly its outdegree many times. Beyond the first
+    segment only its first label is old; the rest are globally new. This is the
+    inverse described in source 1212; the path is not an arbitrary path from
+    any previously explored vertex.
+
+B4. Prove encode(decode w)=w and decode(encode T)=T from the shared incremental
+    segment invariant; package WordSpace d ≃ T_d. Prove compression/relabel
+    compatibility or transport the compressed equivalence by the previously
+    proved height-preserving relabelling. Keep source compressed construction
+    and arbitrary-label transport explicitly connected.
+
+B5. Prove the local edge identity: if j+1 is globally new then
+    parent(decode(w), w[j+1]) = w[j]. Iterate the derived depth recurrence to
+    obtain the exact run bound in finding 5, and the full segment-length bound
+    including the terminal leaf. A generic 'pairwise distinct segment' premise
+    would be false and must not be used.
+
+B6. Transport uniform measures through the actual equivalence in B4. This gives
+    uniform words -> uniform degree-fibre trees on all events. Combine A6/A7,
+    B4/B5 and height preservation for the paper's actual mixture height law.
+    No probabilistic step should silently discard the degree-conditioning event.
+
+C. Sampling API needed next (U06, not yet proved)
+
+C1. Uniform WordSpace d equals a uniformly permuted deck of n-1 DISTINGUISHABLE
+    slots carrying labels with multiplicities d. The label-map fibre size is
+    product_i (d i)!, independent of the resulting word. Prove this equivalence
+    of laws or prove the direct finite counting identity. List.permutations
+    contains duplicates for repeated labels; treating that list as a nodup
+    uniform finset changes the object without supplying this proof.
+
+C2. Given a positive-mass prefix h of length j<n-1, the actual next-label
+    conditional mass of i is (d i - count_h i)/(n-1-j). This is the precise urn
+    formula. Then prove the good-label lower bound by counting remaining slots,
+    with zero-based j+1<=delta*n so the denominator is at least (1-delta)*n.
+    Keep the large-degree and seen-low-degree sets disjoint or use a union
+    bound; do not replace remaining multiplicity by support cardinality.
+
+C3. A finite disjoint-block estimate can suffice for the main height limit,
+    using successive conditional lower bounds and no independence claim about
+    good indicators. The paper's asserted Bernoulli coupling and almost-sure
+    longest-run limit remain separate inventory obligations if that route is
+    used. They are not supplied by FF or by the existing iid concentration API.
+
+ACTUAL REUSABLE DECLARATIONS INSPECTED
+
+Project:
+- Tree.Basic: PlaneTree, node, children, size, fringe?, IsVertex.
+- Tree.Vertices: vertices, mem_vertices_iff, length_vertices, nodup_vertices.
+  These enumerate occurrences even when subtrees are equal.
+- Tree.Fringe: fringe?_append, IsVertex.prefix,
+  isVertex_append_singleton_iff. These supply actual parent/child addresses.
+- Tree.Geometry: height, length_le_height, length_lt_size, height_lt_size.
+- Tree.DFS: map_fringe?_vertices_rootDegree; sum_degrees_add_one.
+- Tree.Finite: finite_size_eq (finite actual plane size fibre).
+- Tree.Weight: weight, weight_node, weight_node_ofFn (products with multiplicity).
+- Law.Conditioned: sizeLaw_singleton, sizeLaw_eq_zero,
+  isProbabilityMeasure_sizeLaw; no criticality is needed for the finite law.
+- Law.DegreeMultiset: sizeLaw_apply_eq_tsum_size, degree_multiset_law.
+- LocallyFinite.BridgeLaw: cond_pi_countBridges_singleton and
+  cond_pi_countBridges_apply_eq_tsum for the actual conditioned iid count law.
+  This file is in namespace CriticalTrees, not a Walk/BridgeLaw module.
+
+Pinned Mathlib, directly inspected:
+- Probability/Distributions/Uniform.lean: Measure.uniformOfFinset,
+  Measure.uniformOfFinset_apply_singleton, ..._of_mem, ..._of_notMem,
+  Measure.uniformOfFinset_apply (cardinality ratio on arbitrary events).
+  Current PMF.uniformOfFintype/uniformOfFinset aliases are deprecated and now
+  point to measures, not the former PMF interface. Use the current Measure API.
+- Same file: Measure.ofMultiset and Measure.ofMultiset_apply_singleton,
+  the count/card one-draw law; this does not prove the successive urn law.
+- Data/Fintype/Perm.lean: Equiv.instFintype, Fintype.card_perm,
+  Fintype.card_equiv. These give n! labellings and factorial child-order counts.
+- Data/Fintype/BigOperators.lean: Fintype.card_pi, Fintype.card_sigma.
+- Logic/Equiv/Sum.lean: Equiv.sigmaFiberEquiv. Useful for partitioning a finite
+  domain into actual map fibres, not a fixed-degree tree bijection.
+- Algebra/BigOperators/Group/Finset/Basic.lean:
+  Finset.sum_card_fiberwise_eq_card_filter,
+  Finset.card_eq_sum_card_fiberwise, Finset.card_eq_sum_card_image.
+- Data/List/Permutation.lean: List.mem_permutations (membership iff Perm),
+  List.length_permutations (factorial length), List.nodup_permutations for a
+  NODUP input. This file still has a TODO at its end for a general multiplicity
+  count in permutations; no ready product-factorial multiplicity theorem was
+  located. General List.perm_iff_count can characterize word count fibres.
+- Combinatorics/SimpleGraph/Acyclic.lean: SimpleGraph.IsTree,
+  IsAcyclic.path_unique, IsTree.existsUnique_path,
+  isTree_iff_connected_and_card, IsTree.dist_eq_dist_add_one_of_adj.
+  These are a possible graph-carrier fallback, but they do not orient children
+  from a root or provide plane-forgetting/FF/fixed-degree counting.
+
+SEARCH LIMITS AND UNPROVED GAPS
+
+Targeted concept/name searches of pinned Mathlib Combinatorics and Probability,
+and all local non-.lake Lean sources under /Users/igor/LeanFormalization,
+found no Foata–Fuchs implementation, labelled fixed-outdegree tree bijection,
+or Prüfer tree code. SimpleGraph/Cayley.lean defines Cayley GRAPHS; the
+Dynamics/FixedPoints/Prufer module is unrelated to labelled-tree enumeration.
+This is bounded negative search evidence, not proof that every possible API
+name has been exhausted.
+
+All A/B/C new constructions above remain mathematical/proof obligations.
+The deepest new finite steps are A3 (actual plane-forgetting fibre equivalence)
+and B3/B4 (coverage and both inverse invariants). A different tree encoding may
+change implementation details, but must preserve those semantic obligations.
+No AD22 proposition, desired uniformity, exact fibre count, inverse law, or
+conditional probability estimate may be inserted as a new assumption.
+
+Validation performed: source/API reads and searches only. No Lean command,
+build, axiom probe, source edit, coverage-status update, or publication action.

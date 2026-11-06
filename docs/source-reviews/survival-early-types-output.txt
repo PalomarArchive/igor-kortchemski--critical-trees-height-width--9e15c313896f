@@ -1,0 +1,27 @@
+∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    ∀ (s : ℝ), 0 ≤ s → s ≤ 1 → Cauchy.ell μ s = ∑' (k : ℕ), Cauchy.tailCoefficient μ k * (1 - (1 - s) ^ (k + 1)) : Prop
+∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    ∀ (n : ℕ), Cauchy.survival μ (n + 1) = Cauchy.survival μ n * (1 - Cauchy.ell μ (Cauchy.survival μ n)) : Prop
+∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    μ 1 ≠ 1 →
+      ∃ (C : ℝ),
+        0 < C ∧
+          ∀ (n : ℕ),
+            1 / (1 - Cauchy.ell μ (Cauchy.survival μ n)) *
+                (Cauchy.ell μ (Cauchy.survival μ n) / Cauchy.ell μ (Cauchy.survival μ (n + 1))) ≤
+              1 + C * Cauchy.ell μ (Cauchy.survival μ n) : Prop
+def CriticalTrees.Cauchy.pgf : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (s : ℝ) => (offspringGF μ.toMeasure (ENNReal.ofReal s)).toReal
+def CriticalTrees.Cauchy.survival : PMF ℕ → ℕ → ℝ :=
+fun (μ : PMF ℕ) (n : ℕ) => ((LocallyFinite.bienaymeLaw μ.toMeasure) (LocallyFinite.extinctBy n)ᶜ).toReal
+def CriticalTrees.Cauchy.ell : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (s : ℝ) => (Cauchy.pgf μ (1 - s) - (1 - s)) / s
+def CriticalTrees.Cauchy.tailCoefficient : PMF ℕ → ℕ → ℝ :=
+fun (μ : PMF ℕ) (k : ℕ) => (μ.toMeasure {j : ℕ | k + 2 ≤ j}).toReal
+def CriticalTrees.LocallyFinite.extinctBy : ℕ → Set LocallyFinite.Tree :=
+fun (n : ℕ) => {T : LocallyFinite.Tree | ∀ (u : LocallyFinite.Address), LocallyFinite.Present T u → List.length u < n}
+def CriticalTrees.Law.IsCritical : PMF ℕ → Prop :=
+fun (μ : PMF ℕ) => ∑' (k : ℕ), ↑k * μ k = 1

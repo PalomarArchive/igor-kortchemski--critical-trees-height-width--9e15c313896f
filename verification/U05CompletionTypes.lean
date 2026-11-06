@@ -1,0 +1,20 @@
+module
+
+import CriticalTrees.Tree.PlaneFiber
+import CriticalTrees.Tree.Compression
+import CriticalTrees.Tree.VertexWeight
+
+#check @CriticalTrees.LabeledTree.planeFiberEquiv
+#check @CriticalTrees.LabeledTree.card_planeFiber
+#check @CriticalTrees.LabeledPlaneTree.addressOf_childOrders
+#check @CriticalTrees.Compression.existsUnique_stableCompression
+#check @CriticalTrees.Compression.isStableCompression_ranges_and_order
+#check @CriticalTrees.Compression.transportedDegrees_compressed
+#check @CriticalTrees.Compression.transportedDegrees_sum_add_one
+#check @CriticalTrees.Compression.positiveCount_bounds
+#check @CriticalTrees.Compression.degreeFiberRelabelEquiv
+#check @CriticalTrees.Compression.degreeFiberRelabelEquiv_height
+#check @CriticalTrees.LabeledPlaneTree.weight_eq_prod_forget_degree
+#print axioms CriticalTrees.Compression.isStableCompression_ranges_and_order
+#print axioms CriticalTrees.Compression.transportedDegrees_compressed
+#print axioms CriticalTrees.Compression.transportedDegrees_sum_add_one

@@ -1,0 +1,13 @@
+module
+
+import CriticalTrees
+
+#check CriticalTrees.FoataFuchs.encoderPath?_source_suffix
+#check CriticalTrees.FoataFuchs.length_encodeList
+#check CriticalTrees.FoataFuchs.count_encodeList
+#check CriticalTrees.FoataFuchs.existsUnique_encodes
+#check CriticalTrees.FoataFuchs.encoderWordPrefix_support
+#check CriticalTrees.FoataFuchs.encode_repeat_at_boundary
+#check CriticalTrees.FoataFuchs.cond_uniformWordLaw_coordinate
+#check CriticalTrees.FoataFuchs.cond_uniformWordLaw_good
+#check CriticalTrees.FoataFuchs.cond_uniformWordLaw_good_lower_bound

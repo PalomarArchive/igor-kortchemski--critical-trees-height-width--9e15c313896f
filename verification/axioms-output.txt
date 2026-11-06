@@ -1,0 +1,650 @@
+'CriticalTrees.PlaneTree.mem_vertices_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.finite_size_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.height_lt_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.maxDegree_le_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.width_le_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.equivFiniteVertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LocallyFinite.vertexSet_neveu' depends on axioms: [propext]
+'CriticalTrees.PlaneTree.isTreeExcursion_iff_existsUnique' depends on axioms: [propext, Quot.sound]
+'CriticalTrees.exists_unique_rotate_isTreeExcursion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.width_le_maxBreadthFirstWalk_add_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.LocallyFinite.bienaymeLaw_toLocallyFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LocallyFinite.cond_sizeEvent_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.cond_pi_countBridges_apply_eq_tsum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LocallyFinite.tsum_weight_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.isProbabilityMeasure_sizeLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.map_sizeLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.admissibleAtTop_neBot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.allBelow_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.iid_maximum_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.tendsto_cond_toReal_zero_of_exp_subexponential' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Law.admissibleAtTop_neBot_of_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.admissibleAtTop_eq_bot_of_unary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.degree_multiset_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.source_width_bound_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.isTreeExcursion_iff_existsUnique_breadthFirst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.cond_pi_countExcursions_apply_eq_tsum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.walkWeight_breadthFirstIncrements' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.tsum_weight_size_breadthFirst_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.cond_pi_countExcursions_word_event_breadthFirst' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.vervaatIndex_firstMin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.walkWeight_vervaatWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.sourceMinIndex_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.rotate_sourceMinIndex_eq_vervaatWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.cond_bridge_vervaat_eq_excursion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.sum_take_vervaatWord_le_two_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Walk.ae_hits_minusOne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Walk.conditional_prefixSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.source_GWRW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.sizeLaw_dfsPath_vervaat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.sizeLaw_bfsPath_vervaat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.criticalTruncationPMF_isCritical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.criticalTruncationPMF_memLp_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.support_criticalTruncationPMF_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.tendsto_criticalTruncationScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.exists_cutoff_latticeSpan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.StableTrees.Scalar.stableDomain_of_finiteVariance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.StableTrees.Scalar.localLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.exists_exp_bridge_lower_of_finiteVariance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Universal.walkProb_bridge_domination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.exists_exp_iid_bridge_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.tendsto_log_bridge_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.iid_subset_lower_tail_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.eventually_two_mul_succ_exp_le_half' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Universal.integral_boundedOffspring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.exists_high_degree_mass_tendsto_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Universal.no_mass_high_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.exists_exp_cond_bridge_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.sizeLaw_mono_on_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.sum_take_vervaatWord_real_le_two_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.width_event_le_bridge_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.exists_exp_width_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.tendsto_width_probability_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.tendsto_maxDegree_probability_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.tendsto_log_sizeMass_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.eventually_sizeLaw_event_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.iterate_vertexParent_eq_root_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.card_labelings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.depth_eq_parent_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.depth_lt_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.sum_degree_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.degree_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.height_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.allBlocksFail_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.noHeadRun_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.noHeadRun_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledPlaneTree.exists_unique_forget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledPlaneTree.forget_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledPlaneTree.forget_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledPlaneTree.forget_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.card_childOrders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.exists_unique_recursive_subtree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.logarithmicBlocks_expected_tendsto_atTop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.logarithmicBlocks_noHeadRun_tendsto_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.cond_finset_eq_uniformOfFinset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.source_vervaat_range_equality_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.source_compressed_positive_count_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.eq_of_mem_vertices_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.forget_realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledPlaneTree.childOrders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledPlaneTree.addressOf_childOrders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledPlaneTree.ext_of_label_symm_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.planeFiberEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.card_planeFiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Compression.existsUnique_stableCompression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Compression.positiveCount_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Compression.singleton_compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Compression.degreeFiberRelabelEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Compression.degreeFiberRelabelEquiv_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.weight_eq_prod_vertexDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledPlaneTree.weight_eq_prod_forget_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.map_labeledPlaneLaw_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.isProbabilityMeasure_labeledTreeLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.labeledPlaneLaw_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.labeledTreeLaw_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.cond_labeledTreeLaw_degreeEvent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.map_uniformOfFinset_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.wordSpace_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.wordSpace_supportCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.repeatCount_eq_of_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Compression.positiveCount_transportedDegrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.isCompressed_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.validDegree_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.isProbabilityMeasure_uniformOfFinset' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Law.map_labeledTreeLaw_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.labeledTreeLaw_height_event' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.map_uniform_degree_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.uniform_degree_height_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.degreeRelabelCoupling_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.degreeRelabelCoupling_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.degreeRelabelCoupling_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.isProbabilityMeasure_degreeRelabelCoupling' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Law.uniform_degree_height_compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.stepTarget_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.attachment_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.scanParent_reachesRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.scanTree_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.existsUnique_decodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.decode_decodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.decode_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.firstOccurrence_block_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.firstOccurrence_block_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.terminal_path_height_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledPlaneTree.degree_multiset_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.map_labeledTreeLaw_degreeSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.labeledTreeLaw_degree_multiset_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.map_labeledTreeLaw_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.eq_of_finite_fibers_of_constant_atoms' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.exists_perm_of_vector_multiset_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.map_labeledTreeLaw_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.degreeFinset_nonempty_of_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.compression_probability_coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.uniform_degree_height_event_compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.decodes_attachmentEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.stepTarget_compressed_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.rootPath_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.rootPath_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.exists_zero_degree_leaf_rootPath' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encoderPath?_source_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.freshEnumeration_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.mem_freshEnumeration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.length_encodeList' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.count_encodeList' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encode_encodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.existsUnique_encodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encodedAttachmentEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encode_parent_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.leaf_mem_freshVertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encoderSeenBefore_eq_freshPrefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encodeSegment_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encoderWordPrefix_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encoderWordPrefix_eq_take' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encode_repeat_at_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.pathCuts_sorted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.pathCuts_split_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.mem_zip_tail_iff_getElem' depends on axioms: [propext, Quot.sound]
+'CriticalTrees.FoataFuchs.map_uniformWordLaw_reindex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.cond_uniformWordLaw_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.prefix_coordinate_count_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.cond_uniformWordLaw_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.cond_uniformWordLaw_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.cond_uniformWordLaw_good_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.FoataFuchs.encodeFunction_segment_repeat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encoderPositionEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.stepTarget_encodeFunction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encode_decodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.decode_encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.decode_eq_of_encodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.map_jointCoinPMF_fst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.map_jointCoinPMF_snd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.jointCoinPMF_head_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.observedHeadWeight_product_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.exists_goodPosition_coin_coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.pathCuts_adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.pathCuts_internal_is_repeat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.no_repeat_between_pathCuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.sourcePath_internal_edge_decodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.sourcePath_terminal_edge_decodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encodeList_eq_of_source_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.source_slice_edges_decodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encodes_of_decodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.encode_decode_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.wordTreeEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.exists_wordTreeEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.map_uniformWord_decode_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.map_uniformWord_decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.map_boolBlockLaw_coinBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.exists_good_coin_parameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.exists_coin_of_head_probability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.height_le_of_coupled_allHeads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.uniformWordLaw_height_lt_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.shortHeightRate_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.eventually_uniformWord_short_height_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.FoataFuchs.exists_uniformWord_short_height_rate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.FoataFuchs.encode_decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.measure_le_bad_add_of_conditional_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Universal.labeledTreeLaw_high_degree_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.exists_labeled_high_degree_mass_tendsto_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Universal.short_height_le_high_degree_bad_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Universal.tendsto_short_height_probability_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Universal.tendsto_height_div_log_probability_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Universal.tendsto_width_ratio_probability_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Universal.critical_height_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.pmf_filter_toMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.pmf_filter_atom_mul_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.restrict_iid_eq_mass_pow_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.iid_restricted_event_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.restricted_ratio_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.uniqueExceptionEvent_measure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.iid_unique_exception_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.PlaneTree.maxDegree_le_iff_forall_mem_degrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.sizeLaw_maxDegree_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.maxDegree_restricted_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.maxDegree_restricted_ratio_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.norm_weighted_tsum_le_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.norm_integerCharFun_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.norm_exp_imag_sub_quadratic_le_cube' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.norm_integral_exp_imag_sub_quadratic_le_thirdMoment' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.norm_charFun_sub_quadratic_le_thirdMoment' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.integrable_intCast_of_abs_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integrable_intCast_sq_of_abs_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integrable_centered_abs_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integral_centered_abs_cube_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integral_centered_sq_eq_sub_mean_sq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.centered_sq_lower_bound_of_adjacent_atoms' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.norm_pow_succ_sub_pow_succ_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.abs_exp_neg_sub_linear_le_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integerIIDSumLaw_charFun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integer_measure_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.iid_sum_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integral_standardGaussian_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.standardGaussian_density_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integrable_abs_pow_mul_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.scaled_iid_sum_fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.abs_scaled_iid_sum_sub_gaussian_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.centeredIntegerCharFun_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.norm_centeredIntegerCharFun_sub_gaussian_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.norm_centeredIntegerCharFun_pow_sub_gaussian_pow_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.centered_third_moment_le_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integral_gaussian_tail_le_inv_mul_weighted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.scaled_characteristic_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.exists_uniform_scaled_characteristic_estimate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.integral_scaledIntegerKernel_error_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.scaled_local_error_le_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.uniform_local_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.finiteWeightLaw_apply_toReal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integral_finiteWeightLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.finiteExpPartition_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integral_finiteExponentialLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.hasDerivAt_finiteExpMean_actual_variance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.finiteExpVariance_pos_of_two_weights' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.strictMono_finiteExpMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.finiteExponentialLaw_change_integer_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.finiteExpPartition_minimizes_at_mean' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.finiteExpPartition_le_at_zero_of_mean_nonpos' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.finiteExpRate_three_targets_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.finiteExpVariance_le_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.finiteExp_tilt_ge_gap_div_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.finiteExpPartition_le_sum_mul_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.finiteExponentialLaw_atom_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.finiteExpMean_pos_at_uniform_upper' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.exists_finiteExpMean_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.abs_scaled_mass_sub_center_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryPerturbationLaw_atom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_atom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.integrable_unaryTiltLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_abs_moment_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_change_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.hasDerivAt_unaryTiltLaw_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryExpMean_zero_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTilt_ge_target_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.exists_unaryTilt_prescribed_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.uniform_local_limit_near_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_atom_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.exists_unaryTilt_uniform_adjacent_atoms' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_second_moment_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_third_moment_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.mass_ratio_le_of_scaled_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.ratio_of_exponential_mass_identities' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.eventually_uniform_near_mean_mass_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.mass_ratio_le_of_two_scaled_half_errors' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.exists_eventually_uniform_two_law_near_mean_mass_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.integerSumMass_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.ratio_of_two_exponential_mass_identities' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.exponential_gap_base_mem_Ioo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.small_gap_exponential_absorption' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.exists_large_gap_exponential_absorption' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_change_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTiltLaw_change_two_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTilt_normalizer_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.unaryTilt_midpoint_rate_ratio_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.localDeviation_integer_gap_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.localDeviation_midpoint_residuals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.eventually_local_deviation_small_gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.eventually_local_deviation_large_gap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.local_deviation_ratio_with_positive_denominator' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.local_deviation_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.iid_nat_sum_eq_shifted_integer_sum_mass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.tsum_nat_mul_pmf_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.filter_eq_map_finiteWeightLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.unaryCompletion_map_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.sizeLaw_limsup_eq_one_of_subsequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.tendsto_sizeLaw_maxDegree_strict_of_cutoffs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.SparsePrefix.initial_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.SparsePrefix.extend_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.SparsePrefix.extend_weights_old' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.SparsePrefix.vector_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.SparsePrefix.vector_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.sparseCeil_parameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.sparseCeil_strict_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.exists_sparse_next_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.sparse_mass_limits_ennreal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.exists_sparse_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.SparseChain.mass_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.SparseChain.moment_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.SparseChain.mass_moment_limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.SparseChain.offspringLaw_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.SparseChain.offspringLaw_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.SparseChain.offspringLaw_next_toReal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.SparseChain.residual_le_epsilon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.SparseChain.restricted_shifted_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.sparseTreeSize_strict_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.sparseTreeSize_strictMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.sparse_stage_maxDegree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.sparseChainOf_maxDegree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.large_degree_subsequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.large_degree_limsup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.LabeledTree.exists_parent_segment_avoiding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.ParentAssignment.connectedDegreeEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.ParentAssignment.degreeSpaceEquivRootWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.ParentAssignment.cardDegreeSpace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.card_le_prefix_avoiding_of_cylinders' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.ParentAssignment.card_avoidingWords_le_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.ParentAssignment.card_tall_decoded_words_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.avoidPrefix_card_recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.avoidPrefix_card_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.FoataFuchs.uniformWordLaw_avoidPrefix_le_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.map_labeledTreeLaw_maxDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.fixed_degree_height_upper_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.heightCeil_parameters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.tall_height_le_small_degree_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.height_tail_le_degree_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.short_height_ge_large_degree_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Optimality.short_wide_subsequence_of_large_degree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.eventually_height_threshold_parameters' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.eventually_height_degree_threshold_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Optimality.critical_short_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.weighted_excess_tail_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.bernoulli_deficit_cross_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.one_sub_inv_sq_le_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.tsum_tailCoefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.weighted_tailCoefficient_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.pgf_eq_tail_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ell_eq_tail_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ell_cross_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.survival_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.survival_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.survival_ratio_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.exists_survival_ratio_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.toLocallyFinite_mem_extinctBy_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.survival_eq_tsum_height_of_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.strictAntiOn_integral_to_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.antitone_sum_range_le_integral_endpoint' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.continuousOn_ell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.strictMonoOn_mul_ell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.survival_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ell_survival_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.survivalScale_log_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.exists_survivalScale_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.survivalScale_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.inverse_survivalScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.inverseSurvivalScale_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.continuousOn_inverseSurvivalScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.generationIntegral_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.nat_lt_survivalScale_survival' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.hasDerivAt_survivalScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integral_ell_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.inverse_survival_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.inverse_log_div_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.nonunary_of_local_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ellStar_reciprocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.pgf_eq_ellStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.survivalScale_eq_scaleIntegral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.local_survival_ratio_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.local_inverse_survival_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.local_inverse_log_div_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.survivalScale_survival_div_tendsto_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.inverse_log_div_tendsto_zero_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.integral_eq_reciprocal_substitution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.eventually_ne_zero_of_self_div_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.tendsto_div_self_zero_of_monotone_nat' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.measurable_localMassProfile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.isLocalCauchy_of_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.IsLocalCauchy.nonunary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.IsLocalCauchy.eventually_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.IsLocalCauchy.admissibleAtTop_eq_atTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ellStar_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.scaleIntegral_tendsto_atTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.admissibleAtTop_eq_atTop_of_eventually_support' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.tendsto_bad_interval_measure_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.exists_translated_point_avoiding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.exists_translated_good_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.tendsto_moving_shift_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.tendsto_converging_shift_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.eventually_uniform_abs_lt_of_compact_sequential' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.eventually_uniform_shift_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.log_exp_fixed_shift_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.eventually_uniform_log_exp_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.eventually_uniform_slowlyVarying_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.abs_sub_le_linear_of_uniform_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.exists_slowlyVarying_potter_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.lintegral_nat_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.lintegral_nat_floor_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.slowlyVarying_ratio_of_tendsto_factor' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.tail_kernel_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.exists_tail_kernel_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integral_nat_floor_atom_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integral_scaled_nat_floor_atom_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.tail_kernel_integral_tendsto_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.tail_probability_ratio_tendsto_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.local_tail_karamata' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.lintegral_natCast_eq_one_of_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.integrable_natCast_of_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.integral_natCast_eq_one_of_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Law.integrable_threshold_natCast_of_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.tendsto_integral_upper_threshold_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.integral_nat_floor_toReal_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.antitone_ratio_tendsto_one_of_nat_dilations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.slowlyVarying_of_antitone_nat_dilations' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.summable_tailFirstMoment_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.tailFirstMoment_eq_tsum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.tailFirstMoment_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.antitone_tailFirstMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.measurable_tailFirstMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.tailFirstMoment_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.natCast_mul_atom_le_tailFirstMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.IsLocalCauchy.tailFirstMoment_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integrableOn_nat_floor_firstMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integrableOn_nat_floor_firstMoment_Ici' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integral_nat_floor_firstMoment_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integrable_scaled_nat_floor_firstMoment_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.integral_scaled_nat_floor_firstMoment_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.tail_kernel_band_tendsto_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.tail_kernel_band_le_tailFirstMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.tailFirstMoment_div_coefficient_tendsto_atTop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.coefficient_div_tailFirstMoment_tendsto_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.local_coefficient_tailFirstMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integral_scaled_firstMoment_from_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integral_firstMoment_band_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.tailFirstMoment_slowlyVarying' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.slowlyVarying_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.exists_slowlyVarying_potter_reverse' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.exists_antitone_slowlyVarying_small_factor_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.antitone_slowlyVarying_unit_integral_tendsto_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.antitone_slowlyVarying_integral_tendsto_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.slowlyVarying_of_ratio_tendsto_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.integral_tailFirstMoment_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.intervalIntegrable_tailFirstMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integrable_natCast_mul_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.atomResidual_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.atomResidual_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.atomResidual_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.atomResidual_le_natCast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.atomResidual_le_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.mul_atomResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.atomResidual_eq_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.atomResidual_ge_sub_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.atomResidual_shifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.integrable_atomResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.summable_atomResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ell_eq_tsum_atomResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ell_eq_integral_atomResidual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ellStar_le_tailFirstMoment_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.scaled_tailFirstMoment_le_ellStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ellStar_div_tailFirstMoment_tendsto_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.measurable_pgf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.measurable_ell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.measurable_ellStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ellStar_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ellStar_eventually_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.continuousOn_ellStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.continuousOn_scaleIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.intervalIntegrable_scaleIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.ellStar_slowlyVarying' depends on axioms: [propext, Classical.choice, Quot.sound]

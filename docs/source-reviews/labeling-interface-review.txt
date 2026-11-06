@@ -1,0 +1,49 @@
+Independent early review — 3 November 2026
+Reviewer: Claude Code, claude-sonnet-5-5, high effort.
+Invocation exit0, is_error=false, permission_denials=[], matching modelUsage.
+Raw output: labeling-interface-claude.json
+
+**Verdict: PASS for statement fidelity.** This covers the five proposed targets in `verification/LabelingInterface.lean:7-22` and the new definitions in `CriticalTrees/Law/Labeling.lean`. It does not cover proof completion. I read the files and did not run Lean, so the elaboration evidence is `docs/source-reviews/labeling-interface-output.txt`. I did not open `Tree/Weight.lean`'s `degrees` definition or `Finite.lean`, and I did not reuse the earlier reviews for the carriers.
+
+**Source reconstruction (`cauchy_revision.tex:1175-1179`, prop:planetrees)**
+- Take a μ-Bienaymé tree conditioned to have size n, which is a plane tree.
+- Label its vertices by a uniformly random permutation of [n]. The vertices are distinguishable occurrences, so this is a uniform bijection from vertices to [n].
+- Forget the plane structure. D_i is the degree of the vertex labelled i.
+- For any degree sequence d with ∑d_i = n−1, conditionally on D = d, the tree is uniform on 𝒯_d (`:1167`). This is implicitly restricted to events of positive probability.
+
+**Does the Lean sampling match?**
+- **First stage:** `labeledPlaneLaw` (`Labeling.lean:65-67`) is a `Measure.sum` over size-n plane trees t of `sizeLaw μ n {t} • uniformLabelLaw t`.
+  - `sizeLaw` is tied to Bienaymé conditioned on size n by `map_sizeLaw` (`Conditioned.lean:146`).
+  - `PlaneTree` is the W-type of ordered trees, and `weight` is the product of μ over `degrees`.
+- **Second stage:** `uniformLabelLaw` (`Labeling.lean:61`) is uniform over `labelings t ht`.
+  - That set is the image of all `t.Vertex ≃ Fin n` under `l ↦ ⟨t, ht, l⟩`. The map is injective, so the law is uniform on all n! bijections.
+  - `Vertex` is the subtype of actual addresses (`VertexParent.lean:14`, `card_vertex`, `card_labelings`), so repeated fringe shapes are not collapsed.
+- **Forgetting order:** `labeledTreeLaw` (`Labeling.lean:70`) is the pushforward by `LabeledPlaneTree.forget` (`LabeledPlane.lean:132`).
+  - `forget` conjugates the real address parent map by the labelling and has root `label rootVertex`.
+  - `forget_degree` shows it preserves exact degrees, using the genuine child-fibre equivalence.
+
+**Check of each target**
+1. `map tree (labeledPlaneLaw) = sizeLaw` holds for all n. At inadmissible sizes both sides are 0, and this is consistent with `sizeLaw_eq_zero`.
+2. Admissible n gives a probability measure. It needs `hn`, and `uniformLabelLaw` is nonempty because `labelings` has n! elements.
+3. The atom is `weight / (n! · sizeMass)`, which equals the sizeLaw atom times 1/n!. It also holds at `sizeMass = 0`, where both sides are 0.
+4. The atom is `(∏ dᵢ!) · ∏ μ(dᵢ) / (n! · sizeMass)`.
+   - The factorial count is right: the number of (plane tree, labelling) pairs forgetting to T is ∏ dᵢ!, one child ordering per vertex.
+   - Every such pair has weight ∏ μ(dᵢ).
+   - The ℕ-valued product is cast into ℝ≥0∞ as the output shows.
+   - At `sizeMass = 0` both sides are 0.
+5. For the final target, `cond (labeledTreeLaw) (degreeEvent d) = uniformOfFinset (degreeFinset d)` matches the source.
+   - `degreeEvent` and `degreeFinset` use the same predicate `T.degree = d`, with all exact labelled degrees kept, so they match 𝒯_d.
+   - The premises are `Admissible`, `∑ d + 1 = n`, and `0 < measure of the event`. All three are source-valid or necessary.
+   - `hn` and `hd` are in fact implied by `hpos`, because the law is 0 at inadmissible n and the degree sum is always n−1. They are redundant but harmless.
+   - There is no hidden fibre-count premise, and no criticality assumption.
+
+**Edge cases**
+- n = 0: `LabeledPlaneTree 0` and `LabeledTree 0` are empty, `sizeMass 0 = 0`, and nothing is admissible.
+- n = 1: the only shape is a leaf with a unique labelling. This gives d = (0), and the condition is trivial when μ(0) > 0. When μ(0) = 0 the size is inadmissible and the atoms are 0/0 = 0 in ℝ≥0∞.
+- Inadmissible n: the laws are 0 rather than a chosen tree.
+
+**Follow-up**
+- No additional characterization bridge is needed before a statement-fidelity PASS.
+- The carrier `LabeledTree n` (root plus a parent map reaching the root, with the root's self-edge excluded from `degree`) encodes rooted labelled trees on [n] by `Fin n`, with a shift from 1-based labels. Earlier reviews cover it. Later Foata–Fuchs work will have to relate it to `𝒯_d` and the n^{n−1} count.
+- The final proof will need `(degreeFinset d : Set _) = degreeEvent d`, which is routine. It will also need `forget`'s degree identity, the ∏ dᵢ! fibre count in `PlaneFiber.lean`, and `weight = ∏ μ(vertexDegree)`.
+- Re-review is needed only if the carriers or these definitions change.

@@ -1,0 +1,37 @@
+∀ {n : ℕ} (d : Fin n → ℕ),
+  ValidDegree d →
+    ∀ (p : List (Fin n)) (k : Fin (n - 1)),
+      ↑k = p.length →
+        0 < (uniformWordLaw d) (prefixEvent d p) →
+          ∀ (i : Fin n),
+            (uniformWordLaw d)[{w | ↑w k = i} | prefixEvent d p] = ↑(d i - List.count i p) / ↑(n - 1 - p.length) : Prop
+∀ {n : ℕ} (d : Fin n → ℕ),
+  ValidDegree d →
+    ∀ (K : ℕ) (β δ : ℝ),
+      0 ≤ β →
+        0 ≤ δ →
+          δ < 1 →
+            (∑ i, if K < d i then ↑(d i) else 0) ≤ β * ↑n →
+              ∀ (p : List (Fin n)) (k : Fin (n - 1)),
+                ↑k = p.length →
+                  ↑↑k + 1 ≤ δ * ↑n →
+                    0 < (uniformWordLaw d) (prefixEvent d p) →
+                      1 - β / (1 - δ) - δ * ↑K / (1 - δ) ≤
+                        (uniformWordLaw d)[{w | GoodPosition d K w k} | prefixEvent d p].toReal : Prop
+∀ {n : ℕ} (d : Fin n → ℕ),
+  ValidDegree d →
+    ∀ (K : ℕ) (β δ : ℝ),
+      0 ≤ β →
+        0 ≤ δ →
+          δ < 1 →
+            (∑ i, if K < d i then ↑(d i) else 0) ≤ β * ↑n →
+              ∀ (L : ℕ) (hL : L ≤ n - 1),
+                ↑L ≤ δ * ↑n →
+                  ∀ (coin : PMF Bool),
+                    (coin true).toReal ≤ 1 - β / (1 - δ) - δ * ↑K / (1 - δ) →
+                      ∃ ν,
+                        IsProbabilityMeasure ν ∧
+                          Measure.map Prod.fst ν = uniformWordLaw d ∧
+                            Measure.map Prod.snd ν = Probability.boolBlockLaw coin L ∧
+                              ∀ᵐ (z : WordSpace d × (Fin L → Bool)) ∂ν,
+                                ∀ (j : Fin L), z.2 j = true → GoodPosition d K z.1 ⟨↑j, ⋯⟩ : Prop

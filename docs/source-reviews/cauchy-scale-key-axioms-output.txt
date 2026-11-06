@@ -1,0 +1,5 @@
+'CriticalTrees.Cauchy.key_lem_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_rk_anbn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_lem_cvproba' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_lem_cvproba_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.key_scale_orders' depends on axioms: [propext, Classical.choice, Quot.sound]

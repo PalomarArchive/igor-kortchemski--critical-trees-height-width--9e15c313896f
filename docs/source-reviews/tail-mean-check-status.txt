@@ -1,0 +1,10 @@
+Coordinator evidence, 2026-11-03 21:54 CET. Source unchanged.
+Focused TailMeanPositive34533 exit0,3723jobs; TailMeanBasics repaired beta reduction before split.
+MonotoneSlowVariation focused8490 target passed; Integral focused21069 target passed.
+TailMeanRatio69941 exit0,3826jobs. TailMeanSlowVariation12058 exit0,3830jobs; subsequent linter cleanup included in full build.
+Full lake build35597 exit0,4254jobs, verification/build-output.txt.
+Batched lake env lean verification/Axioms.lean3172 exit0. Coordinator parsed460closures; onlypropext,Classical.choice,Quot.sound; noerrors/otheraxioms. verification/axioms-output.txt.
+Exact lake env lean verification/TailMeanEvidence.lean31094 exit0. Output tail-mean-completion-types-output.txt.
+Earlyonly AbelianScaleTarget57812 exit0; abelian-scale-early-types-output.txt.
+All checked inputs frozen for review. No native_decide,bv_decide,sorry,admit,customaxioms introduced.
+Completion scope is actualtailmean summability/series/vanishing/positivity, coefficientlittleo and realargumentslowvariation. Pendingindependentcompletionreview. Namedcoverage count15/23unchanged. ellStar equivalent,Vslowvariation,quantiles,stablelimits,KR19andCauchymain remainopen. Existingintegrateduniversal/optimalityunchanged. No publication/Comparator/Palomar claim.

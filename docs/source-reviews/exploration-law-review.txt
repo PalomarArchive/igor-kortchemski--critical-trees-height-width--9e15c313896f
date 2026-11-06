@@ -1,0 +1,205 @@
+INDEPENDENT CONDITIONAL EXPLORATION / CYCLIC VERVAAT REVIEW
+Reviewer: /root/forest_helpers
+Date: 1 November 2026
+Source: cauchy_revision.tex (arXiv:2311.06163v2), lines 384–425 and 543–575
+Source SHA-256: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+
+Reviewed implementations:
+- CriticalTrees/LocallyFinite/BreadthFirstLaw.lean
+- CriticalTrees/Walk/Vervaat.lean
+with semantic prerequisites named in the snapshot below.
+
+Root reports that the latest default build passed, 3162 jobs, and is separately
+running the current axiom batch. I ran no builds. I did not author these modules
+or their reviewed BFS/cycle-law prerequisites. The paper mathematics was
+reconstructed first; this is an independent source/statement and proof-route
+review, not independent kernel replay or publication verification.
+
+VERDICT: PASS FOR THE SCOPED CONDITIONAL BFS EXCURSION LAW AND THE
+CYCLIC-RANGE FIRST-MINIMUM VERVAAT TRANSFORM.
+Do not mark full prop:GWRW complete from this pass. At the initial snapshot,
+the endpoint-inclusive first-minimum identification, probability pushforward
+and unconditioned stopped-path law were outside scope. The endpoint interface
+and proposed probability statement are additionally reviewed in the addendum.
+
+1. Source meaning
+The source uses degrees in actual FIFO order, with W_0=0, increments degree-1
+in integers and terminal W_n=-1. The finite iid count vector has law mu^n;
+its step word subtracts one from each count. Conditioning it on a discrete
+excursion of length n means nonnegative strict-prefix sums and total sum -1.
+Under the genuine tree law conditioned on size n, either DFS or BFS code should
+have that same conditional excursion law. This is a finite conditional identity,
+not yet the entire stopped-process assertion in the first part of prop:GWRW.
+
+The source Vervaat definition rotates after the first minimum of the path with
+endpoint included. The printed increment index is ambiguous/off by one. The
+current code deliberately first constructs the unique good rotation with index
+in the cyclic range [0,n); this is a coherent preliminary object, but its relation
+to the source's endpoint-inclusive [0,n] first minimum still needs a theorem.
+
+2. Conditional BFS atoms
+stepWord_countsOfWord_breadthFirstIncrements checks exact size/word length and
+the skip-free lower increment bound before inverting countsOfWord. Thus the
+getD fallback at an invalid index plays no role on this code.
+cond_pi_countExcursions_singleton_breadthFirst_code compares the genuine
+constructed Bienayme law conditioned on sizeEvent n against the finite product
+measure of iid natural offspring counts conditioned on countExcursions n.
+The BFS code is produced by the previously reviewed actual queue, not defined
+using the desired law. Its precise excursion property and product weight were
+proved by the FIFO decoder/weight modules. The total normalizer of
+countExcursions n is the actual size-event mass via pi_countExcursions.
+Consequently the atom equality has the exact desired probabilistic meaning.
+
+There is no criticality, finite variance, aperiodicity or positivity premise in
+these finite conditional identities. This is a legitimate strengthening: both
+conditional measures are zero at null conditioning events, while positive mass
+is required before using either as a probability law. No finite-tree probability
+normalization is assumed unconditionally in the supercritical regime.
+
+3. All events and equal DFS/BFS conditional laws
+cond_pi_countExcursions_apply_eq_tsum_breadthFirst proves equality for every set
+of count vectors. Its reindexing map is injective by reconstruction of the actual
+BFS word, and every positive excursion atom is in its range by the proved BFS
+excursion decoder. The size is recovered from word length. Thus no excursion
+mass outside the purported code range is silently dropped.
+The measure and count-vector spaces are countable, so all the test events used
+by these sum identities are measurable. The RHS is an expectation using atoms
+of the actual size-conditioned Bienayme law, not an abstract law assumed to
+satisfy the target equality.
+
+cond_pi_countExcursions_word_event_breadthFirst transports arbitrary word events
+through the exact inverse count/word map. It therefore preserves every event,
+not just the normalizer or singleton examples.
+conditioned_breadthFirst_depthFirst_count_events states equality in distribution
+of the two exploration count words under the genuine size-conditioned law.
+It does not state pathwise equality of DFS and BFS on the same tree, and it does
+not assert that either ordered count vector is unconditionally iid under tree
+conditioning. Its proof identifies both conditional distributions with the same
+finite iid excursion law, which is the correct source mechanism.
+
+4. Cyclic Vervaat construction and first-minimum characterization
+bridgeWords n contains precisely length-n integer words with all entries >=-1
+and total sum -1. Such a word cannot have length zero. The cycle lemma proves
+there exists exactly one rotation index i<n giving an IsTreeExcursion word.
+vervaatIndex uses classical choice from this PROVED unique existence theorem,
+and returns Fin n with its genuine range proof. It does not invent an index
+for an invalid word or rely on an admitted existence statement.
+
+vervaatWord is the actual List.rotate of the input at that index. The theorem
+isTreeExcursion_vervaatWord supplies its excursion property and
+length_vervaatWord preserves n. The characterization vervaatIndex_firstMin says:
+- all earlier prefix sums are at least the selected sum plus 1;
+- all later cyclic-range prefix sums are at least the selected sum.
+Because sums are integers, the first condition is exactly strict minimality
+relative to earlier indices, and together these conditions say first attainment
+of the minimum among indices 0,...,n-1. This correctly handles ties, including
+an already-excursion word whose cyclic minimum is first attained at index zero.
+
+The implementation inherits a genuinely proved cycle lemma based on the
+piecewise prefix-sum formula for rotations, not a definition of minimum that
+assumes good rotation. multiset_vervaatWord preserves every increment occurrence
+by List.rotate_perm. walkWeight_vervaatWord preserves the offspring-product
+weight by the same rotation invariance. These are appropriate prerequisites
+for the upcoming probability pushforward.
+
+5. Zero-size/null-event conventions
+At n=0, bridgeWords 0 has no inhabitants: its empty word cannot sum to -1.
+The subtype-based Vervaat function therefore never requires a Fin 0 value from
+an actual input. Likewise the finite excursion event and size-zero tree fiber
+are empty, and the conditional excursion/tree laws are zero. At positive but
+inadmissible n, the normalizers vanish simultaneously; the conditional-atom
+and all-event theorems remain correct as zero-measure identities. The proofs
+never turn those measures into probability measures without positivity.
+
+6. Remaining obligations and precise reuse boundary
+- Prove relation between the selected cyclic first minimum and the first minimum
+  on the ENDPOINT-INCLUSIVE path 0,...,n, with modulo-n conversion at the final
+  index. For an excursion word, that inclusive first minimum is n, while the
+  current cyclic index is zero. This is expected, but must not be silently
+  identified as an equality of raw indices.
+- Prove the actual conditional bridge-law pushforward under the source-corrected
+  transform equals the conditional excursion law. Weight invariance and a
+  deterministic good rotation do not alone supply that probability theorem.
+- Preserve the n-to-1 fiber claim as an explicit obligation unless its exact
+  statement is separately exported from the shift equivalence.
+- Construct and identify the unconditioned iid walk stopped at first -1 with
+  both actual tree exploration paths, including endpoint and positive-event
+  conventions. No claim here completes that part of prop:GWRW.
+- The exact address-level predecessor/successor formula in the source remains
+  distinct from the actual FIFO queue/generation bounds already reviewed.
+- This pass adds no main asymptotic theorem, no LLT/survival proof and no
+  Comparator/Palomar evidence. Root must bind the current build and axiom report
+  to this implementation snapshot before claiming verified completion of any
+  covered source subclaim.
+
+SHA-256 snapshot
+CriticalTrees/LocallyFinite/BreadthFirstLaw.lean 2c299da33b9cb49589ea1f98750160918778dfe85a67eeb8bb7bd394c720979c
+CriticalTrees/LocallyFinite/ExcursionLaw.lean 92880fd524cf89628529581e40fa0726c2ee3e5faa8bc41fbebd26d523db9f22
+CriticalTrees/LocallyFinite/BridgeLaw.lean 0f333470ee885a07bd71dd94c19fad23c6cb1408db7343067a6356869894fdda
+CriticalTrees/Tree/BreadthFirst.lean 3345cbfe2d9d1aaa1dcbb0b56c9a9334790378f99edfae05f9680aeff4d0ca5d
+CriticalTrees/Tree/BreadthFirstDecode.lean 620c48395b58e21bd98f851ce1fc6fcd40503ed4d3282e64d1e95bba9a9eb93b
+CriticalTrees/Tree/BreadthFirstWeight.lean 63e6e22430fbecc45403b2b820faea8ee17981c2a56366cb49387062017e8df0
+CriticalTrees/Tree/CycleLemma.lean b8d92b8455187d4a23b52488dfa323f614a3b70d817413c8c59dd965155323b9
+CriticalTrees/Tree/Excursion.lean 3e95f1e46710976791a0d676a6a6ff26f75831569099a5fdb7e6352e246deba3
+CriticalTrees/Walk/Vervaat.lean a10196de603dac545ed95ee10875e20ca5608edd5295b8836c111fbcf5c845d0
+
+ADDENDUM: ENDPOINT-INCLUSIVE INTERFACE AND PROPOSED PUSHFORWARD
+Source-fidelity reviewer: /root/forest_helpers, same date.
+Additional file: CriticalTrees/Walk/VervaatEndpoint.lean
+Root reports this file is currently at the compilation gate; I do not run builds.
+
+SOURCE/MATHEMATICAL INTERFACE VERDICT: PASS, TO BE BOUND TO ROOT'S SUCCESSFUL
+COMPILATION OF THESE UNCHANGED DECLARATIONS BEFORE DEPENDENT PROOF WORK.
+
+sourceMinIndex uses n when the cyclic index is zero and the cyclic index
+otherwise. Its meaning is proved, not assumed: sourceMinIndex_firstMin gives
+strict inequality at every earlier index and weak inequality from the selected
+index through n. sourceMinIndex_isLeast characterizes the index exactly as the
+earliest global minimizer among all n+1 prefix values, with the source range
+0,...,n. Since the endpoint is -1 and the initial value is 0, the earliest
+minimum is positive, as separately proved.
+
+The case distinction is necessary and correct. If every cyclic prefix is
+nonnegative, the cyclic first minimum is zero but the source first minimum is
+the final index n. Otherwise the selected cyclic prefix has value at most -1,
+so the endpoint is no smaller, and the earlier cyclic minimum remains the first
+endpoint-inclusive minimum. sourceMinIndex_mod proves agreement of cyclic
+positions. rotate_sourceMinIndex_eq_vervaatWord then proves that rotating after
+the actual source minimum gives the same good excursion. In zero-based list
+coordinates this starts with the increment at index sourceMinIndex, which is
+the increment AFTER the source prefix time; it is the explicit correction of
+the printed one-based increment offset. This resolves the first endpoint
+limitation of the initial review, once compiled unchanged. It does not assert
+that the paper's incorrect raw displayed increment formula is literally proved.
+
+The next proposed all-events probability statement is mathematically faithful:
+For every offspring probability measure mu on Nat, size n, and word event A,
+the measure conditioned on countBridges n of
+  {omega | exists h : stepWord omega belongs to bridgeWords n,
+     vervaatWord <stepWord omega,h> belongs to A}
+equals the measure conditioned on countExcursions n of stepWord preimage A.
+Both measures are the finite product Measure.pi (fun _ : Fin n => mu).
+
+The existential domain proof avoids an arbitrary transform on invalid words.
+Proof irrelevance ensures that different membership proofs h cannot change
+the subtype input or its transform. The conditional bridge measure already
+has bridge support. All relevant count-vector/word spaces are countable, so
+this event is measurable. The common mu and n are preserved, and no mean,
+finite variance, regular variation or aperiodicity hypothesis is needed for
+this finite conditional identity. At n=0 the bridge and excursion events are
+empty; at inadmissible positive n both conditional laws are zero. This
+extension is valid and does not claim probability normalization at null events.
+
+A suitable proof route is to apply the already proved uniform-cyclic-shift
+bridge-law formula, identify the good rotation of each rotated tree code with
+the unrotated tree code by cycle-lemma uniqueness, cancel the uniform rotation
+factor for each genuine positive-size tree, and compare the excursion-law
+all-event formula. This describes prerequisites and a route, not a completed
+probability proof or a passing review of its future implementation.
+
+The full bridge-to-excursion pushforward proof, the explicit n-to-1 fiber
+statement if separately advertised, and the unconditioned stopped-path laws
+remain open to implementation/review. Full prop:GWRW is still not certified.
+
+Endpoint snapshot SHA-256
+CriticalTrees/Walk/VervaatEndpoint.lean 294f3b3d05e91e29776bae3f757acdb6e43fbac06c10240960cab8128f73a99b

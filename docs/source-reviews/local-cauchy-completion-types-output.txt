@@ -1,0 +1,27 @@
+Cauchy.isLocalCauchy_of_profile : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → StableTrees.SlowlyVarying (Cauchy.localMassProfile μ) → Cauchy.IsLocalCauchy μ
+@Cauchy.IsLocalCauchy.admissibleAtTop_eq_atTop : ∀ {μ : PMF ℕ}, Cauchy.IsLocalCauchy μ → Law.admissibleAtTop μ = atTop
+Cauchy.ellStar_tendsto_zero : ∀ (μ : PMF ℕ), Law.IsCritical μ → Tendsto (Cauchy.ellStar μ) atTop (𝓝 0)
+Cauchy.scaleIntegral_tendsto_atTop : ∀ (μ : PMF ℕ),
+  Law.IsCritical μ → μ 1 ≠ 1 → Tendsto (Cauchy.scaleIntegral μ) atTop atTop
+@Probability.tendsto_moving_shift_zero : ∀ {h : ℝ → ℝ},
+  Measurable h →
+    (∀ (v : ℝ), Tendsto (fun (t : ℝ) => h (t + v) - h t) atTop (𝓝 0)) →
+      ∀ {t u : ℕ → ℝ},
+        Tendsto t atTop atTop → Tendsto u atTop (𝓝 0) → Tendsto (fun (n : ℕ) => h (t n + u n) - h (t n)) atTop (𝓝 0)
+@Probability.eventually_uniform_slowlyVarying_ratio : ∀ {L : ℝ → ℝ},
+  Measurable L →
+    (∀ᶠ (x : ℝ) in atTop, 0 < L x) →
+      (∀ (a : ℝ), 0 < a → Tendsto (fun (x : ℝ) => L (a * x) / L x) atTop (𝓝 1)) →
+        ∀ {a b : ℝ}, 0 < a → ∀ {ε : ℝ}, 0 < ε → ∀ᶠ (x : ℝ) in atTop, ∀ r ∈ Set.Icc a b, |L (r * x) / L x - 1| < ε
+@Probability.exists_slowlyVarying_potter_upper : ∀ {L : ℝ → ℝ},
+  Measurable L →
+    (∀ᶠ (x : ℝ) in atTop, 0 < L x) →
+      (∀ (a : ℝ), 0 < a → Tendsto (fun (x : ℝ) => L (a * x) / L x) atTop (𝓝 1)) →
+        ∀ {ε : ℝ}, 0 < ε → ∃ (C : ℝ) (B : ℝ), 0 < C ∧ 0 < B ∧ ∀ (x y : ℝ), B ≤ x → x ≤ y → L y / L x ≤ C * (y / x) ^ ε
+def CriticalTrees.Cauchy.IsLocalCauchy : PMF ℕ → Prop :=
+fun (μ : PMF ℕ) =>
+  Law.IsCritical μ ∧
+    ∃ (L : ℝ → ℝ),
+      Measurable L ∧
+        (∀ᶠ (x : ℝ) in atTop, 0 < L x) ∧ StableTrees.SlowlyVarying L ∧ ∀ (n : ℕ), 1 ≤ n → (μ n).toReal = L ↑n / ↑n ^ 2

@@ -1,0 +1,23 @@
+Cauchy.intervalIntegrable_tailScaleIntegrand : ∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ →
+    ∀ {y : ℝ}, 1 ≤ y → IntervalIntegrable (fun (x : ℝ) => 1 / (x * Cauchy.tailFirstMoment μ x)) volume 1 y
+Cauchy.tailScaleIntegral_slowlyVarying_and_tendsto : ∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ →
+    StableTrees.SlowlyVarying (Cauchy.tailScaleIntegral μ) ∧ Tendsto (Cauchy.tailScaleIntegral μ) atTop atTop
+Cauchy.tailFirstMoment_mul_tailScaleIntegral_tendsto_atTop : ∀ (μ : PMF ℕ),
+  Cauchy.IsLocalCauchy μ →
+    Tendsto (fun (y : ℝ) => Cauchy.tailFirstMoment μ y * Cauchy.tailScaleIntegral μ y) atTop atTop
+'CriticalTrees.Cauchy.intervalIntegrable_tailScaleIntegrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Cauchy.tailScaleIntegral_slowlyVarying_and_tendsto' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Cauchy.tailFirstMoment_mul_tailScaleIntegral_tendsto_atTop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.monotone_log_integral_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CriticalTrees.Probability.slowlyVarying_log_integral_div_tendsto_atTop' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CriticalTrees.Probability.slowlyVarying_monotone_log_integral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

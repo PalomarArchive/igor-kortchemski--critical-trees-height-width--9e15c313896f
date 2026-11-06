@@ -1,0 +1,55 @@
+CriticalTrees.FoataFuchs.wordSpace_nonempty {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d) :
+  Nonempty (CriticalTrees.FoataFuchs.WordSpace d)
+CriticalTrees.FoataFuchs.wordSpace_supportCount {n : ℕ} (d : Fin n → ℕ) (_hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) :
+  CriticalTrees.FoataFuchs.supportCount ↑w = CriticalTrees.Compression.positiveCount d
+CriticalTrees.FoataFuchs.repeatCount_eq_of_valid {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) :
+  CriticalTrees.FoataFuchs.repeatCount ↑w = n - CriticalTrees.Compression.positiveCount d - 1
+CriticalTrees.Compression.positiveCount_transportedDegrees {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)) :
+  CriticalTrees.Compression.positiveCount (CriticalTrees.Compression.transportedDegrees d σ) =
+    CriticalTrees.Compression.positiveCount d
+CriticalTrees.FoataFuchs.isCompressed_transport {n : ℕ} (d : Fin n → ℕ) :
+  CriticalTrees.FoataFuchs.IsCompressed
+    (CriticalTrees.Compression.transportedDegrees d (CriticalTrees.Compression.permutation d))
+CriticalTrees.FoataFuchs.validDegree_transport {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (σ : Equiv.Perm (Fin n)) : CriticalTrees.FoataFuchs.ValidDegree (CriticalTrees.Compression.transportedDegrees d σ)
+CriticalTrees.Probability.isProbabilityMeasure_uniformOfFinset.{u_1} {α : Type u_1} [MeasurableSpace α]
+  [MeasurableSingletonClass α] (F : Finset α) (hF : F.Nonempty) :
+  MeasureTheory.IsProbabilityMeasure (MeasureTheory.Measure.uniformOfFinset F)
+CriticalTrees.Law.map_labeledTreeLaw_height (μ : PMF ℕ) (n : ℕ) :
+  MeasureTheory.Measure.map CriticalTrees.LabeledTree.height (CriticalTrees.Law.labeledTreeLaw μ n) =
+    MeasureTheory.Measure.map CriticalTrees.PlaneTree.height (CriticalTrees.Law.sizeLaw μ n)
+CriticalTrees.Law.labeledTreeLaw_height_event (μ : PMF ℕ) (n : ℕ) (A : Set ℕ) :
+  (CriticalTrees.Law.labeledTreeLaw μ n) {T | T.height ∈ A} = (CriticalTrees.Law.sizeLaw μ n) {t | t.height ∈ A}
+CriticalTrees.Law.map_uniform_degree_relabel {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)) :
+  MeasureTheory.Measure.map (fun T => T.relabel σ)
+      (MeasureTheory.Measure.uniformOfFinset (CriticalTrees.Law.degreeFinset d)) =
+    MeasureTheory.Measure.uniformOfFinset
+      (CriticalTrees.Law.degreeFinset (CriticalTrees.Compression.transportedDegrees d σ))
+CriticalTrees.Law.uniform_degree_height_relabel {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)) :
+  MeasureTheory.Measure.map CriticalTrees.LabeledTree.height
+      (MeasureTheory.Measure.uniformOfFinset (CriticalTrees.Law.degreeFinset d)) =
+    MeasureTheory.Measure.map CriticalTrees.LabeledTree.height
+      (MeasureTheory.Measure.uniformOfFinset
+        (CriticalTrees.Law.degreeFinset (CriticalTrees.Compression.transportedDegrees d σ)))
+CriticalTrees.Law.degreeRelabelCoupling_fst {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)) :
+  MeasureTheory.Measure.map Prod.fst (CriticalTrees.Law.degreeRelabelCoupling d σ) =
+    MeasureTheory.Measure.uniformOfFinset (CriticalTrees.Law.degreeFinset d)
+CriticalTrees.Law.degreeRelabelCoupling_snd {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)) :
+  MeasureTheory.Measure.map Prod.snd (CriticalTrees.Law.degreeRelabelCoupling d σ) =
+    MeasureTheory.Measure.uniformOfFinset
+      (CriticalTrees.Law.degreeFinset (CriticalTrees.Compression.transportedDegrees d σ))
+CriticalTrees.Law.degreeRelabelCoupling_height {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n)) :
+  ∀ᵐ (p : CriticalTrees.LabeledTree n × CriticalTrees.LabeledTree n) ∂CriticalTrees.Law.degreeRelabelCoupling d σ,
+    p.1.height = p.2.height
+CriticalTrees.Law.isProbabilityMeasure_degreeRelabelCoupling {n : ℕ} (d : Fin n → ℕ) (σ : Equiv.Perm (Fin n))
+  (hd : (CriticalTrees.Law.degreeFinset d).Nonempty) :
+  MeasureTheory.IsProbabilityMeasure (CriticalTrees.Law.degreeRelabelCoupling d σ)
+CriticalTrees.Law.uniform_degree_height_compression {n : ℕ} (d : Fin n → ℕ) :
+  MeasureTheory.Measure.map CriticalTrees.LabeledTree.height
+      (MeasureTheory.Measure.uniformOfFinset (CriticalTrees.Law.degreeFinset d)) =
+    MeasureTheory.Measure.map CriticalTrees.LabeledTree.height
+      (MeasureTheory.Measure.uniformOfFinset
+        (CriticalTrees.Law.degreeFinset
+          (CriticalTrees.Compression.transportedDegrees d (CriticalTrees.Compression.permutation d))))

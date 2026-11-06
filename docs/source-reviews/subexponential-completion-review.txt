@@ -1,0 +1,257 @@
+INDEPENDENT PROOF-CORRESPONDENCE REVIEW: lem:probtree / U01
+Reviewer: /root/tree_interface_review
+Date: 1 November 2026
+Source: cauchy_revision.tex lines981–1020, arXiv:2311.06163v2.
+Source hash: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+The earlier exact-target statement review is retained in
+subexponential-statement-review.txt. This followup reviews actual implementation
+and mathematical call structure. The root coordinator owns all builds and axiom
+probes. No Lean invocation or library edit was made by this reviewer.
+
+VERDICT
+PASS for source fidelity and proof correspondence of the current exponential
+lower bounds and logarithmic main export. The code uses a genuine alternative
+proof of the original named lemma, with no finite-variance or stable-domain
+hypothesis on the original law. The coordinator subsequently reported the full build passed (3428 jobs, no
+warnings), and the actual saved axiom output was independently inspected as
+recorded in the final evidence addendum. This is not independent kernel replay.
+
+REVIEWED IMPLEMENTATION IDENTITIES
+  CriticalTrees/Universal/Subexponential.lean: 9be98bb9a67d48502e79a77070d9017f1f93046763c450c59923dd5c585e049d
+  CriticalTrees/Probability/Subexponential.lean: ce9d6be36ddbfd21243bda1d41fc23640bae76132aa9acec996577bebdd8e8cf
+  CriticalTrees/Law/CriticalTruncation.lean: 44c9b2cec69bb9ce309a44516d3050e95d12241043db03927bf104aef19a140a
+  CriticalTrees/Law/FiniteSpan.lean: b275c9ab2a54271c6b19eee734736b3088a7c333665a97a870d43a952323f2ad
+  CriticalTrees/Universal/FiniteVarianceBridge.lean: 4b030a04d172d91f404177c1ade7a3aa5e3be3b76531810b0ed31d11d840d4ec
+  CriticalTrees/Universal/BridgeDomination.lean: eb2f2c56ba99b472aa8f8b41e96f3ea1948fda446a8414edaefabc129b256cea
+  CriticalTrees/StableTrees/Scalar/FiniteVariance.lean: 65f354db8547b82b3c6a3dabe5e733827681151c2fc70323d31d5b205ebb2c84
+  CriticalTrees/StableTrees/Scalar/LocalLimit.lean: bd20a027fedb05edda6295d7b5eb8dd906ef17966c0e2fd528d434dcc9341af4
+  CriticalTrees/StableTrees/Defs.lean: ff19d715e0866439df1d23d44cc31550b81f1ee7b54ec4a9d5f0d68166190bad
+  CriticalTrees/Law/CriticalSupport.lean: 111f6f3194e7a3dab112025ba159f2c012b3c7983d9d02f338d9268f930efc56
+
+EXACT EXPORTS COVERED
+- Universal.exists_exp_bridge_lower
+- Universal.exists_exp_iid_bridge_lower
+- Universal.eventually_exp_bridge_lower
+- Universal.tendsto_log_bridge_div
+- Probability.exp_lower_iff_log_div_tendsto_zero and
+  exists_nonneg_sublinear_log_rate, for the exact interpretation exp(-o(n)).
+The relevant construction and transfer lemmas in the files listed above were
+also inspected. Scope is this named result and its used dependencies, not all
+stable-analysis results as independent paper claims.
+
+RECONSTRUCTION OF THE SOURCE RESULT
+For every critical offspring law, the positive endpoint probabilities of the
+actual shifted-offspring iid walk at -1 are exp(-o(n)) along all sizes at which
+that probability is positive. Infinite variance and periodic supports are
+allowed. The unary critical law has no such sizes. The code's lower bound for
+every positive epsilon, and its logarithmic limit on the exact admissible-size
+filter, have this content without changing quantifier order or adding moment,
+aperiodicity, regular-tail or stable-attraction assumptions to the original mu.
+
+ACTUAL PROOF ROUTE CHECKED
+1. The scalar endpoint is identified with the original finite iid count-product
+   bridge by walkLaw_neg_one_eq_pi_countBridges and the real-probability version.
+   It is not an abstract endpoint random variable whose distribution is merely
+   assumed. The multiplied Dwass identity gives exact bridge mass = n*sizeMass;
+   admissible_iff_bridge_ne_zero handles n=0 correctly through actual sizeMass0=0.
+2. The unary branch is explicit: sizeMass is zero at every finite size, so a
+   positive bridge premise is impossible. No nondegeneracy assumption is added
+   to the final theorem. In the other branch a higher supported atom k>=2 is
+   obtained from criticality and non-unary support, not taken as an extra input.
+3. CriticalTruncation constructs nu with retained positive atoms through K and
+   replacement zero atom sum_{j<K} j*mu(j+1). Its total mass and first moment are
+   both sK=sum_{j<=K} j*mu(j). The excess identity proves nu0<=mu0, hence nu<=mu
+   pointwise. Normalizing by actual positive finite sK yields an actual PMF q,
+   proves q critical, and proves sK*q=nu. No missing normalization or criticality
+   characterization is hidden in a definition or assumed as a theorem premise.
+4. The chosen K retains a higher atom, which makes sK nonzero, q0 positive and q
+   non-unary. The code proves q's entire support equals {j<=K | mu(j)!=0},
+   including the zero atom. The finite-support L2 theorem bounds actual q-typical
+   offspring by K and derives MemLp through its real measure; it does not impose
+   an L2 moment on original mu.
+5. FiniteSpan extracts a bounded set of support differences from the actual
+   ideal-span membership of the lattice generator. The span-induction proof
+   bounds finite additions and scalar multiples. It then proves both integer
+   divisibilities using support inclusion and retention of this finite witness.
+   Thus every support-preserving truncation beyond K0 has EXACTLY the original
+   latticeSpan, not just a multiple. The code selects K>=K0 and the required
+   higher atom and mass-approximation cutoff simultaneously, once for mu and
+   epsilon before n varies.
+6. Positive original bridge probability forces original lattice compatibility
+   via walkLaw_real_singleton_eq_zero. That raw lattice theorem needs only
+   criticality/non-unary support; it does not assume StableDomain. The exact
+   span equality transfers compatibility to q. Hence the ensuing q lower bound
+   applies at EVERY sufficiently large original positive-mass size, including
+   periodic supports. There is no unsupported inference that an arbitrary
+   truncated law must have positive endpoint mass at the original times.
+7. The finite-variance Gaussian attraction used for q is genuinely constructed.
+   FiniteVariance.step_integral_eq_zero uses criticality and actual integrability;
+   step_secondMoment_pos derives positive variance from the non-unary critical
+   support. finiteVariance_clt applies the genuine characteristic-function CLT
+   to the standardized increments. stableDomain_of_finiteVariance constructs
+   the Gaussian variance-2 limiting measure and the scale sigma*sqrt(n)/sqrt(2),
+   proves monotonicity/positivity, its Laplace transform exp(lambda^2), and the
+   bounded-continuous integral convergence. It takes no convergence premise.
+   Other lemmas in that file may start from StableDomain for other purposes,
+   but the main route calls the unconditional finite-variance constructor.
+8. The adopted LocalLimit theorem is a proved Fourier-inversion/L1-CF result
+   conditional on StableDomain. Its use here is legitimate because that exact
+   premise is supplied by the constructed q theorem in step7. The local lower
+   theorem is stated at all lattice-compatible large times WITHOUT first
+   assuming positivity there. Positive density at0 and continuity at -1/a_n
+   give c/a_n; the genuine Gaussian scale gives c'/sqrt(n). The code then
+   absorbs this positive polynomial lower bound into exp(-(epsilon/2)*n).
+9. The scale sK tends to1 by critical first-moment summation. For fixed epsilon
+   choose K with sK.toReal >= exp(-epsilon/2). Pointwise scaled mass domination
+   yields an n-fold product comparison for every finite iid event by explicit
+   atom products and monotonicity of the nonnegative tsum. The real bridge
+   version identifies both actual endpoint probabilities. Combining
+   sK^n >= exp(-(epsilon/2)*n) with q's exponential lower bound gives precisely
+   exp(-epsilon*n) for the original bridge. The constants/cutoff may depend on
+   mu and epsilon, never on the subsequent size n.
+
+LOGARITHMIC AND SOURCE-NOTATION WRAPPERS
+The eventual lower bound uses the filter atTop intersected with the principal
+admissible-size set. The specialization proves actual walk probabilities are
+positive and at most1 on that filter; it never applies log monotonicity to a
+zero bridge probability on the active tail. n>=1 follows eventually because the
+filter refines atTop. The generic logarithmic lemma squeezes log p_n/n between
+-epsilon/2 and0, using the same filter throughout. Conversely the generic
+log-limit theorem gives every eventual exponential lower bound. It also exports
+a concrete witness r_n=-log p_n with r_n>=0 eventually, r_n/n->0, and
+p_n=exp(-r_n) eventually. This gives the literal exp(-o(n)) interpretation,
+not merely an informal analogy.
+No NeBot premise is introduced, so the unary bottom filter remains correctly
+vacuous. Away from the admissible filter the total conventions log0 and division
+by0 do not assert false probability laws or strengthen the source domain.
+
+PROOF DEPARTURE AND PAPER-ARGUMENT COVERAGE
+This implementation replaces the manuscript's bounded/tail binomial-mixture
+proof with critical finite truncation, full-span preservation, finite-variance
+LLT and product domination. This is a substantive but source-faithful proof
+change. It verifies the named lemma when mechanical validation passes; it does
+NOT formally check the printed binomial mixture construction, its eq:A
+near-linear finite-support bound, or the uniform moving-sample LLN eq:Aprime.
+Those assertions must remain visible as unresolved source obligations under
+whole-paper scope (U-a/X01), as already planned. No source statement correction
+is needed for lem:probtree itself. The nearby 'exponentially likely' wording
+error remains recorded separately.
+
+TRUST AND LIMITATIONS
+A textual scan of the reviewed Universal/Law truncation/lattice/StableTrees
+source found no sorry, admit, custom axiom, native_decide or bv_decide use.
+That scan is not an axiom certificate; root must inspect actual transitive
+#print axioms results on the integrated closure. I inspected the CLT Gaussian
+constructor, local-limit proof interfaces and central/annulus route, finite
+lattice proof and the complete final assembly; I did not independently replay
+all foundational stable-density analysis or run another kernel/build. This is
+a scoped independent mathematical correspondence review, with actual compilation
+and axiom validation still owned by the coordinator.
+
+COMPLETED VALIDATION EVIDENCE ADDENDUM
+Root coordinator reports `lake build` passed, 3428 jobs, no warnings, and
+`lake env lean verification/Axioms.lean` exited0. I independently read the saved
+verification/axioms-output.txt and checked all51 selected public entries: every
+listed axiom belongs to {propext, Classical.choice, Quot.sound}. The list includes
+criticalTruncationPMF_isCritical/memLp_two/full-support/tending scale, finite-span
+witness, stableDomain_of_finiteVariance, localLimit, finite-variance exponential
+lower bound, product domination, exists_exp_iid_bridge_lower and
+tendsto_log_bridge_div. No sorryAx, native-evaluation or other custom axiom is
+listed for these closures. Current Subexponential source hash is
+9be98bb9a67d48502e79a77070d9017f1f93046763c450c59923dd5c585e049d,
+matching the reviewed identity. No second build or independent kernel replay was
+performed by this reviewer. The scoped source/proof-correspondence pass and the
+coordinator's current mechanical evidence now support completion of the named
+lemma in its reviewed exact logarithmic/exponential forms. The bypassed paper
+mixture/LLN claims remain separate obligations; whole-paper and publication
+completion are not implied.
+
+ORDINARY TREE-SIZE AND CONDITIONAL-RARITY COROLLARY REVIEW
+Reviewer: /root/tree_interface_review; 1 November2026.
+Source U-a: cauchy_revision.tex986–991 (size/bridge identity and conditioning
+inequalities immediately after lem:probtree). The reviewed source hash remains
+9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc.
+No Lean/build command or library edit by this reviewer. Coordinator reports
+Universal.TreeSize compiled cleanly3399jobs; refreshed integrated/axiom evidence
+will be bound separately below.
+
+VERDICT: PASS for source/proof correspondence of the current TreeSize ordinary
+corollaries, as scoped below. This relies on the previously independently
+reviewed genuine size-law map and proved U01; no original-paper mixture proof
+or new rare-tail estimate is thereby certified.
+
+Inspected identities:
+  CriticalTrees/Universal/TreeSize.lean:
+    0afafc1f81c670c583685e3bb2d4c86dcc9b6c2f4675621f22efb7065343cd03
+  CriticalTrees/Probability/ConditioningBounds.lean:
+    7b151bf696588ff9e096f3551c983342d24884f7f7b4e7b107e5d155ac357077
+  CriticalTrees/Universal/Subexponential.lean:
+    9be98bb9a67d48502e79a77070d9017f1f93046763c450c59923dd5c585e049d
+
+1. bridge_toReal_eq_nat_mul_sizeMass is the exact real form p_bridge=n*p_size
+   of the previously proved multiplied Dwass identity, not a bound omitting
+   the n factor. At admissible sizes n>0 and size mass is positive finite;
+   log_sizeMass_eq_log_bridge_sub therefore legitimately takes log of the
+   product to give log(p_size)=log(p_bridge)-log n. The root-counting factor
+   and signs are correct. The all-size multiplied identity also handles n=0
+   without illicit division or log positivity.
+2. tendsto_log_sizeMass_div subtracts the actual log n/n term, which tends to0,
+   from the proved U01 bridge log rate, on exactly Law.admissibleAtTop. It adds
+   no moment/aperiodicity/stable-domain assumption. The source normalization
+   is preserved: it does not assert equality of size and bridge probabilities.
+   The deterministic unary case remains the explicitly bottom admissible
+   filter and does not invent positive finite tree sizes.
+3. eventually_exp_sizeMass_lower converts that genuine positive log-rate limit
+   to: for each fixed epsilon>0, eventually p_size>=exp(-epsilon*n) on the same
+   admissible filter. eventually_exp_tree_size_event_lower identifies this
+   size mass with the actual constructed unconditioned Bienayme size event,
+   rather than using a hypothetical tree-law bundle.
+4. eventually_cond_tree_event_exp assumes an explicit positive fixed rate c
+   and an actual unconditioned-event bound<=exp(-c*n) eventually along that
+   filter. The general ConditioningBounds theorem supplies the true ratio
+   upper bound P(A intersect size=n)/P(size=n)<=P(A)/P(size=n); the proved size
+   lower bound with exponent c/2 leaves rate c/2 after conditioning. Constants
+   are fixed before n. This is precisely a rare-event TRANSFER theorem; hrare
+   is not hidden, discharged by tautology, or counted as proof that a specific
+   substantive paper event is exponentially rare. The source sentence saying
+   'also exponentially likely' is an evident wording error: the displayed
+   inequalities and the proved transfer say exponentially unlikely remains
+   exponentially unlikely. No manuscript edit was made.
+5. sizeLaw_event_eq_cond_image proves the exact event equality between the
+   public finite law and the constructed conditional law of the finite-tree
+   image. The finite embedding is injective; the preimage of its image is the
+   original event. Every plane-tree event is countable, so the image set is
+   measurable in the locally finite carrier and the map application is valid.
+   This does not assume an unspecified equivalence of tree laws or collapse
+   repeated finite trees.
+6. eventually_sizeLaw_event_exp applies the actual constructed-law transfer
+   to these finite-tree images, then rewrites by that proved map identity.
+   Its explicit input remains an unconditioned rarity estimate on the image;
+   the conclusion is the genuine public size-conditioned probability bound.
+   Null sizes retain canonical zero conditioning, while the positive-size
+   admissible tail has actual probabilities. All dependence on the original
+   law is through the sole critical first moment and the explicit rarity
+   premise for the generic event sequence.
+
+Coverage boundary: the exact n factor, actual size-mass log/exponential rate
+and displayed source conditioning-transfer strategy are certified by these
+corollaries and their ordinary algebraic dependencies. They do not prove the
+source's bypassed binomial-mixture construction, near-linear local bound,
+moving-sample LLN, or any new unconditional concentration event. This small
+extension creates no height-main-theorem, whole-paper or publication claim.
+
+CURRENT TREE-SIZE COROLLARY MECHANICAL GATE
+Coordinator reports default `lake build` completed3444jobs without warnings
+and current verification/Axioms.lean exited0. This reviewer independently read
+and parsed the saved75-export output: all listed axioms are contained in
+{propext,Classical.choice,Quot.sound}. Its actual entries include
+CriticalTrees.Universal.tendsto_log_sizeMass_div and
+CriticalTrees.Universal.eventually_sizeLaw_event_exp, so the reviewed exact
+size-mass and actual conditional finite-tree rarity corollary closures have
+current allowed-axiom evidence. TreeSize.lean retained the reviewed SHA256
+0afafc1f81c670c583685e3bb2d4c86dcc9b6c2f4675621f22efb7065343cd03.
+Probe SHA256 a29b7ab7364286581f8a334c52b7776bc83dc3cc646deb27d783e08f601154a6;
+saved output SHA256495b3730c19357dcde5767496d0f2c4ae2890f185cdc6bf29e7bc7710aa90145;
+integration entrypoint SHA25627efb3ac3306a49e58cd385ec8e23c386627812a91079dd697f33c2cb1360799.
+The scoped TreeSize corollary proof-completion gate now PASSES. Existing source
+mixture/LLN omissions and all generic rarity premises remain as stated above.

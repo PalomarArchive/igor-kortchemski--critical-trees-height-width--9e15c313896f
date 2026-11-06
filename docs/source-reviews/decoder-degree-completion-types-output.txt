@@ -1,0 +1,87 @@
+CriticalTrees.FoataFuchs.stepTarget_total {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) (k : Fin (n - 1)) :
+  ∃ v, CriticalTrees.FoataFuchs.stepTarget d (↑w) k = some v
+CriticalTrees.FoataFuchs.attachment_injective {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) : Function.Injective (CriticalTrees.FoataFuchs.attachment d hd w)
+CriticalTrees.FoataFuchs.scanParent_reachesRoot {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) (hn : 2 ≤ n) (v : Fin n) :
+  ∃ r, (CriticalTrees.FoataFuchs.scanParent d hd w hn)^[r] v = ↑w ⟨0, ⋯⟩
+CriticalTrees.FoataFuchs.scanTree_degree {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) (hn : 2 ≤ n) : (CriticalTrees.FoataFuchs.scanTree d hd w hn).degree = d
+CriticalTrees.FoataFuchs.existsUnique_decodes {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) : ∃! T, CriticalTrees.FoataFuchs.Decodes w ↑T
+CriticalTrees.FoataFuchs.decode_decodes {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) :
+  CriticalTrees.FoataFuchs.Decodes w ↑(CriticalTrees.FoataFuchs.decode d hd w)
+CriticalTrees.FoataFuchs.decode_unique {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) (T : CriticalTrees.Compression.DegreeFiber d)
+  (hT : CriticalTrees.FoataFuchs.Decodes w ↑T) : T = CriticalTrees.FoataFuchs.decode d hd w
+CriticalTrees.FoataFuchs.firstOccurrence_block_depth {n : ℕ} {d : Fin n → ℕ}
+  (hd : CriticalTrees.FoataFuchs.ValidDegree d) (w : CriticalTrees.FoataFuchs.WordSpace d)
+  (T : CriticalTrees.LabeledTree n) (hT : CriticalTrees.FoataFuchs.Decodes w T) (k : Fin (n - 1)) (L : ℕ)
+  (hend : ↑k + L < n - 1)
+  (hnew : ∀ (j : Fin (n - 1)), ↑k < ↑j → ↑j ≤ ↑k + L → ¬CriticalTrees.FoataFuchs.IsRepeat (↑w) j) :
+  T.depth (↑w ⟨↑k + L, hend⟩) = T.depth (↑w k) + L
+CriticalTrees.FoataFuchs.firstOccurrence_block_height {n : ℕ} {d : Fin n → ℕ}
+  (hd : CriticalTrees.FoataFuchs.ValidDegree d) (w : CriticalTrees.FoataFuchs.WordSpace d)
+  (T : CriticalTrees.LabeledTree n) (hT : CriticalTrees.FoataFuchs.Decodes w T) (k : Fin (n - 1)) (L : ℕ)
+  (hend : ↑k + L < n - 1)
+  (hnew : ∀ (j : Fin (n - 1)), ↑k < ↑j → ↑j ≤ ↑k + L → ¬CriticalTrees.FoataFuchs.IsRepeat (↑w) j) : L ≤ T.height
+CriticalTrees.FoataFuchs.terminal_path_height_bound {n : ℕ} {d : Fin n → ℕ}
+  (hd : CriticalTrees.FoataFuchs.ValidDegree d) (w : CriticalTrees.FoataFuchs.WordSpace d)
+  (T : CriticalTrees.LabeledTree n) (hT : CriticalTrees.FoataFuchs.Decodes w T) (a b : Fin (n - 1)) (hab : a ≤ b)
+  (hnew : ∀ (j : Fin (n - 1)), ↑a < ↑j → ↑j ≤ ↑b → ¬CriticalTrees.FoataFuchs.IsRepeat (↑w) j)
+  (hcut : ¬CriticalTrees.FoataFuchs.NextIsNew (↑w) b) : ↑b + 1 - ↑a ≤ T.height
+CriticalTrees.LabeledPlaneTree.degree_multiset_eq {n : ℕ} (p : CriticalTrees.LabeledPlaneTree n) :
+  ↑(List.ofFn p.forget.degree) = ↑p.tree.degrees
+CriticalTrees.Law.map_labeledTreeLaw_degreeSum.{u_1} {α : Type u_1} [AddCommMonoid α] [MeasurableSpace α] (μ : PMF ℕ)
+  (n : ℕ) (f : ℕ → α) :
+  MeasureTheory.Measure.map (fun T => ∑ i, f (T.degree i)) (CriticalTrees.Law.labeledTreeLaw μ n) =
+    MeasureTheory.Measure.map (fun t => (List.map f t.degrees).sum) (CriticalTrees.Law.sizeLaw μ n)
+CriticalTrees.Law.labeledTreeLaw_degree_multiset_law (μ : PMF ℕ) (n : ℕ) (A : Set (Multiset ℕ)) :
+  (CriticalTrees.Law.labeledTreeLaw μ n) {T | ↑(List.ofFn T.degree) ∈ A} =
+    (MeasureTheory.Measure.pi fun x => μ.toMeasure)[{ω | ↑(List.ofFn ω) ∈ A} | CriticalTrees.countBridges n]
+CriticalTrees.Law.map_labeledTreeLaw_relabel (μ : PMF ℕ) (n : ℕ) (σ : Equiv.Perm (Fin n)) :
+  MeasureTheory.Measure.map (fun T => T.relabel σ) (CriticalTrees.Law.labeledTreeLaw μ n) =
+    CriticalTrees.Law.labeledTreeLaw μ n
+CriticalTrees.Probability.eq_of_finite_fibers_of_constant_atoms.{u_1, u_2} {α : Type u_1} {β : Type u_2}
+  [MeasurableSpace α] [MeasurableSingletonClass α] [Countable α] (μ ν : MeasureTheory.Measure α) (q : α → β)
+  (hfinite : ∀ (a : α), {x | q x = q a}.Finite) (hμ : ∀ (a b : α), q a = q b → μ {a} = μ {b})
+  (hν : ∀ (a b : α), q a = q b → ν {a} = ν {b}) (hmass : ∀ (b : β), μ {x | q x = b} = ν {x | q x = b}) : μ = ν
+CriticalTrees.Probability.exists_perm_of_vector_multiset_eq {n : ℕ} (f g : Fin n → ℕ)
+  (h : ↑(List.ofFn f) = ↑(List.ofFn g)) : ∃ σ, ∀ (i : Fin n), g (σ i) = f i
+CriticalTrees.Law.map_labeledTreeLaw_degree (μ : PMF ℕ) (n : ℕ) :
+  MeasureTheory.Measure.map CriticalTrees.LabeledTree.degree (CriticalTrees.Law.labeledTreeLaw μ n) =
+    (MeasureTheory.Measure.pi fun x => μ.toMeasure)[|CriticalTrees.countBridges n]
+CriticalTrees.Law.degreeFinset_nonempty_of_valid {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d) :
+  (CriticalTrees.Law.degreeFinset d).Nonempty
+CriticalTrees.Law.compression_probability_coupling {n : ℕ} (d : Fin n → ℕ)
+  (hd : CriticalTrees.FoataFuchs.ValidDegree d) :
+  have σ := CriticalTrees.Compression.permutation d;
+  have d' := CriticalTrees.Compression.transportedDegrees d σ;
+  CriticalTrees.FoataFuchs.ValidDegree d' ∧
+    CriticalTrees.FoataFuchs.IsCompressed d' ∧
+      MeasureTheory.IsProbabilityMeasure (CriticalTrees.Law.degreeRelabelCoupling d σ) ∧
+        MeasureTheory.Measure.map Prod.fst (CriticalTrees.Law.degreeRelabelCoupling d σ) =
+            MeasureTheory.Measure.uniformOfFinset (CriticalTrees.Law.degreeFinset d) ∧
+          MeasureTheory.Measure.map Prod.snd (CriticalTrees.Law.degreeRelabelCoupling d σ) =
+              MeasureTheory.Measure.uniformOfFinset (CriticalTrees.Law.degreeFinset d') ∧
+            ∀ᵐ (p :
+              CriticalTrees.LabeledTree n × CriticalTrees.LabeledTree n) ∂CriticalTrees.Law.degreeRelabelCoupling d σ,
+              p.1.height = p.2.height
+CriticalTrees.Law.uniform_degree_height_event_compression {n : ℕ} (d : Fin n → ℕ) (A : Set ℕ) :
+  (MeasureTheory.Measure.uniformOfFinset (CriticalTrees.Law.degreeFinset d)) {T | T.height ∈ A} =
+    (MeasureTheory.Measure.uniformOfFinset
+        (CriticalTrees.Law.degreeFinset
+          (CriticalTrees.Compression.transportedDegrees d (CriticalTrees.Compression.permutation d))))
+      {T | T.height ∈ A}
+CriticalTrees.FoataFuchs.decodes_attachmentEquiv {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) (T : CriticalTrees.LabeledTree n)
+  (hT : CriticalTrees.FoataFuchs.Decodes w T) :
+  ∃ e, ∀ (k : Fin (n - 1)), CriticalTrees.FoataFuchs.stepTarget d (↑w) k = some ↑(e k)
+CriticalTrees.FoataFuchs.stepTarget_compressed_leaf {n : ℕ} (d : Fin n → ℕ)
+  (hd : CriticalTrees.FoataFuchs.ValidDegree d) (hc : CriticalTrees.FoataFuchs.IsCompressed d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d) (k : Fin (n - 1)) (hk : ¬CriticalTrees.FoataFuchs.NextIsNew (↑w) k) :
+  ∃ v,
+    CriticalTrees.FoataFuchs.stepTarget d (↑w) k = some v ∧
+      ↑v = CriticalTrees.Compression.positiveCount d + CriticalTrees.FoataFuchs.repeatsThrough (↑w) k

@@ -1,0 +1,101 @@
+Independent scoped review: Claude Sonnet5.5 High; process exit0.
+{"is_error": false, "permission_denials": [], "modelUsage": {"claude-sonnet-5-5": {"inputTokens": 36, "outputTokens": 14443, "cacheReadInputTokens": 804649, "cacheCreationInputTokens": 73473, "webSearchRequests": 0, "costUSD": 0.5188589000000001, "contextWindow": 1000000, "maxOutputTokens": 128000, "thinkingTokens": 5074, "cacheCreationEphemeral5mInputTokens": 0, "cacheCreationEphemeral1hInputTokens": 73473, "canonicalModel": "claude-sonnet-5-5", "provider": "firstParty", "costBasis": "list"}}, "subtype": "success"}
+
+# Scoped review: Foata–Fuchs encoder helpers and sampling/good-position estimate
+
+I read the source (lines 1182–1243) first and rebuilt the intended construction before opening the Lean. I did not run Lean or recompute the SHA256, and I did not edit anything. For build and axiom status I relied on the retained output files. A grep confirms they say "Build completed successfully (3496 jobs)" and `propext`/`Classical.choice`/`Quot.sound` only for the new exports. I also grepped `CriticalTrees/` and found no `sorry`, `admit`, `native_decide` or custom `axiom`. I did not read the proofs in `PathCuts`, `PathSegments` or `PathEdges`, since the scope treats them as generic helpers and I took them as such.
+
+## Verdicts
+
+| Item | Verdict |
+|---|---|
+| Scoped statement fidelity | **PASS** |
+| Proof-route correspondence | **PASS** |
+| Completion supported by current compiler/axiom evidence | **PASS** (only for the claims stated in the report and roadmap) |
+| Independent kernel replay, Comparator, Palomar | **Not run.** I make no claim about them. |
+
+## Encoder (source lines 1188–1213)
+
+- **Genuine rooted paths.**
+  - `rootPath` is `[root, …, parent v, v]` with length `depth+1` (`EncodePaths.lean:13`, `:26`).
+  - It is nodup and its consecutive pairs are real non-root parent edges (`EncodeEdges.lean:28`, `:55`).
+- **Deepest-seen suffix.**
+  - `encoderPath?_source_suffix` (`EncodeSuffix.lean:64`) gives `a ∈ S`, every vertex of `Q` outside `S`, and `rootPath = R ++ a :: Q`.
+  - It also gives `encoderPath? = some (a :: Q)`, so the path ends at the leaf. The induction in `rootPath_fresh_suffix` (`:15`) is correct.
+  - The unfolded `encodeSegment` equals the parents of `Q`, which is `P*` with the terminal leaf dropped. The recorded order is root to leaf, as in the source.
+  - `encoderSeenBefore` (root together with the root paths of earlier leaves) is the source's `S_{i-1}`. Ancestor closure is proved (`EncodePaths.lean:89`), so adding the full root path is the same as adding `P_i`.
+- **Each nonroot discovered once.**
+  - Nodup across segments holds because an earlier path puts a vertex in `seen` (`EncodeEnumeration.lean:41`).
+  - Coverage holds because every vertex lies on some zero-degree leaf's root path, and the minimal leaf index discovers it (`:56`).
+  - So `freshEnumeration` has exactly the nonroot vertices, and `length_encodeList = n-1` and `count_encodeList = degree` follow (`:116`, `:119`). The root's self-parent is never counted.
+- **Unique `Encodes` word.**
+  - `encode` is built from the proved length and multiplicities (`EncodeConstruction.lean:35`).
+  - Uniqueness comes from `List.ofFn_injective` (`:43`). `existsUnique_encodes` is a genuine `∃!` on `WordSpace d`.
+- **Boundaries.**
+  - For n=1 the leaf is the root, so every segment is empty and the word is empty.
+  - For n=0 there is no `LabeledTree 0`, and `ValidDegree` fails.
+  - For n≥2 the root has positive degree (`EncodeSegments.lean:13`), so each leaf is fresh and each segment nonempty.
+- **Support and repeat lemmas.**
+  - `encoderWordPrefix_support` is the support of the word prefix after `i≥1` leaf visits (`EncodeDecode.lean:73`). It equals the positive-degree part of the seen set.
+  - `encode_repeat_at_boundary` (`EncodeRepeats.lean:50`) is a segment-boundary characterization only, with `0<i`.
+  - Both are claimed no more broadly than that. The i=0 case is trivial, since position 0 is never a repeat.
+- **Scope.** The uncompressed all-`d` version is the conjugate of the source under stable compression. The compressed case matches the source with labels shifted by one. This was already noted in `foata-encode-review.txt` and the proofs do not change it. `encodedAttachmentEquiv` and the `EncodeInverse` filename are honestly disclaimed as not being an inverse (report lines 801–807).
+
+## Sampling and good estimate (source lines 1236–1242)
+
+- **Law.**
+  - `uniformWordLaw` is uniform on the exact multiplicity space `WordSpace d`.
+  - `cond_uniformWordLaw_prefix` (`SamplingPerm.lean:57`) shows the conditional on a positive-mass prefix is uniform on `prefixFinset`.
+- **Symmetry and double count.**
+  - Swapping two positions at or beyond the prefix length fixes the prefix and preserves multiplicities (`SamplingPerm.lean:71`, `SamplingCounts.lean:67`).
+  - `card_remaining_occurrences` gives `d i − count i p` remaining copies per word.
+  - `prefix_coordinate_count_balance` (`SamplingLaw.lean:29`) double-counts word/position incidences to get `(n−1−|p|)·|A_i| = |F|·(d i − count i p)`.
+  - No multinomial formula or iid coupling is used.
+- **Next-letter law.** `cond_uniformWordLaw_coordinate` (`:56`) gives `(d i − count i p)/(n−1−|p|)`.
+  - The denominator is nonzero because `k < n−1` with `k = |p|`.
+  - Natural subtraction is safe because the positive-mass hypothesis forces the prefix count to be at most `d i`.
+- **`GoodPosition`** (`Sampling.lean:24`) is `d(w k) ≤ K ∧ ¬IsRepeat`, with the global `IsRepeat`. This matches source lines 1232–1233.
+  - Given the prefix, `IsRepeat ↔ w k ∈ p` (`SamplingGood.lean:19`).
+  - The good mass is therefore `Σ_{i : d i ≤ K, i ∉ p} d i / (n−1−|p|)` (`:40`). The disjoint union uses `count i p = 0` on unseen labels.
+- **Lower bound** (`GoodEstimate.lean:16`).
+  - The pointwise degree decomposition into unseen-low, high, and seen labels (capped at `K` each) is correct (`SamplingBounds.lean:18`).
+  - With `ℓ = k+1 ≤ δn`, the remaining count is `n−1−k ≥ (1−δ)n`. Also `K·|p| ≤ K(δn−1) ≤ δnK`.
+  - Together these give exactly `1 − β/(1−δ) − δK/(1−δ)`, the source constants.
+  - I checked `K=0`, `p=[]`, and the singleton case (vacuous, since `Fin 0` has no `k`). The statement is true as written.
+  - `hmass` is exactly source line 1227. `K : ℕ` replaces the source's real `K`, which is harmless because one can round up.
+- **Combined counting.** The proof bounds the high-degree and seen-low-degree masses together rather than as two separate conditional probabilities. This is sound. The report states plainly that the separate bounds are not exported.
+
+## Findings
+
+None of these is blocking.
+
+1. **Stale docstrings in `Encode.lean`.**
+   - Lines 12–14 say "Length, multiplicity, this path characterization … remain proof obligations; no word is selected before those facts are proved." Length, multiplicity and the path characterization are now proved, and the word is selected in `EncodeConstruction`.
+   - The `encodeList` docstring (line 40) also says "before proving its length and multiplicities". Please update both, keeping "both inverses remain open".
+2. **`FORMALIZATION_REPORT.md` lines 776–785 contradict the later section.**
+   - They still say sampling proofs "remain open" and "the multiplicity proof is being checked", and that the work is outside the 3475/144 checkpoint.
+   - The section at line 787 supersedes them. Add "superseded below" or trim the older text so a reader doesn't take it as current.
+3. **Hedged wording at report lines 827–828.** "Remain explicit obligations if not yet exported" should say that separate per-event conditional bounds are not exported.
+4. **Unused hypothesis.** `_hn : 2 ≤ n` in `encoderPath?_source_suffix` (`EncodeSuffix.lean:64`) is unused, as `foata-encode-review.txt` already noted. A standalone lemma that `a :: Q` is an actual tree path is still absent. It is derivable from the suffix property and `rootPath_edge`, and it is optional.
+5. **Unused import.** `Sampling.lean` imports `BernoulliBlocks`, which is unused (cosmetic).
+
+## Scope restrictions
+
+- **Not integrated:** `EncodeRecovery.lean` and `EncodePositions.lean` are imported by no other file, and `CriticalTrees.lean` does not import them. The default lean_lib therefore does not build them. I found no `EncodeAlignment.lean` or `SourcePaths.lean` imports in the grep either, and I did not read any of these four files.
+- **Docstrings updated as requested:** `Decode.lean:13–15` and `Height.lean:8–9` now point to the proved decode existence.
+- **Claims kept open:**
+  - the source `P_i` edge-union correspondence;
+  - both encoder and decoder inverse identities and the uniform tree transport;
+  - the actual iid coin coupling;
+  - the height theorem;
+  - the almost-sure longest run;
+  - the multinomial count and example60.
+- I found no overclaim. Nothing here should be cited as a named main theorem or as whole-paper completion.
+
+## Optional suggestion for the open coin coupling
+
+This is a sketch only, not a proof. Build the coupling sequentially. At step `j`, given the past, let `q ≥ 1−p` be the conditional good mass from `cond_uniformWordLaw_good_lower_bound`. Draw the coin head with probability `1−p`, independent of the past.
+- On head, draw `w_j` from the law conditioned on good.
+- On tail, draw `w_j` from the residual `(P(·) − (1−p)·P(·|good))/p`.
+- The residual is nonnegative: for good `i` it is `P(i)(1 − (1−p)/q) ≥ 0`, and for bad `i` it is `P(i)`.
+- This keeps the word marginal exact, and the coin is independent of the past by construction. Induction on `L` over `Fin L → Bool` should avoid needing Ionescu-Tulcea.

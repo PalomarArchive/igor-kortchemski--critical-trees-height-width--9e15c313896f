@@ -1,0 +1,103 @@
+INDEPENDENT EARLY U05 A3 FULL PLANE-FIBER INTERFACE REVIEW
+Reviewer: /root/tree_interface_review
+Date: 1 November2026
+Source: cauchy_revision.tex1165–1179, the actual labelled nonplane tree and
+random-labelling/forget-order construction in prop:planetrees. This fiber
+count is a finite representation ingredient in that proof, not a separately
+printed named paper theorem. AGENTS.md and lean-statement-audit applied.
+No library edits or builds; this reviewer owns only this record.
+
+VERDICT
+PASS for mathematical source fidelity of the actual-fiber Equiv target and
+the exact factorial-cardinality target in verification/PlaneFiberInterface.lean.
+The early carrier/A2/recursive-child-order reviews are reused. The coordinator
+reported the full probe, including the final Nat.card import correction,
+elaborated exit0; exact evidence is bound below. These are proposed
+targets, not implemented equivalences/counts or uniformity proofs.
+
+IDENTITIES (SHA256)
+  cauchy_revision.tex: 9ffa32693d3336a8b99ec290e7b607ac61529eaa69e1814d05b5cdf944f2eebc
+  verification/PlaneFiberInterface.lean: ea52f3268778c890679993067d409e6108086710675aa68a1f46706fc3ade613
+  CriticalTrees/Tree/LabeledPlane.lean: b4672aeb5b5db76ef272a2978eddf974dac9fb9c61e490ca6d3275c431e952c8
+  CriticalTrees/Tree/Labeled.lean: 709af93c72f37e853da2aa3f5711923d63c8498fb6faa8b6d347e722d7774e04
+  CriticalTrees/Tree/ChildOrder.lean: 3acc25ac0da4490bcbf89dbade11a4ee377067bf806f4c897be04937b292e309
+
+SOURCE MEANING AND EXACT CARRIERS
+For one fixed rooted labelled nonplane tree T, forgetting sibling order has
+precisely the independent choices of ordering each vertex's actual children
+as its inverse fiber. Children retain distinct vertex labels even when their
+fringe subtrees are isomorphic. The fiber therefore has product_v(degree(v)!)
+elements. There is no additional n! factor: T already specifies every label.
+The n! labellings of an initially unlabelled plane tree belong to the later
+random-labelling law and must not be conflated with this fixed-T fiber count.
+
+The proposed domain is EXACTLY
+  {p:LabeledPlaneTree n | p.forget=T},
+not a quotient of unlabelled plane shapes or an arbitrary code carrier.
+LabeledPlaneTree stores the actual PlaneTree of size n and an actual bijection
+of its individual vertex addresses with Fin n. A2's forget uses the genuine
+root/dropLast parent and proves exact offspring/depth/height preservation.
+The equality p.forget=T is actual LabeledTree equality, fixing root and every
+parent coordinate; it does not permit a free relabelling or graph isomorphism.
+
+The codomain is the actual product over v:Fin n of
+  ChildOrder T v = (Fin(T.degree v) equiv
+                   {w:Fin n | w!=T.root and T.parent w=v}).
+This enumerates precisely all genuine children once, excluding the artificial
+root self-edge. Existing card_child/card_childOrder/card_childOrders correctly
+count those local finite orderings. A family exists by genuine finite child
+cardinality; it does not assume a solution to the desired plane-fiber problem.
+
+The first target asserts Nonempty of an equivalence between those exact
+carriers, uniformly for every T. The second asserts Nat.card of that same
+actual fiber equals product_v(degree(v)!). No reconstruction, surjectivity,
+injectivity, expected fiber count or desired uniformity estimate is a premise.
+Nonempty Equiv is a legitimate existential construction target. An arbitrary
+equivalence between these actual finite carriers is already sufficient for
+the count; an implementation should additionally expose its recovered actual
+child orders for a transparent semantic correspondence review.
+
+NAT.CARD, OCCURRENCES AND BOUNDARY CASES
+- Nat.card is acceptable without assuming a Fintype instance of the actual
+  fiber: the first target itself identifies it with a genuine finite type.
+  The positive factorial product also prevents a vacuous infinite-card=0 or
+  empty-fiber=0 result from masquerading as the intended count.
+- Equal-shaped siblings may leave the root PlaneTree shape unchanged when
+  their order is swapped, but their address-to-label bijection changes. They
+  are distinct domain elements and distinct child orders, as the source needs.
+- No division by an unproved automorphism count is present. Labels distinguish
+  occurrences throughout, so product factorials is exactly the correct count.
+- At n=0 no T exists, so both universal targets are vacuous. The proposal does
+  not invent a rooted empty plane tree or uniform law.
+- At n=1 the only tree has degree0, one empty child-order equivalence, and one
+  genuine labelled plane singleton. The product0!=1 matches the fiber exactly.
+- Leaves contribute the unique Fin0-to-empty child equivalence and factorial1.
+  The root self-parent is never mistakenly counted as an additional child.
+
+IMPLEMENTATION BRIDGES STILL REQUIRED
+The earlier buildSubtree recursion only constructs finite unlabelled shapes.
+For this full target it must be accompanied by the distinct-label/address
+reconstruction: every labelled descendant appears once, root size is n, and
+the resulting bijective labelling returns T under the actual forget map.
+Recover orders from a labelled plane tree by its actual child indices and
+labels, then prove both inverses, including labels when sibling shapes agree.
+These are CONCLUSIONS to prove, not consequences supplied by the target probe.
+The actual current recursive ingredient was read: it uses strictly decreasing
+n-depth along genuine children and proves uniqueness by the same induction;
+it does not assert the missing root labelling or full fiber by definition.
+
+This A3 equivalence/count, when implemented, will justify one finite counting
+step toward prop:planetrees. It does not yet implement uniform vertex labelling,
+the induced probability measure, constant degree-fiber atoms, positive-event
+conditioning, labelled degree-vector exchangeability, or Foata–Fuchs inverses.
+No main source probability result or whole-paper completion follows from this
+early statement checkpoint. Complete probe elaboration evidence is pending.
+
+COMPLETE EXACT-PROBE ADDENDUM
+The coordinator reports `lake env lean verification/PlaneFiberInterface.lean`
+exited0, including BOTH the actual-fiber Equiv target and the Nat.card product
+factorial target. The reviewed exact probe SHA256 remains
+ea52f3268778c890679993067d409e6108086710675aa68a1f46706fc3ade613.
+Thus the full early elaborated-statement checkpoint PASSES. This is not an
+implementation or full-fiber count proof; those actual constructions are now
+separate work in Tree/PlaneRealization.lean.

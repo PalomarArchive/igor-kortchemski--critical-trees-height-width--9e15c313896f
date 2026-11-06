@@ -1,0 +1,12 @@
+∀ (μ : PMF ℕ) (L : ℝ → ℝ),
+  StableTrees.SlowlyVarying L → (∀ (n : ℕ), 1 ≤ n → (μ n).toReal = L ↑n / ↑n ^ 2) → μ 1 ≠ 1 : Prop
+∀ (μ : PMF ℕ) (s : ℝ), 0 ≤ s → s < 1 → Cauchy.pgf μ s = s + (1 - s) * Cauchy.ellStar μ (1 / (1 - s)) : Prop
+∀ (μ : PMF ℕ),
+  Law.IsCritical μ →
+    μ 1 ≠ 1 → ∀ (s : ℝ), 0 < s → s ≤ 1 → Cauchy.survivalScale μ s = Cauchy.scaleIntegral μ (1 / s) : Prop
+def CriticalTrees.StableTrees.SlowlyVarying : (ℝ → ℝ) → Prop :=
+fun (ℓ : ℝ → ℝ) => ∀ (a : ℝ), 0 < a → Filter.Tendsto (fun (x : ℝ) => ℓ (a * x) / ℓ x) Filter.atTop (nhds 1)
+def CriticalTrees.Cauchy.ellStar : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (x : ℝ) => Cauchy.ell μ (1 / x)
+def CriticalTrees.Cauchy.scaleIntegral : PMF ℕ → ℝ → ℝ :=
+fun (μ : PMF ℕ) (y : ℝ) => ∫ (x : ℝ) in 1..y, 1 / (x * Cauchy.ellStar μ x)

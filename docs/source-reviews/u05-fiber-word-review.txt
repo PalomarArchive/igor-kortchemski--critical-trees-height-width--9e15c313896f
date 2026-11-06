@@ -1,0 +1,96 @@
+Independent scoped review — 3 November 2026
+Reviewer: Claude Code, claude-sonnet-5-5, high effort.
+Invocation exit0, is_error=false, permission_denials=[], matching modelUsage.
+Raw output: u05-fiber-word-claude.json
+
+# Review verdicts
+
+Both verdicts are source-to-Lean correspondence checks from reading the files, not a kernel replay, Comparator or Palomar run. I used only Read, Grep and Glob, and I ran no Lean or shell commands.
+
+## Verdict 1: plane fibre, stable compression, weight helper
+
+**PASS** for completion of these three pieces, scoped to `cauchy_revision.tex` 1165–1190.
+
+This is not a claim that `prop:planetrees`, the uniform laws, or Foata–Fuchs (FF) are done.
+
+### Plane fibre (`PlaneRealization.lean`, `PlaneFiber.lean`, `VertexExt.lean`, `LabeledPlane.lean`, `ChildOrder.lean`)
+
+- **Actual labelled carrier.** `LabeledPlaneTree n` stores a real `PlaneTree`, `size_eq`, and a bijection `tree.Vertex ≃ Fin n` (`LabeledPlane.lean:22`). `Vertex` is the subtype of DFS addresses, so labels attach to occurrences, not to shapes. Swapping two equal-shaped siblings leaves the shape unchanged but changes `label`, so the two trees are distinct. This is what A3 requires.
+- **`forget` and the fibre.** `forget` conjugates the real `vertexParent` through the label (`LabeledPlane.lean:132`). It preserves root, parent, depth, offspring degree and height (lines 145–205). `forget_unique` shows no other tree has those properties. The fibre is exactly `{p // p.forget = T}`.
+- **Codomain.** `ChildOrder T v = Fin (T.degree v) ≃ {w // w ≠ root ∧ parent w = v}` (`ChildOrder.lean:27`). It enumerates the genuine children and excludes the root self-edge.
+- **Reconstruction.**
+  - `buildSubtree` is a well-founded recursion on `n - depth`, unique by `buildSubtree_unique`.
+  - `addressOf` follows the parent chain with child index from `O`; `followOrders_addressOf` and `addressOf_followOrders` show it and the traversal are mutually inverse.
+  - `realizationVertexEquiv` is a genuine bijection `Fin n ≃ Vertex`, so all labels are kept (`PlaneRealization.lean:193`).
+  - `size_buildRoot` gives size `n`, and `forget_realize` gives `(realize O).forget = T`.
+- **Both inverses.**
+  - `realizeFiber_childOrders` (`PlaneFiber.lean:136`) is proved through `ext_of_label_symm_val`, which determines tree and labels together from inverse-label addresses.
+  - `fiberChildOrders_realize` (`PlaneFiber.lean:145`) is proved through `childOrders_eq_of_addressOf`.
+  - Both go through `addressOf_childOrders` (line 40), which recovers each occurrence's address.
+- **Count.** `planeFiberEquiv` and `card_planeFiber` (lines 152–164) give `Nat.card = ∏ v, (T.degree v)!`. There is no extra `n!` factor. The cases `n=0` (vacuous) and `n=1` (product 1) are consistent.
+- **Earlier review.** `plane-fiber-interface-review.txt` targeted a `Nonempty Equiv` and the `Nat.card` product. The implementation is a named `Equiv` with the same types plus the recovered orders, and the `Nat.card` statement is unchanged, so the review applies.
+
+### Stable compression (`Compression.lean`)
+
+- **Direction.** `IsStableCompression d σ := List.ofFn σ.symm = stableLabels d`. So `σ` sends old labels to new ones, and `σ.symm` lists the old labels in new order. `stableLabels` is the increasing positive labels followed by the increasing zero labels, both filtered from `List.finRange`. This matches `tex:1185` and `1183`.
+- **Existence and uniqueness.** `existsUnique_stableCompression` is proved. `permutation` is built from `Nodup.getEquivOfForallMemList`.
+- **Classes and orders.** `isStableCompression_ranges_and_order` covers the ranges `<m` and `≥m`, and the order iff for both the positive class and the zero class.
+- **Transported degrees.** `transportedDegrees d σ j = d (σ.symm j)` is the correct convention for `relabel σ`. `transportedDegrees_compressed` and `transportedDegrees_sum_add_one` hold, and `positiveCount_bounds` is proved.
+- **Singleton.** `m = 0 ↔ n = 1`, and `2 ≤ n → 1 ≤ m ≤ n-1`. The source's global `m ≥ 1` claim is false at `n = 1`; the corrected form is stated, and `singleton_compression` handles the singleton itself.
+- **Height-preserving map.** `degreeFiberRelabelEquiv` is a concrete equivalence of the exact degree fibres. Its underlying value is `T.relabel σ` (`degreeFiberRelabelEquiv_apply`, `rfl`), and `degreeFiberRelabelEquiv_height` preserves height. There is no abstract unrelated bijection.
+- **Earlier review.** `compression-interface-review.txt` applies. The probe's merged conjunctions are split into separate lemmas, and the existential `e` is a concrete definition with simp and height lemmas, which is no weaker.
+
+### Label-indexed weight (`VertexWeight.lean`)
+
+- **Occurrence weights.** `weight_eq_prod_vertexDegree` and `weight_eq_prod_forget_degree` give `∏` over actual occurrences or labels of `q(degree)`.
+- **Proof route.** It rewrites the DFS degree list with `map_fringe?_vertices_rootDegree` (`DFS.lean:136`), then reindexes through the `Nodup` `getEquiv`. It does not quotient by shape.
+
+### Evidence
+
+- **Source/proof scan.** None of the files I read for Verdict 1 contains `sorry`, `admit`, `axiom`, `native_decide`, `unsafe` or `partial`.
+- **Build output.** `verification/build-output.txt` shows `Build completed successfully (3455 jobs)`; I read the file, not the compiler.
+- **Axioms.** `axioms-output.txt:108–120` shows `propext`, `Classical.choice` and `Quot.sound` only, for the exports in `verification/Axioms.lean:90–102`.
+- **Completion types.** `u05-completion-types-output.txt` matches the declarations I read.
+
+### Caveats for Verdict 1
+
+- I cannot recompute SHA256 values read-only. I reused the earlier reviews by structural comparison and your statement that the files are unchanged.
+- No single theorem packages "stable `σ` + `degreeFiberRelabelEquiv` into the compressed fibre". Clients compose three lemmas.
+- Still pending, by design:
+  - transporting uniform measures through the equivalence;
+  - the nonempty-fibre condition;
+  - the `n!` labelling law;
+  - `prop:planetrees`.
+
+## Verdict 2: FoataFuchs word space B1 (`FoataFuchs/Word.lean`, `FoataFuchsWordInterface.lean`)
+
+**PASS for statement fidelity.** There is no proof completion yet.
+
+**Source meaning (tex 1188–1195).** `S_d` is the set of words `(v_1..v_{n-1})` in `[n]` in which label `i` occurs exactly `d_i` times. A repeat location `j` is a position with `v_j = v_i` for some earlier `i < j`, anywhere in the prefix. With `m` non-zero entries there are `n_0 = n - m` leaves, so there are `n_0 - 1` repeats. This is needed so `j(1) < … < j(n_0-1)` is well-indexed.
+
+**Checks.**
+- **`ValidDegree`.** `ValidDegree` is `∑ d + 1 = n`. This excludes `n = 0` and keeps `n = 1`, `d = 0`.
+- **Word type and multiplicities.** `WordSpace d` is a subtype of `Fin (n-1) → Fin n` with `card {k | w k = i} = d i` for all `i`, so multiplicities are exact. Length `n-1` is correct under `ValidDegree`, and `n = 1` gives the unique empty word. The `0`-indexed labels are fine.
+- **`IsRepeat`.** `IsRepeat w j := ∃ i < j, w i = w j` with `i : Fin (n-1)`. This is the global-prefix predicate, not a window. Position `0` can never be a repeat, which matches the source's `j ≥ 2`.
+- **`supportCount`.** `supportCount w = positiveCount d` is true, since the multiplicity is positive iff the label occurs.
+- **`repeatCount`.**
+  - `repeatCount w = n - positiveCount d - 1` is true: the first occurrences biject with the support, so `(n-1) - m` positions are repeats.
+  - `positiveCount_bounds` gives `m ≤ n-1`, so the truncated subtraction is harmless, and the value is `0` at `n = 1`.
+- **Nonempty target.** It is true and unassuming.
+- **`IsCompressed`.** The definition `d i ≠ 0 ↔ i < positiveCount d` matches the source. It is unused by the targets, so B1 is valid for arbitrary valid degrees. It also accepts the singleton, which the source's `1 ≤ m` excludes; this is a harmless, documented generalization.
+- **Elaboration.** The `Decidable` instance for `IsRepeat` is supplied, and `foata-word-interface-output.txt` shows all five targets elaborating as `Prop`.
+
+**Caveats and missing obligations (none block starting B1 proofs).**
+
+1. `Word.lean` is not imported by `CriticalTrees.lean`; the grep found only lines 36–38 for the other modules. The 3455-job build and the axiom output do not cover it. Add the import, rebuild, and run axiom checks at B1 completion.
+2. The first `#check` is a definitional unfolding of `WordSpace`, not a substantive target.
+3. Nothing yet links `IsCompressed (transportedDegrees d σ)` to `transportedDegrees_compressed`. That lemma speaks about `positiveCount d`, so a small lemma `positiveCount (transportedDegrees d σ) = positiveCount d` is needed for the compressed specialization. A grep shows neither exists.
+4. Still unclaimed, as you stated:
+   - the encoder and decoder;
+   - the `j(i)` enumeration of repeats, which will use the repeat-count lemma;
+   - the uniform word law.
+5. The source's multinomial cardinality example (`60` for `d = (1,3,2,0,0,0,0)`, tex 1192) is not in the targets. It is an illustration only; add it only if later work needs it.
+
+The statements are faithful. Proceed with B1 proofs.
+
+Coordinator scope note: The numerical multinomial example remains an in-scope substantive obligation. The reviewer's suggestion to add it only if needed does not narrow the user's declared full-paper scope.

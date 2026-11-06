@@ -1,0 +1,111 @@
+I've read everything I need, and I'm writing up the review now. I made no edits, builds, agents or models.
+
+# Early statement review: scale bridges (targets 1–3)
+
+| Target | Verdict |
+|---|---|
+| (1) Local masses `μ_n = L(n)/n²` with ratio slow variation imply `μ 1 ≠ 1` | **PASS** as a weak consequence. The hypothesis is a real witness `L`. |
+| (2) `pgf μ s = s + (1−s)·ellStar μ (1/(1−s))` on `0 ≤ s < 1`, any `PMF ℕ` | **PASS** |
+| (3) `survivalScale μ s = scaleIntegral μ (1/s)` for critical non-unary `μ`, `0 < s ≤ 1` | **PASS** |
+| The three bridges suffice to specialize the general survival lemmas to the source local mass assumption | **PASS**, with the coverage limits below |
+| Full `H_μ` interface, Karamata, and all later Cauchy asymptotics | **Incomplete**, and not claimed |
+
+I checked the elaborated types in `scale-bridge-early-types-output.txt` against `ScaleBridgeTarget.lean`, and they match. I hand-derived each statement. Nothing was elaborated or proved here.
+
+## Target 1: `μ 1 ≠ 1`
+
+**Statement.** The hypothesis is `SlowlyVarying L` plus `∀ n ≥ 1, (μ n).toReal = L n / n²`, and the conclusion is `μ 1 ≠ 1`.
+
+**Proof, and it holds with Lean's `x/0 = 0`.**
+- Take `a = 1`. Then `L x / L x → 1`.
+- That ratio is 1 where `L x ≠ 0` and 0 where `L x = 0`. So `L x ≠ 0` for all large real `x`.
+- Along `n → ∞` in ℕ (`tendsto_natCast_atTop_atTop`), `L n ≠ 0` eventually. Hence `μ n ≠ 0` for all large `n`.
+- If `μ 1 = 1`, then every other atom is 0 (`PMF` total mass is 1). That contradicts the previous step at some `n ≥ 2`.
+- So the argument needs no criticality, no measurability, no positivity of `L`, and no `a ≠ 1`.
+
+**Fidelity.**
+- The source has `L : ℝ₊ → ℝ₊` and the standard slow-variation notion (positive and measurable, from BGT). The Lean predicate drops positivity and measurability. The hypothesis is weaker, so this consequence is stronger. Positivity would make the result trivial, since every `μ_n > 0`.
+- `SlowlyVarying` at `StableTrees/Defs.lean:51` is ratio convergence at `atTop` only, with `a > 0`.
+- **Domain.** `n ≥ 1` is the only sensible reading, because `n = 0` makes `1/n²` meaningless. `μ_0` is deliberately unconstrained, and so is `L` off `[1,∞)`.
+- **Sequence reading** (line 306, `a_⌊x⌋`). Take `L x := a_⌊x⌋` with `a_n = n²μ_n`. Then `L n = a_n`. So the floor-sequence version of slow variation implies the real-witness hypothesis of target 1.
+- **Converse.** Real witness ⇒ canonical floor interpolation is slowly varying. That needs a sampling or regularity theorem and is **not** established. I don't claim it.
+
+## Target 2: PGF identity
+
+- `ellStar μ x = ell μ (1/x)`, and `ell μ s = (pgf μ (1−s) − (1−s))/s`.
+- For `s < 1`, `1/(1/(1−s)) = 1−s`, so `ellStar μ (1/(1−s)) = (pgf μ s − s)/(1−s)`.
+- Multiplying by `1−s ≠ 0` gives the identity. It is pure algebra on the definitions.
+- **Domain.** `s ≥ 0` is needed because `pgf` uses `ENNReal.ofReal`, which clamps negative `s` to 0. `s < 1` is needed to cancel `1−s`.
+- **Not needed.** Criticality, non-unarity and any Cauchy property are unused, so "arbitrary PMF" is correct.
+- **Faithfulness** to the real series `Σ μ_k s^k` on `[0,1]` comes from the earlier reviewed `pgf` and `PGFSeries` work. The earlier survival review checked that `ofReal` and `toReal` are exact there.
+- **Source match.**
+  - The source's `ℓ⋆` is introduced at line 694 as the slowly varying function that puts `G_μ` in the form `s + (1−s)ℓ⋆(1/(1−s))`.
+  - That fixes `ℓ⋆` uniquely on `[1,∞)` as the PGF residual.
+  - Lean's `ellStar` is exactly that function on `[1,∞)`.
+  - The source's "slowly varying" and "`ℓ⋆ → 0`" are claims about it. `ScaleDefinitions` correctly leaves them out of the definition.
+  - `ellStar μ x` for `x < 1` calls `ell` outside `[0,1]`. This is junk and the source never uses it.
+
+## Target 3: `V⋆(s) = V(1/s)`
+
+- With `g(x) = 1/(x·ell x)`, the substitution `x = 1/u` gives `g(1/u)/u² = 1/(u·ell(1/u))`. This is the source's `1/(u·ℓ⋆(u))`, and `ell(1/u)` is `ellStar μ u`.
+- So `∫_s^1 g = ∫_1^{1/s} du/(u·ellStar μ u)`. This is source line 842.
+- At `s = 1` both sides are 0.
+- Domain `0 < s ≤ 1` is right. It keeps `1/s ≥ 1`, so `ellStar` is only evaluated on `[1,∞)`, where it equals the source's `ℓ⋆`.
+- For `y < 1`, `V(y)` would integrate over `(y,1)`, where the source's `ℓ⋆` is undefined. The line 697 wording "for `x > 0` set `V`" is loose, but the Lean domain avoids the issue.
+- **Hypotheses.** `IsCritical` and `μ 1 ≠ 1` are harmless. Under them `ell` is continuous and positive on `(0,1]`, so the substitution is a standard continuous-integrand change of variables. The statement is probably true without them, but I wouldn't state that without a proof.
+- **Notation identification.** `V` is `scaleIntegral μ`, which is `∫_1^y dx/(x·ellStar μ x)` with `ellStar` PGF-defined. `V⋆` is `survivalScale μ`.
+- **Slow variation of `V`** and `V → ∞` are not part of this bridge.
+
+## Do the bridges suffice to specialize the survival lemmas?
+
+**Yes, for the exact survival statements, with these limits.**
+
+- **What can be derived.**
+  - From the source `H_μ` we get `Law.IsCritical μ`, which is the explicit "critical" in line 310.
+  - Together with a real slowly varying `L` and the mass formula, target 1 gives `μ 1 ≠ 1`.
+  - That is exactly the hypothesis pair `(hm, hne)` of `survival_ratio_bound`, `inverse_survival_bounds` and `inverse_log_div_tendsto_zero`.
+  - Targets 2 and 3 then identify the Lean `ell` and `survivalScale` with the source's `ℓ(s) = ℓ⋆(1/s)` and `V⋆(y) = V(1/y)`.
+- **No Karamata.** None of the three bridges uses it or any regular-variation theorem.
+- **`Q_n` link.** The Lean `survival μ n` is tied to `P(H ≥ n)` by `survival_eq_tsum_height_of_critical` (`SurvivalHeight.lean:65`), which I found by grep and did not read. I did not re-review it, and I'm relying on the earlier completion review's pass of that tree bridge. Treat `Q_n = P(H ≥ n)` as reviewed earlier, not by this pass.
+- **Specialized statements (corrected forms).**
+  - Lemma 1 (`survival_ratio_bound`).
+  - Lemma 2: `n < V(1/Q_n)` and `V(1/Q_n) < n − C·log F(n)` for `n ≥ 1`. The source's `n = 0` claim is false. `F` is the totalized inverse of `survivalScale`, written `V⋆⁻¹` in the source.
+  - Lemma 3 (`inverse_log_div_tendsto_zero`).
+- **Coverage limits.**
+  - `H_μ` itself is not defined or bundled. Only the weak consequence "real slowly varying `L` with `μ_n = L(n)/n²` for `n ≥ 1`" is used, together with criticality.
+  - The source reading with `L : ℝ₊ → ℝ₊` positive and measurable is covered, since it implies the weaker hypothesis.
+  - Arbitrary real witness ⇒ floor-interpolated sequence slow variation is not covered.
+
+**Open, with no claim made:**
+- `ℓ⋆` is slowly varying (the Karamata Abelian step) and `ℓ⋆(n) ~ E[Y·1{Y≥n}]`.
+- `V` is slowly varying, `V⋆⁻¹` is rapidly varying (BGT 2.4.7), and `V(y) ~ ∫_1^y dx/(x·E[Y·1{Y≥x}])`.
+- `P(Y ≥ n) ~ L(n)/n`.
+- Scaling constants `a_n`, `b_n`, `h_n`, `b_n ~ n·E[Y·1{Y≥a_n}]`, `h_n ~ V(b_n)`, and Remark `rk:anbn`.
+- KR19, Nagaev–Wachtel `lem:cvproba`, and the final Cauchy theorems.
+- Whether `ℓ⋆ → 0` and `V → ∞` follow from the general lemmas. `ell_inverse_tendsto_zero` and `survivalScale_log_lower` suggest they do for critical non-unary laws without `H_μ`, but I haven't checked this and it isn't one of these bridges.
+
+## Issues found
+
+1. **Duplicate `IsCritical`.** `StableTrees.IsCritical` (`StableTrees/Defs.lean:38`) and `Law.IsCritical` (`Law/CriticalSupport.lean:19`) have the same body but are different constants.
+   - Target 3 and the survival lemmas use `Law.IsCritical`.
+   - Any future `H_μ` interface must pick one. Using `Law.IsCritical` avoids a defeq rewrite when feeding the Cauchy lemmas. The two should be defeq by unfolding.
+2. **Import direction.** Placing bridge 1 in `Cauchy/` needs `StableTrees/Defs`, where `SlowlyVarying` lives. `StableTrees/Defs.lean` imports only Mathlib, so I see no cycle.
+3. **Future theorems.**
+   - Karamata, uniform convergence and representation theorems need positivity and measurability of `L`. The current `SlowlyVarying` does not carry them, so those must be explicit hypotheses later.
+   - Don't let a future `H_μ` structure silently absorb them.
+
+## Evidence read
+
+- **Manuscript:** `cauchy_revision.tex` lines 300–325, 580–598, 598–737 (the full technical-estimates block), and 800–852.
+- **Lean:**
+  - `verification/ScaleBridgeTarget.lean`, `ScaleDefinitions.lean`, `SurvivalDefinitions.lean` and `InverseDefinitions.lean`, in full.
+  - `StableTrees/Defs.lean` lines 1–56.
+  - `AGENTS.md`, in full.
+- **Evidence output:** `docs/source-reviews/scale-bridge-early-types-output.txt`, in full.
+- **Prior reviews:** `survival-early-review.txt` and `inverse-survival-completion-review.txt`, in full.
+- **By signature or grep only:**
+  - The statements of `survival_ratio_bound`, `inverse_survival_bounds` and `inverse_log_div_tendsto_zero`.
+  - `ell_pos`, `continuousOn_ell`, `survival_eq_tsum_height_of_critical`, and the `survivalScale_log_lower` statement.
+- **Not read:** any proof bodies, and `SurvivalHeight.lean` beyond its signature.
+
+No publication or full-coverage claim is made.

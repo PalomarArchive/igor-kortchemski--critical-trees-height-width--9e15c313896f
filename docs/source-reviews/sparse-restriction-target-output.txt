@@ -1,0 +1,69 @@
+∀ (C : SparseChain) (k : ℕ) (hμ : ∃ j ∈ {j : ℕ | j ≤ (C.stage (k + 1)).cutoff - 1}, j ∈ C.offspringLaw.support),
+  (PMF.map (fun (j : ℤ) => j - 1) do
+      let a ← C.offspringLaw.filter {j : ℕ | j ≤ (C.stage (k + 1)).cutoff - 1} hμ
+      pure ↑a) =
+    unaryPerturbationLaw (C.stage k).vector ⋯ (1 - ∑' (i : ℕ), ENNReal.ofReal (C.mass i)).toNNReal : Prop
+∀ (C : SparseChain) (k : ℕ), ↑(1 - ∑' (i : ℕ), ENNReal.ofReal (C.mass i)).toNNReal ≤ (C.stage k).epsilon : Prop
+structure CriticalTrees.Optimality.SparseChain : Type
+number of parameters: 0
+fields:
+  CriticalTrees.Optimality.SparseChain.stage : ℕ → SparsePrefix
+  CriticalTrees.Optimality.SparseChain.initial : self.stage 0 = SparsePrefix.initial
+  CriticalTrees.Optimality.SparseChain.growth : ∀ (k : ℕ), (self.stage k).cutoff < (self.stage (k + 1)).cutoff
+  CriticalTrees.Optimality.SparseChain.budget : ∀ (k : ℕ),
+      (self.stage k).delta / (self.stage k).epsilon ≤ ↑(self.stage (k + 1)).cutoff - 1
+  CriticalTrees.Optimality.SparseChain.step : ∀ (k : ℕ),
+      self.stage (k + 1) = (self.stage k).extend (self.stage (k + 1)).cutoff ⋯ ⋯
+constructor:
+  CriticalTrees.Optimality.SparseChain.mk (stage : ℕ → SparsePrefix) (initial : stage 0 = SparsePrefix.initial)
+    (growth : ∀ (k : ℕ), (stage k).cutoff < (stage (k + 1)).cutoff)
+    (budget : ∀ (k : ℕ), (stage k).delta / (stage k).epsilon ≤ ↑(stage (k + 1)).cutoff - 1)
+    (step : ∀ (k : ℕ), stage (k + 1) = (stage k).extend (stage (k + 1)).cutoff ⋯ ⋯) : SparseChain
+structure CriticalTrees.Optimality.SparsePrefix : Type
+number of parameters: 0
+fields:
+  CriticalTrees.Optimality.SparsePrefix.cutoff : ℕ
+  CriticalTrees.Optimality.SparsePrefix.weights : ℕ →₀ ℝ≥0
+  CriticalTrees.Optimality.SparsePrefix.cutoff_ge_two : 2 ≤ self.cutoff
+  CriticalTrees.Optimality.SparsePrefix.support_le : ∀ (k : ℕ), self.weights k ≠ 0 → k ≤ self.cutoff
+  CriticalTrees.Optimality.SparsePrefix.leaf : self.weights 0 = 1 / 2
+  CriticalTrees.Optimality.SparsePrefix.unary : self.weights 1 = 1 / 8
+  CriticalTrees.Optimality.SparsePrefix.binary : self.weights 2 = 1 / 8
+  CriticalTrees.Optimality.SparsePrefix.mass_lt : sparseMass self.weights < 1
+  CriticalTrees.Optimality.SparsePrefix.moment_lt_mass : sparseMoment self.weights < sparseMass self.weights
+constructor:
+  CriticalTrees.Optimality.SparsePrefix.mk (cutoff : ℕ) (weights : ℕ →₀ ℝ≥0) (cutoff_ge_two : 2 ≤ cutoff)
+    (support_le : ∀ (k : ℕ), weights k ≠ 0 → k ≤ cutoff) (leaf : weights 0 = 1 / 2) (unary : weights 1 = 1 / 8)
+    (binary : weights 2 = 1 / 8) (mass_lt : sparseMass weights < 1)
+    (moment_lt_mass : sparseMoment weights < sparseMass weights) : SparsePrefix
+def CriticalTrees.Optimality.SparseChain.offspringLaw : SparseChain → PMF ℕ :=
+fun (C : SparseChain) => PMF.map C.support (Law.unaryCompletion (fun (i : ℕ) => ENNReal.ofReal (C.mass i)) ⋯)
+def CriticalTrees.Optimality.SparseChain.support : SparseChain → ℕ → ℕ :=
+fun (C : SparseChain) (x : ℕ) =>
+  match x with
+  | 0 => 0
+  | 1 => 1
+  | 2 => 2
+  | k.succ.succ.succ => (C.stage (k + 1)).cutoff
+def CriticalTrees.Optimality.SparseChain.mass : SparseChain → ℕ → ℝ :=
+fun (C : SparseChain) (x : ℕ) =>
+  match x with
+  | 0 => 1 / 2
+  | 1 => 1 / 8
+  | 2 => 1 / 8
+  | k.succ.succ.succ => ↑((C.stage k).nextMass (C.stage (k + 1)).cutoff ⋯)
+SparseChain.offspringLaw_critical : ∀ (C : SparseChain), Law.IsCritical C.offspringLaw
+SparseChain.offspringLaw_admissible : ∀ (C : SparseChain) (n : ℕ), 0 < n → Law.Admissible C.offspringLaw n
+sparseChainOf : (f : ℕ → ℝ) → Filter.Tendsto f Filter.atTop Filter.atTop → SparseChain
+@SparseStepData.ratio : ∀ {P : SparsePrefix} {f : ℕ → ℝ} {B : ℕ} (self : SparseStepData P f B) (c : ℝ≥0),
+  ↑c ≤ P.epsilon →
+    0 < Probability.integerSumMass (unaryPerturbationLaw P.vector ⋯ c) (sparseCeilSize P.delta self.n - 1) (-↑self.n) ∧
+      Probability.integerSumMass (unaryPerturbationLaw P.vector ⋯ c) (sparseCeilSize P.delta self.n) (-1) /
+          Probability.integerSumMass (unaryPerturbationLaw P.vector ⋯ c) (sparseCeilSize P.delta self.n - 1)
+            (-↑self.n) ≤
+        self.q ^ (self.n - 1)
+exists_sparse_step : ∀ (P : SparsePrefix) (f : ℕ → ℝ),
+  Filter.Tendsto f Filter.atTop Filter.atTop → ∀ (B : ℕ), Nonempty (SparseStepData P f B)
+sparseTreeSize_strict_threshold : ∀ (f : ℕ → ℝ) (hf : Filter.Tendsto f Filter.atTop Filter.atTop) (k : ℕ),
+  ↑(sparseTreeSize (sparseChainOf f hf) k) / f (sparseTreeSize (sparseChainOf f hf) k) <
+    ↑((sparseChainOf f hf).stage (k + 1)).cutoff

@@ -1,0 +1,36 @@
+∀ (μ : PMF ℕ) (n : ℕ), Measure.map LabeledPlaneTree.tree (Law.labeledPlaneLaw μ n) = Law.sizeLaw μ n : Prop
+∀ (μ : PMF ℕ) (n : ℕ), Law.Admissible μ n → IsProbabilityMeasure (Law.labeledTreeLaw μ n) : Prop
+verification/LabelingInterface.lean:9:30: warning: Variable name `hn` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hn
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+∀ (μ : PMF ℕ) (n : ℕ) (p : LabeledPlaneTree n),
+  (Law.labeledPlaneLaw μ n) {p} = PlaneTree.weight (⇑μ) p.tree / (↑n.factorial * Law.sizeMass μ n) : Prop
+∀ (μ : PMF ℕ) (n : ℕ) (T : LabeledTree n),
+  (Law.labeledTreeLaw μ n) {T} =
+    (↑(∏ i, (T.degree i).factorial) * ∏ i, μ (T.degree i)) / (↑n.factorial * Law.sizeMass μ n) : Prop
+∀ (μ : PMF ℕ) (n : ℕ) (d : Fin n → ℕ),
+  Law.Admissible μ n →
+    ∑ i, d i + 1 = n →
+      0 < (Law.labeledTreeLaw μ n) (Law.degreeEvent d) →
+        (Law.labeledTreeLaw μ n)[|Law.degreeEvent d] = Measure.uniformOfFinset (Law.degreeFinset d) : Prop
+verification/LabelingInterface.lean:19:3: warning: Variable name `hn` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hn
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verification/LabelingInterface.lean:19:29: warning: Variable name `hd` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hd
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+verification/LabelingInterface.lean:20:3: warning: Variable name `hpos` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hpos
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`

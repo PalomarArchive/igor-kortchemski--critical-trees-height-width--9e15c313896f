@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge.MainResults",
+  "solution_module": "Solution.MainResults",
+  "theorem_names": [
+    "CriticalTrees.Universal.critical_height_width",
+    "CriticalTrees.Optimality.critical_short_wide",
+    "CriticalTrees.Cauchy.cauchy_height_width",
+    "CriticalTrees.Cauchy.cauchy_height_mul_width",
+    "CriticalTrees.Optimality.stochastic_order_height",
+    "CriticalTrees.LabeledTree.instFinite",
+    "CriticalTrees.Law.ennreal_isScalarTower",
+    "CriticalTrees.Law.isProbabilityMeasure_sizeLaw",
+    "CriticalTrees.Cauchy.IsLocalCauchy.admissibleAtTop_eq_atTop"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

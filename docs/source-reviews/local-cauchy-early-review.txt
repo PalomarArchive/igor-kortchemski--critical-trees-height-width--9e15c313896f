@@ -1,0 +1,101 @@
+# Early statement review: local-Cauchy interface and six targets
+
+I made no edits, builds, agents or models. I read the sources below by hand. I relied on your supplied elaboration for compilation, and `local-cauchy-early-types-output.txt` matches the Lean text.
+
+- `cauchy_revision.tex` lines 306–316, 583–598 and 690–727
+- `LocalCauchyDefinitions.lean` and `LocalCauchyTarget.lean`
+- `local-cauchy-early-types-output.txt`
+- `scale-bridge-completion-review.txt`
+- `LocalMass`, `EventualAdmissible`, `Law/Conditioned`, `ScaleDefinitions`, `ScaleBridges`
+- `ResidualRegularity`, `IntegralScale`, `InverseLogLimit`
+
+## Verdicts
+
+| # | Item | Verdict |
+|---|---|---|
+| 1 | `IsLocalCauchy` | **PASS** (one documentation correction below) |
+| 2 | Canonical profile ⇒ `IsLocalCauchy` | **PASS** as a statement (one direction only) |
+| 3 | `IsLocalCauchy ⇒ μ 1 ≠ 1` | **PASS** |
+| 4 | `admissibleAtTop μ = atTop` | **PASS** as a statement, with a sound proof route |
+| 5 | Tail Karamata at integers | **PASS** on statement and premises; proof **incomplete** |
+| 6 | `ellStar → 0` and `scaleIntegral → ∞` | **PASS** as statements, with sound proof routes |
+
+None of these counts as a completed paper result. Items 2–4 and 6 are unproved targets, and 5 is an unproved analytic target.
+
+## 1. `IsLocalCauchy`
+
+The interface is `Law.IsCritical μ ∧ ∃ L : ℝ → ℝ, Measurable L ∧ (∀ᶠ x, 0 < L x) ∧ SlowlyVarying L ∧ ∀ n ≥ 1, (μ n).toReal = L n / n²`.
+
+- **Source direction.** A source `L : ℝ₊ → ℝ₊` (line 583) that is measurable and slowly varying gives a witness by extending it to a measurable function on `ℝ`. Below some `X` (including `x ≤ 0` and `0 < x < 1`) any measurable values do. Also redefine `L(n) := n²μ_n` at the finitely many integers `n < X`, so the mass formula holds for every `n ≥ 1`. This changes `L` only on a bounded set, so slow variation and measurability survive. The `Measurable L` on all of `ℝ` is therefore no stronger than measurability near infinity.
+- **Eventual positivity.** This is weaker than the source's `ℝ₊ → ℝ₊`, and a weaker hypothesis is the safe direction. It only admits laws with `μ_n = 0` for finitely many `n ≥ 1`. It is used only to get `μ_n ≠ 0` eventually (item 4). Ratio slow variation already forces `L ≠ 0` eventually, as `nonunary_of_local_mass` shows.
+- **Mass formula.** Restricting to `n ≥ 1` is right, since `μ₀` is determined by normalization. The integer-only formula combined with real slow variation is exactly the source's `μ_n = L(n)/n²`.
+- **Nothing bundled.** No uniform convergence, Karamata or limit statement is included. That matches the brief.
+- **Correction (documentation only).** `Measurable L` is not written in the manuscript. It is part of the Feller IX/VIII.8 and BGT definition of "slowly varying", which the source cites (line 691, BGT 8.1.6). Without measurability, ratio slow variation is genuinely weaker, and Karamata can fail for pathological `L`. The docstring should say that `Measurable L` is the cited standard convention, not an added hypothesis. It should also say that eventual positivity is a deliberate weakening. No change to the Lean statement is needed.
+- **Floor reading.** Line 306 defines sequence slow variation by `a_⌊x⌋`. That reading is covered by item 2, so the interface does not rely on any real/sequence equivalence.
+
+## 2. Canonical profile ⇒ `IsLocalCauchy`
+
+The statement is `Law.IsCritical μ → SlowlyVarying (localMassProfile μ) → IsLocalCauchy μ`. The witness is `L := localMassProfile μ`. Each conjunct checks out:
+
+- **Measurability.** `x ↦ coefficient μ ⌊x⌋₊` is a function on `ℕ` composed with `Nat.floor`. `Nat.floor` is measurable, and every function out of `ℕ` is measurable.
+- **Eventual positivity.** The coefficient is `n² · toReal ≥ 0`, and `⌊x⌋₊ = 0` gives value `0`. Slow variation at `a = 1` gives `L x / L x → 1`, so `L x ≠ 0` eventually. Nonnegative and nonzero gives positive.
+- **Mass formula.** For `n ≥ 1`, `⌊(n:ℝ)⌋₊ = n`, so `L n = n²·(μ n).toReal`. Dividing by `n² ≠ 0` gives the identity. `toReal` loses nothing because `μ n ≤ 1`.
+
+The source's sequence convention is covered. The line-306 floor extension of `a_n = n²μ_n` is `localMassProfile` for `x ≥ 1`. The values on `[0,1)` and the positivity of `a_n ∈ ℝ₊` are irrelevant at infinity, because the Lean hypothesis is weaker. Only sequence ⇒ `IsLocalCauchy` is needed.
+
+The converse, real witness ⇒ floor-profile slow variation, is separate. It requires uniform convergence (UCT) and is correctly left unclaimed. Final theorems stated for `IsLocalCauchy` apply to both source readings.
+
+## 3. `IsLocalCauchy ⇒ μ 1 ≠ 1`
+
+This is a direct wrapper of `nonunary_of_local_mass` with the witness's slow variation and mass formula. I re-read that proof and it is correct. The wrapper needs neither criticality nor positivity. There is no boundary issue.
+
+## 4. `admissibleAtTop μ = atTop`
+
+The proof route is sound:
+
+1. Item 3 gives `μ 1 ≠ 1`. With `Law.IsCritical`, `zero_atom_ne_zero_of_critical` gives `μ 0 ≠ 0`.
+2. Transfer `∀ᶠ x, 0 < L x` to `ℕ` along `tendsto_natCast_atTop_atTop`. The mass formula then gives `(μ n).toReal = L n / n² > 0`, so `μ n ≠ 0` eventually.
+3. `admissibleAtTop_eq_atTop_of_eventually_support` applies. Internally it uses `admissible_comb μ (n−1) 1` with `k = n−1 > 0`. That is a star: a root of degree `n−1` plus `n−1` leaves, which has size `n`. It needs `μ 0 ≠ 0` and `μ (n−1) ≠ 0`.
+
+The conclusion is the strongest one, `admissibleAtTop = atTop`, with no lattice or aperiodicity restriction. The source needs no restriction on `n` here. The statement is true and non-vacuous.
+
+## 5. Tail Karamata: `n·P(Y ≥ n) / (n²μ_n) → 1`
+
+**Statement.** For `n ≥ 1` the denominator is `localMassCoefficient μ n = L(n)`, so the claim is `P(Y ≥ n) ~ L(n)/n`. This is the tail-index −2 case of Karamata, with constant `1/(−σ−1) = 1` for `σ = −2`. A check with `L ≡ c` gives `c/n` and ratio 1.
+
+- **Same as the source.** It is the same asymptotic the source uses at line 714 ("since `P(Y ≥ n) ~ L(n)/n`").
+- **Boundary.** The set `{k | n ≤ k}` gives `Y ≥ n`, inclusive, as in the source. Using `n+1` would change the tail by `μ_n = L(n)/n²`, which is `o(L(n)/n)`.
+- **Totalized division.** The denominator is eventually positive (item 4's premise), so `x/0 = 0` is irrelevant along `atTop`.
+- **Premises.**
+  - It needs measurability, eventual positivity, ratio slow variation and the integer mass formula. Criticality and `μ 1 ≠ 1` are not needed. They are harmless and keep the interface uniform.
+  - Summability of `L(k)/k²` is automatic for a PMF.
+  - No monotonicity of `L` is assumed or needed.
+- **Proof status: incomplete.** The ingredients are:
+  - an additive-form UCT (Steinhaus-type, needing measurability);
+  - a Potter-type chain bound `L(y)/L(x) ≤ A(y/x)^δ` for `y ≥ x ≥ X`;
+  - a Riemann-sum and dominated-convergence step for `Σ_{k≥n}(L(k)/L(n))(n/k)² → ∫₁^∞ t⁻² dt = 1`.
+
+  I do not certify this. The missing UCT/Potter toolkit makes it the first substantial analytic target, as you said. Real-valued quantiles and the `X = Y−1` centering stay open.
+
+## 6. Immediate scalar facts
+
+**(a) `Law.IsCritical μ → Tendsto (ellStar μ) atTop (𝓝 0)`**
+
+- **True for unary `μ`.** There `ell ≡ 0`, so the statement is sound in that case too.
+- **Route.** `ellStar x = ell (1/x)`. `continuousOn_ell μ hm` holds on `Icc 0 1` and uses only criticality. Composing with `1/x → 0` inside `Icc 0 1` works exactly as in `ell_inverse_tendsto_zero` (`InverseLogLimit.lean:32–39`).
+- **Convention to note.** The value at `0` is `ell μ 0 = 0` only through Lean's `x/0 = 0`. It equals the true limit, which is the content of `continuousOn_ell`, so the totalization is consistent.
+
+**(b) `Law.IsCritical μ → μ 1 ≠ 1 → Tendsto (scaleIntegral μ) atTop atTop`**
+
+- **Route.** For `y ≥ 1`, set `s = 1/y`. `survivalScale_eq_scaleIntegral` gives `scaleIntegral μ y = survivalScale μ (1/y)`. `survivalScale_log_lower` gives `≥ log y / (μ 0).toReal`. `μ 0 > 0` follows from criticality and non-unarity. Then `log y → ∞`.
+- **No Karamata, no slow variation.**
+- **Non-unarity is necessary.** For unary `μ`, `ellStar ≡ 0`, so the integrand is `1/0 = 0` and `scaleIntegral ≡ 0`. The extra hypothesis is therefore not cosmetic.
+- **Source comparison.** The source argues `V → ∞` from `ℓ⋆ → 0` (line 716). The Lean route is different but stronger, since it holds for all critical non-unary laws.
+
+## Scope and open items
+
+- **Unchanged and open:** Karamata and `ℓ⋆` slow variation, `V` slow variation, `lem:equiv` and `rk:anbn`, real `Y`-tail quantiles and `X = Y−1` centering and quantile compatibility, stable limits and `lem:cvproba`, KR19, and the full Cauchy theorems.
+- **Evidence scope.** I did not re-read Mathlib statements, which I used from memory (floor measurability, `Nat.measurable_floor`). I checked the supplied elaboration only against the Lean text, not by running it. The 4219-job build and 401-axiom run do not cover these exploratory files.
+- **Housekeeping.** `StableTrees.IsCritical` and `Law.IsCritical` are still duplicate constants. `IsLocalCauchy` correctly uses `Law.IsCritical`. Any later `H_μ` packaging must keep one of them.
+
+This review makes no publication, Comparator or Palomar claim.

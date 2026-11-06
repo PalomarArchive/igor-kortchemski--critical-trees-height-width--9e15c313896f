@@ -1,0 +1,69 @@
+@CriticalTrees.FoataFuchs.encodes_of_decodes : ∀ {n : ℕ} {d : Fin n → ℕ} (T : CriticalTrees.Compression.DegreeFiber d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d),
+  CriticalTrees.FoataFuchs.Decodes w ↑T → CriticalTrees.FoataFuchs.Encodes T w
+@CriticalTrees.FoataFuchs.encode_decode_eq : ∀ {n : ℕ} (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d)
+  (w : CriticalTrees.FoataFuchs.WordSpace d),
+  CriticalTrees.FoataFuchs.encode (CriticalTrees.FoataFuchs.decode d hd w) = w
+@CriticalTrees.FoataFuchs.wordTreeEquiv : {n : ℕ} →
+  (d : Fin n → ℕ) →
+    CriticalTrees.FoataFuchs.ValidDegree d →
+      CriticalTrees.FoataFuchs.WordSpace d ≃ CriticalTrees.Compression.DegreeFiber d
+@CriticalTrees.FoataFuchs.map_uniformWord_decode_general : ∀ {n : ℕ} (d : Fin n → ℕ)
+  (hd : CriticalTrees.FoataFuchs.ValidDegree d),
+  MeasureTheory.Measure.map (fun w => ↑(CriticalTrees.FoataFuchs.decode d hd w))
+      (MeasureTheory.Measure.uniformOfFinset Finset.univ) =
+    MeasureTheory.Measure.uniformOfFinset (CriticalTrees.Law.degreeFinset d)
+@CriticalTrees.FoataFuchs.map_uniformWord_decode : ∀ {n : ℕ} (d : Fin n → ℕ)
+  (hd : CriticalTrees.FoataFuchs.ValidDegree d),
+  CriticalTrees.FoataFuchs.IsCompressed d →
+    MeasureTheory.Measure.map (fun w => ↑(CriticalTrees.FoataFuchs.decode d hd w))
+        (MeasureTheory.Measure.uniformOfFinset Finset.univ) =
+      MeasureTheory.Measure.uniformOfFinset (CriticalTrees.Law.degreeFinset d)
+@CriticalTrees.FoataFuchs.source_slice_edges_decodes : ∀ {n : ℕ} (d : Fin n → ℕ)
+  (w : CriticalTrees.FoataFuchs.WordSpace d),
+  2 ≤ n →
+    ∀ (T : CriticalTrees.LabeledTree n),
+      CriticalTrees.FoataFuchs.Decodes w T →
+        ∀ (i a b : ℕ) (leaf : Fin n),
+          i + 1 < (CriticalTrees.FoataFuchs.pathCuts ↑w).length →
+            (CriticalTrees.FoataFuchs.pathCuts ↑w)[i]? = some a →
+              (CriticalTrees.FoataFuchs.pathCuts ↑w)[i + 1]? = some b →
+                (CriticalTrees.Compression.zeroLabels d)[i]? = some leaf →
+                  a < b →
+                    ∀ (u v : Fin n),
+                      (u, v) ∈
+                          (List.take (b - a) (List.drop a (List.ofFn ↑w)) ++ [leaf]).zip
+                            (List.take (b - a) (List.drop a (List.ofFn ↑w)) ++ [leaf]).tail →
+                        v ≠ T.root ∧ T.parent v = u
+@CriticalTrees.FoataFuchs.uniformWordLaw_height_lt_le_exp : ∀ {n : ℕ} (d : Fin n → ℕ)
+  (hd : CriticalTrees.FoataFuchs.ValidDegree d) (K : ℕ) (β δ : ℝ),
+  0 ≤ β →
+    0 ≤ δ →
+      δ < 1 →
+        (∑ i, if K < d i then ↑(d i) else 0) ≤ β * ↑n →
+          ∀ (m L : ℕ),
+            m * (L + 1) ≤ n - 1 →
+              ↑m * (↑L + 1) ≤ δ * ↑n →
+                ∀ (coin : PMF Bool),
+                  (coin true).toReal ≤ 1 - β / (1 - δ) - δ * ↑K / (1 - δ) →
+                    ((CriticalTrees.FoataFuchs.uniformWordLaw d)
+                          {w | (↑(CriticalTrees.FoataFuchs.decode d hd w)).height < L}).toReal ≤
+                      Real.exp (-↑m * (coin true).toReal ^ (L + 1))
+CriticalTrees.FoataFuchs.exists_uniformWord_short_height_rate : ∀ (M : ℝ),
+  0 < M →
+    ∃ β ∈ Set.Ioo 0 1,
+      ∀ (K : ℕ),
+        ∃ rate,
+          Filter.Tendsto rate Filter.atTop (nhds 0) ∧
+            ∀ᶠ (n : ℕ) in Filter.atTop,
+              ∀ (d : Fin n → ℕ) (hd : CriticalTrees.FoataFuchs.ValidDegree d),
+                (∑ i, if K < d i then ↑(d i) else 0) ≤ β * ↑n →
+                  ((CriticalTrees.FoataFuchs.uniformWordLaw d)
+                        {w | ↑(↑(CriticalTrees.FoataFuchs.decode d hd w)).height ≤ M * Real.log ↑n}).toReal ≤
+                    rate n
+@CriticalTrees.Probability.exists_good_coin_parameters : ∀ {q : ℝ},
+  0 < q → q < 1 → ∃ β ∈ Set.Ioo 0 1, ∀ (K : ℕ), ∃ δ ∈ Set.Ioo 0 1, q ≤ 1 - β / (1 - δ) - δ * ↑K / (1 - δ)
+CriticalTrees.Probability.map_boolBlockLaw_coinBlocks : ∀ (coin : PMF Bool) (m ℓ : ℕ),
+  MeasureTheory.Measure.map (⇑(CriticalTrees.Probability.coinBlocksEquiv m ℓ))
+      (CriticalTrees.Probability.boolBlockLaw coin (m * ℓ)) =
+    CriticalTrees.Probability.boolBlocksLaw coin m ℓ
