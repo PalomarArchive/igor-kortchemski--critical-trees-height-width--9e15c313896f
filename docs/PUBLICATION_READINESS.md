@@ -88,3 +88,12 @@ No GitHub publication, official Linux verification, full Palomar preflight,
 intake or registration has been performed by this readiness review. The
 candidate can be prepared for GitHub while Palomar verification remains pending;
 local build and diagnostic success cannot substitute for that verification.
+
+
+## Publication execution
+
+After this readiness review, the maintainer explicitly requested GitHub
+publication and full mechanical preflight. The repository name, title and
+scope above are retained. README workflow links and a citation file were
+added for publication; all Lean files and verification configuration remain
+unchanged. Preflight will bind the exact public commit of this prepared tree.

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite this formalization and identify the Git commit used; cite the source paper separately as arXiv:2311.06163v2."
+type: software
+title: "Critical trees are neither too short nor too fat — Lean formalization"
+authors:
+  - family-names: Kortchemski
+    given-names: Igor
+repository-code: "https://github.com/igor-kortchemski/critical-trees-height-width"
+license: Apache-2.0

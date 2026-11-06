@@ -1,5 +1,12 @@
 # Critical trees are neither too short nor too fat
 
+[![CI](https://github.com/igor-kortchemski/critical-trees-height-width/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/igor-kortchemski/critical-trees-height-width/actions/workflows/ci.yml)
+[![Comparator](https://github.com/igor-kortchemski/critical-trees-height-width/actions/workflows/palomar.yml/badge.svg?branch=main)](https://github.com/igor-kortchemski/critical-trees-height-width/actions/workflows/palomar.yml)
+
+The Comparator badge shows the full Palomar mechanical preflight, including
+sandboxed comparison and independent kernel checks; it is separate from CI.
+Its current outcome is available at the linked workflow.
+
 Lean 4 formalization of [*Critical trees are neither too short nor too fat*](https://arxiv.org/abs/2311.06163)
 by Louigi Addario-Berry, Serte Donderwinkel and Igor Kortchemski. The manuscript is not
 redistributed here; the arXiv page identifies it (version v2 was formalized).
@@ -40,7 +47,12 @@ is available with `python3 scripts/verification.py compare comparator.json OUT`.
 
 Lean and Mathlib are pinned to `v4.35.0` (Mathlib commit `56a005855ea17e0b0958f73ec801ae140b0a1679`).
 
+Install [Lean and its editor support](https://leanprover-community.github.io/install/project.html),
+then clone the repository and open its folder in VS Code:
+
 ```sh
+git clone https://github.com/igor-kortchemski/critical-trees-height-width.git
+cd critical-trees-height-width
 lake exe cache get
 lake build
 lake env lean scripts/MainResultsAxioms.lean   # axiom closures of the advertised results
@@ -60,3 +72,10 @@ line-by-line review of the Lean proofs is claimed. Details are in `formalization
 The Lean code is released under the [Apache-2.0](LICENSE) license. Code adapted from earlier
 projects is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The license does not
 cover the manuscript.
+
+## Citation and contributions
+
+Use GitHub's citation panel or [CITATION.cff](CITATION.cff) to cite the
+formalization, and identify the commit used. Cite the original paper separately
+as arXiv:2311.06163v2. Issues and pull requests are welcome; preserve the pinned
+Lean/Mathlib versions and the documented mathematical statements.
