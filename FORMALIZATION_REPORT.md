@@ -1,8 +1,10 @@
 # Formalization report
 
-**Resumed at the user's request on 3 November 2026. See
-[HANDOVER.md](HANDOVER.md) for the verified checkpoint, unintegrated edits and
-next checks. The formalization is incomplete.**
+**Publication checkpoint, 6 November 2026:** all 23 named results and both numbered
+remarks are recorded as proved and independently reviewed. This is not a claim
+that every substantive assertion of the manuscript has been formalized. The
+remaining unnamed assertions are listed below. Historical campaign checkpoints
+are retained and explicitly superseded by this paragraph.
 
 ## Source, scope and evidence
 
@@ -21,22 +23,16 @@ bibliographic metadata require no Lean theorem. Open research questions remain
 open, while assertions of equivalence and existing examples around them remain
 obligations. Scope does not expand to every theorem in every cited reference.
 
-**Update, 6 November 2026 (Claude campaign): `lem:equiv`, `rk:anbn`, `lem:cvproba` and `thm:stochastic_order` are proved, sealed and independently re-audited; later the same day `thm:dTVLoc`, `cor:width` and `thm:heightCauchy0` were also proved, sealed and re-audited; then `prop:W` and `cor:hw`. **All 23 named results are now proved, sealed and independently re-audited**, plus both numbered remarks (`rk:degrees`, `rk:anbn`); full build 4361 jobs, exit 0, no `sorry`; all exports depend only on `propext`, `Classical.choice`, `Quot.sound` (`verification/campaign-axioms-output.txt`). Remaining non-named obligations are listed under "Open obligations after the 6 November campaign" below (route: `docs/references/cauchy-probabilistic-blueprint.md`, audited). New source findings R11–R13 below.**
+Update, 6 November 2026 (Claude campaign): `lem:equiv`, `rk:anbn`, `lem:cvproba` and `thm:stochastic_order` are proved, sealed and independently re-audited; later the same day `thm:dTVLoc`, `cor:width` and `thm:heightCauchy0` were also proved, sealed and re-audited; then `prop:W` and `cor:hw`. **All 23 named results are now proved, sealed and independently re-audited**, plus both numbered remarks (`rk:degrees`, `rk:anbn`); full build 4361 jobs, exit 0, no `sorry`; all exports depend only on `propext`, `Classical.choice`, `Quot.sound` (`verification/campaign-axioms-output.txt`). Remaining non-named obligations are listed under "Open obligations after the 6 November campaign" below (route: `docs/references/cauchy-probabilistic-blueprint.md`, audited). New source findings R11–R13 below.
 
-**The universal and optimality main theorems are proved and independently reviewed:
-`Universal.critical_height_width` and `Optimality.critical_short_wide`.
-Current completed coverage is 15 of 23 named results, plus the degrees remark.
-This is a count of named results, not a fraction of the remaining effort.
-The Cauchy main theorems and retained substantive/bypassed source arguments remain open.**
-Corrected O01 (uniform LLT), corrected O03 (maximal-degree ratio), full unchanged
-O02 (local-deviation ratio), and O04 (sparse critical-law construction) retain their
-passing completion reviews. The exact optimality headline and its supporting
-fixed-degree height bound have completion PASS in
-[optimality-completion-review.txt](docs/source-reviews/optimality-completion-review.txt).
-The latest integrated evidence is **4262 build jobs and 494 selected axiom exports**,
-all exit0, with only `propext`, `Classical.choice`, and `Quot.sound`.
-See the current optimality and Cauchy survival-helper milestones below for
-exact evidence and proof departures. The inventory contains **23 named results: 5 theorems,
+The headline results are collected in `CriticalTrees/MainResults.lean`. The
+isolated publication candidate passed a fresh default build (4433 jobs) and a
+fresh 32-export axiom audit on 6 November 2026. Its proof closures use only
+`propext`, `Classical.choice` and `Quot.sound`; the nine deliberate Challenge
+holes are separate from the implementation. See
+[the readiness review](docs/PUBLICATION_READINESS.md) for the exact scope of
+these checks and the unrun official Linux preflight.
+The inventory contains **23 named results: 5 theorems,
 5 propositions, 10 lemmas, 3 corollaries**, plus **2 numbered remarks**.
 The aliases `prop:functional_conv_W` and `prop:W` name one result. The commented
 duplicate introduction theorem is excluded.
@@ -51,10 +47,11 @@ that status. Comparator and clean public-checkout verification remain unclaimed.
 action was requested or performed. The eventual deliverable is a local GitHub
 candidate with a Palomar-compatible artifact.
 
-## Open obligations after the 6 November campaign
+## Coverage and remaining obligations after the 6 November campaign
 
-All named results are proved. The declared scope also contains unnamed assertions;
-these remain open or only partly covered (no axiom, hole or hypothesis replaces them):
+All named results are recorded as proved. The following table distinguishes
+closed unnamed assertions, corrected source statements, and remaining obligations
+(no axiom, hole or extra hypothesis replaces a missing proof):
 
 | Group | Assertion | Status |
 | --- | --- | --- |
@@ -88,8 +85,10 @@ longest-run law (`Probability.longestRun_ae_tendsto`, U-e), equality of explorat
 
 ## Named inventory
 
-Unless updated below, each named-result row has **Lean declaration: none; proof:
-not started; paper argument: not formally checked**. Source/planning review is not formal proof.
+Each named-result row below identifies its proved declaration or the detailed
+completion evidence recorded later in this report. Statement fidelity and proof
+correspondence rely on the cited independent reviews; a source-planning review
+alone is not proof evidence.
 Labels are the stable identifiers; line numbers refer to the source hash above.
 
 | Label | Statement lines | Required content | Roadmap |

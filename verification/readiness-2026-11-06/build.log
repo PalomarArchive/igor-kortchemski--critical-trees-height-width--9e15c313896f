@@ -1,0 +1,105 @@
+⚠ [4275/4376] Replayed CriticalTrees.Probability.LongestRun
+warning: CriticalTrees/Probability/LongestRun.lean:34:4: `PMF.bernoulli` has been deprecated: Use `ProbabilityTheory.bernoulliMeasure` instead
+
+Note: The updated constant has a different type:
+  {X : Type u_1} → [inst : MeasurableSpace X] → X → X → ↑unitInterval → Measure X
+instead of
+  (p : NNReal) → p ≤ 1 → PMF Bool
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.bernoulli` to `ProbabilityTheory.bernoulliMeasure x`).
+warning: CriticalTrees/Probability/LongestRun.lean:48:15: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: CriticalTrees/Probability/LongestRun.lean:49:8: `PMF.bernoulli` has been deprecated: Use `ProbabilityTheory.bernoulliMeasure` instead
+
+Note: The updated constant has a different type:
+  {X : Type u_1} → [inst : MeasurableSpace X] → X → X → ↑unitInterval → Measure X
+instead of
+  (p : NNReal) → p ≤ 1 → PMF Bool
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.bernoulli` to `ProbabilityTheory.bernoulliMeasure x`).
+warning: CriticalTrees/Probability/LongestRun.lean:115:8: This simp argument is unused:
+  PMF.toMeasure_apply_singleton
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CriticalTrees/Probability/LongestRun.lean:268:43: This simp argument is unused:
+  abs_of_nonneg (Real.rpow_nonneg (by positivity) _)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Function.comp_apply, Real.norm_eq_abs, abs_of_nonneg (Real.log_nonneg hmone)] at hm
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: CriticalTrees/Probability/LongestRun.lean:391:27: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: CriticalTrees/Probability/LongestRun.lean:391:27: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+info: CriticalTrees/Probability/LongestRun.lean:400:32: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+warning: CriticalTrees/Probability/LongestRun.lean:591:36: Unused tactic linter: `change c < (a + c) / 2` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: CriticalTrees/Probability/LongestRun.lean:592:36: Unused tactic linter: `change (a + c) / 2 < a` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: CriticalTrees/Probability/LongestRun.lean:617:36: Unused tactic linter: `change a < (a + c) / 2` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: CriticalTrees/Probability/LongestRun.lean:618:36: Unused tactic linter: `change (a + c) / 2 < c` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+info: CriticalTrees/Probability/LongestRun.lean:765:2: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+⚠ [4303/4430] Replayed CriticalTrees.Cauchy.WidthLimit
+warning: CriticalTrees/Cauchy/WidthLimit.lean:322:4: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+⚠ [4329/4430] Replayed CriticalTrees.Cauchy.FunctionalLimit
+warning: CriticalTrees/Cauchy/FunctionalLimit.lean:52:64: Variable name `hc1` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hc1
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: CriticalTrees/Cauchy/FunctionalLimit.lean:202:65: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+warning: CriticalTrees/Cauchy/FunctionalLimit.lean:243:17: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: CriticalTrees/Cauchy/FunctionalLimit.lean:134:6: Unused tactic linter: `push_cast at hmrR ⊢` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [4428/4433] Replayed Challenge.MainResults
+warning: Challenge/MainResults.lean:133:8: declaration uses `sorry`
+warning: Challenge/MainResults.lean:243:9: declaration uses `sorry`
+warning: Challenge/MainResults.lean:305:8: declaration uses `sorry`
+warning: Challenge/MainResults.lean:319:8: declaration uses `sorry`
+warning: Challenge/MainResults.lean:334:8: declaration uses `sorry`
+warning: Challenge/MainResults.lean:349:8: declaration uses `sorry`
+warning: Challenge/MainResults.lean:360:8: declaration uses `sorry`
+warning: Challenge/MainResults.lean:370:8: declaration uses `sorry`
+warning: Challenge/MainResults.lean:379:8: declaration uses `sorry`
+Build completed successfully (4433 jobs).

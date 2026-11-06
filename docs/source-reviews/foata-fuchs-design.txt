@@ -277,7 +277,7 @@ Pinned Mathlib, directly inspected:
 SEARCH LIMITS AND UNPROVED GAPS
 
 Targeted concept/name searches of pinned Mathlib Combinatorics and Probability,
-and all local non-.lake Lean sources under /Users/igor/LeanFormalization,
+and all local non-.lake Lean sources under the local development workspace,
 found no Foata–Fuchs implementation, labelled fixed-outdegree tree bijection,
 or Prüfer tree code. SimpleGraph/Cayley.lean defines Cayley GRAPHS; the
 Dynamics/FixedPoints/Prufer module is unrelated to labelled-tree enumeration.

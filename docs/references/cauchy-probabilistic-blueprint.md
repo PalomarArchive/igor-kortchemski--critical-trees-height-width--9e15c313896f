@@ -512,7 +512,7 @@ For Lean, the most economical implementation is:
 - prove the elementary exponential inequality (9);
 - work with countable sums and finite product laws.
 
-The existing [`WalkCF.lean`](/Users/igor/LeanFormalization/arXiv-2311.06163v2/CriticalTrees/StableTrees/Scalar/WalkCF.lean:119) has Fourier inversion without an $\alpha>1$ hypothesis. The lattice and off-zero characteristic-function arguments can also be reused. The stable-domain-dependent small-frequency estimates should not be reused by pretending that their hypotheses include $\alpha=1$.
+The existing [`WalkCF.lean`](../../CriticalTrees/StableTrees/Scalar/WalkCF.lean) has Fourier inversion without an $\alpha>1$ hypothesis. The lattice and off-zero characteristic-function arguments can also be reused. The stable-domain-dependent small-frequency estimates should not be reused by pretending that their hypotheses include $\alpha=1$.
 
 **C. TV approximation through an explicit subprobability density**
 

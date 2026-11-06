@@ -6,7 +6,16 @@ This document began as a proof plan; the current execution checkpoint records
 subsequent verified results. Historical plans below are not the current queue. The companion [coverage report](FORMALIZATION_REPORT.md)
 records the inventory, source findings, review status, and proof evidence.
 
-## Current execution checkpoint
+## Publication checkpoint — 6 November 2026
+
+The named-result campaign is complete: 23 named results and both numbered
+remarks are recorded as proved and independently reviewed. The earlier proof
+queue below is retained as history. Current scope and remaining unnamed
+obligations are in FORMALIZATION_REPORT.md; current publication checks and next
+steps are in docs/PUBLICATION_READINESS.md. GitHub publication and Palomar
+verification, intake and registration are separate stages.
+
+## Historical execution checkpoint — 3 November 2026
 
 Execution is active and incomplete. The exact universal and optimality main
 theorems are proved and independently reviewed:
@@ -458,7 +467,7 @@ No GitHub or Palomar verification is established by this roadmap.
 ## Copy-ready continuation prompt
 
 ```text
-Work in /Users/igor/LeanFormalization/arXiv-2311.06163v2.
+Work in the development checkout.
 Use $lean-workflow, AGENTS.md, ROADMAP.md and FORMALIZATION_REPORT.md.
 The source is cauchy_revision.tex (arXiv:2311.06163v2).
 

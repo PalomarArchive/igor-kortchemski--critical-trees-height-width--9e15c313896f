@@ -25,11 +25,16 @@ source's own printed proofs of `thm:critical_short_trees0` (`critical_short_wide
 `lem:1` (derivative route, finding R14). Final evidence: `lake build` 4426 jobs, exit 0, no
 `sorry`; 37 exports in `verification/campaign-axioms-output.txt`, standard axioms only.
 
-Remaining in-scope obligations: see FORMALIZATION_REPORT, "Open obligations after the
-6 November campaign" (examples A07/A08, scalar Cauchy limit with corrected centering R13,
-`eq:exp`, prose condensation/local-limit claims, background B01, bypassed printed arguments,
-Q01). The project is a local Git repository (no remote); workers ran in sibling worktrees
-`../wt-*` (removed after merge). No publication, Comparator or Palomar action was taken.
+The current coverage table in FORMALIZATION_REPORT.md distinguishes closed
+unnamed results and remaining obligations. In particular the scalar Cauchy limit,
+examples, condensation and open-question equivalence are now recorded as closed;
+the full exponential hub-depth law, background regimes, some prose claims and
+general cited theorems remain outside the proved coverage.
+
+For publication, use the isolated candidate and the current readiness review in
+docs/PUBLICATION_READINESS.md. The development and candidate have no Git remote
+at this checkpoint. The named proof campaign and the historical notes below
+must not be confused with official Palomar verification.
 
 The previous handover (3 November, Codex coordination) follows for history.
 
