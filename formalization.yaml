@@ -68,7 +68,18 @@ sources:
     (Skorokhod limit), cited by the paper, are reproved by a different route: a self-contained local
     one-big-jump estimate replacing Berger's theorem, an explicit deletion density, and a maximal weak
     law; the breadth-first case follows from equality of exploration laws.
-related_formalizations: []
+related_formalizations:
+- id: https://github.com/igor-kortchemski/Bienayme-Galton-Watson-Trees
+  relationship: adapts
+  note: >-
+    Adapts selected modules from Igor Kortchemski's BGW-formalization development:
+    finite and locally finite Bienayme-Galton-Watson trees, branching laws,
+    extinction, size conditioning, generating functions, and scalar stable-law
+    and finite-variance local-limit tools. The adapted modules and the new
+    critical-tree proofs are contained in this repository under CriticalTrees.
+    Some originals came from a local working snapshot including uncommitted
+    source. THIRD_PARTY_NOTICES.md records their source paths, content hashes,
+    adaptation scope and preserved Apache-2.0 license.
 status:
   scope: >-
     The compared targets are listed in comparator.json: the four headline results of the paper's

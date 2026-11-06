@@ -97,3 +97,15 @@ publication and full mechanical preflight. The repository name, title and
 scope above are retained. README workflow links and a citation file were
 added for publication; all Lean files and verification configuration remain
 unchanged. Preflight will bind the exact public commit of this prepared tree.
+
+
+## Provenance clarification — 6 November 2026
+
+The structured metadata now identifies the substantive BGW predecessor at
+https://github.com/igor-kortchemski/Bienayme-Galton-Watson-Trees, with relationship
+adapts and the exact adapted scope. THIRD_PARTY_NOTICES.md remains the record
+of original file hashes, including local uncommitted source; no Git revision
+is invented for that working snapshot. Its introduction links the same public
+repository. Proof sources, Challenge/Solution, Comparator configuration,
+toolchain and dependencies are unchanged. The replacement public commit needs
+its own complete mechanical preflight before a replacement registry submission.

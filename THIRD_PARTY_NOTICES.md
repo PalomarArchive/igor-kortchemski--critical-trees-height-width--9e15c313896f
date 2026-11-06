@@ -1,7 +1,9 @@
 # Reused code and provenance
 
-The following files are adapted from the local `BGW-formalization` development
-maintained by Igor Kortchemski, under Apache-2.0. The full source license is
+The following files are adapted from Igor Kortchemski's
+[Bienaymé–Galton–Watson Trees](https://github.com/igor-kortchemski/Bienayme-Galton-Watson-Trees)
+development (local name `BGW-formalization`), under Apache-2.0. This predecessor
+is also identified in `formalization.yaml` under `related_formalizations`. The full source license is
 preserved in [LICENSES/BGW-Apache-2.0.txt](LICENSES/BGW-Apache-2.0.txt).
 The local snapshot includes uncommitted source; the content hashes identify the
 exact originals without claiming that the current Git commit contains them.
